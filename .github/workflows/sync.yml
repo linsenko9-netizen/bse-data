@@ -1,0 +1,52 @@
+name: sync-bse-data
+
+on:
+  schedule:
+    # UTC 11:10 = 北京 19:10（收盘链路 18:44 之后）
+    - cron: "10 11 * * *"
+    # UTC 23:10 = 北京次日 07:10（兜底补抓）
+    - cron: "10 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-bse-data
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取仓库
+        uses: actions/checkout@v4
+
+      - name: 抓取四个数据包
+        run: |
+          set -euo pipefail
+          BASE="https://wcn68hbmy91c.doubao.link/app/app_17kk8pmy1bf"
+          mkdir -p .tmp
+          for f in data.js data_ext.js data_notices.js data_xcheck.js; do
+            echo "==> $f"
+            curl -fsSL --retry 3 --retry-delay 5 --max-time 90 "$BASE/$f" -o ".tmp/$f"
+            test -s ".tmp/$f"
+          done
+          grep -q 'window.BSE_DATA={"updated":"' .tmp/data.js
+          grep -q 'window.BSE_EXT=' .tmp/data_ext.js
+          grep -q 'window.BSE_NOTICES=' .tmp/data_notices.js
+          grep -q 'window.BSE_XCHECK=' .tmp/data_xcheck.js
+          cp .tmp/*.js .
+
+      - name: 提交变化
+        run: |
+          set -euo pipefail
+          git config user.name "bse-sync-bot"
+          git config user.email "bse-sync-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "数据没有变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "sync $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push
