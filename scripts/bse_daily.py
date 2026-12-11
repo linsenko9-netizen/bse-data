@@ -361,12 +361,19 @@ def main():
                                      (p.get('hybk') or '').replace('Ⅱ', '').replace('Ⅲ', '').replace('Ⅰ', '')),
                        turn=row.get('turn'), amount=row.get('amount'), src='池'))
     zt.sort(key=lambda z: (-z['lbc'], z['fbt']))
+    NEWST = []
     if not zt and live and q:
         zt = [dict(code=x['code'], name=x['name'], close=x['close'], chg=round(x['chg'], 2), lbc=1, fbt='', lbt='',
                    fund=0.0, zbc=0, hybk='', turn=x['turn'], amount=x['amount'], src='自算')
-              for x in q if (x['chg'] or 0) >= 29.0]
+              for x in q if (x['chg'] or 0) >= 29.0 and not (x['name'] or '').startswith('N')]
+        NEWST[:] = [dict(code=x['code'], name=x['name'], close=x['close'], chg=round(x['chg'], 2),
+                         amount=x['amount'], turn=x['turn']) for x in q
+                    if (x['name'] or '').startswith('N') and (x['chg'] or 0) >= 10]
+        if NEWST:
+            NOTE.append('新股上市首日无涨跌幅限制，N 字头 %d 只不计入涨停／大涨：%s'
+                        % (len(NEWST), '、'.join('%s %s' % (y['name'], ('%+.2f%%' % y['chg'])) for y in NEWST)))
         if zt:
-            NOTE.append('东财池无京市条目，涨停改由全量行情自算（涨幅≥29%）')
+            NOTE.append('东财池无京市条目，涨停改由全量行情自算（涨幅≥29%%，已排除 N 字头新股首日）')
     if not live and not zt:
         NOTE.append('历史日期 %s 东财池无京市涨停记录' % date)
     if not live and zt:
@@ -393,7 +400,7 @@ def main():
     if a.extra and surge:
         merge_extra(surge, a.extra)
 
-    data = dict(date=date, fetched_at=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+    data = dict(date=date, newstock=NEWST, fetched_at=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
                 historical=not live, count=len(q) if q else 0, zt=zt, surge=surge, dt=dt, index=idx, notes=NOTE)
     if live and q:
         chgs = [x['chg'] for x in q if x['chg'] is not None]

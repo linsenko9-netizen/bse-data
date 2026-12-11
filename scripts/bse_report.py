@@ -244,7 +244,7 @@ def load_ctx(path):
     return (c.get('rich') or {}, c.get('main') or {}, c.get('pos') or {}, c.get('sector') or None)
 
 
-def attr_section(zt, sg, top=None, ctx=None):
+def attr_section(zt, sg, top=None, ctx=None, hint=''):
     """ctx = (rich, main, pos, sector)；有 ctx 就用详解卡，否则退回旧满态卡"""
     rich, mainj, pos, sec = (ctx or ({}, {}, {}, None))
     for z in zt + sg:  # 行业以 ctx 归类结果为准（大涨股行情本身不带行业字段）
@@ -279,9 +279,9 @@ def attr_section(zt, sg, top=None, ctx=None):
                 '取不到证据就写「未找到可靠归因」，不猜。</div>'
                 % (len(sg) + len(zt), len(zt), esc(ml), blocks))
     t0 = top or {}
-    return ('<div class="empty">今日北证A股无涨幅≥10%% 的个股（最高 %s %s），30%% 涨停 0 家，'
-            '归因小节为空。归因只对涨幅≥10%% 的个股生成，平时不占版面；评级说明见第七节。</div>'
-            % (esc(t0.get('name', '—')), pct(t0.get('chg'))))
+    return ('<div class="empty">今日北证A股无涨幅≥10%% 的个股（剔除新股首日后最高 %s %s），30%% 涨停 0 家，'
+            '归因小节为空。归因只对涨幅≥10%% 的个股生成，平时不占版面；评级说明见第七节。%s</div>'
+            % (esc(t0.get('name', '—')), pct(t0.get('chg')), hint))
 
 def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None):
     idx = d.get('index') or {}
@@ -297,14 +297,16 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
     t = ('缩量阴跌、赚钱效应偏弱' if r < 0.2 else '普涨不放量的温和修复' if r >= 0.8
          else '红盘偏多、内部结构分化' if r >= 0.55 else '涨跌互现')
     lead = ('<div class="lead">今日北证50 收 <b>%.2f</b>（%s），成交 <b>%.2f 亿</b>，%d 只里 <b>%d 涨 / %d 跌 / %d 平</b>，'
-            '涨跌幅中位数 <b>%s</b>，30%% 涨停 <b>%d 家</b>，涨幅≥10%% 共 <b>%d 只</b>。%s。</div>'
+            '涨跌幅中位数 <b>%s</b>，30%% 涨停 <b>%d 家</b>，涨幅≥10%% 共 <b>%d 只</b>'
+            '（30%% 涨停 %d、10%%~30%% 大涨 %d）。%s。</div>'
             % (idx.get('close', 0), pct(idx.get('pct')), d.get('amount', 0), n, up, dn, flat,
-               pct(d.get('median')), len(zt), len(sg), t))
+               pct(d.get('median')), len(zt), len(zt) + len(sg), len(zt), len(sg), t))
 
     # 今日重点（全部由数据推出）
     hl = []
     if not zt and not sg:
-        tu = (d.get('top_up') or [{}])[0]
+        _tu = d.get('top_up') or [{}]
+        tu = next((x for x in _tu if not (x.get('name') or '').startswith('N')), _tu[0])
         hl.append('今日 <b>0 只</b> 涨幅≥10%%，归因区为空态；全场最高仅 %s <b>%s</b>，涨停 0 家。'
                   % (esc(tu.get('name', '—')), pct(tu.get('chg'))))
     hl.append('%d 只里 <b>%d 涨 / %d 跌</b>，涨跌中位 <b>%s</b>，上涨占比 <b>%.1f%%</b>，%s。'
@@ -334,8 +336,8 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
         else:
             hl.append('今日全场 <b>0 只</b> 30%% 涨停，行业高度为 0；%d 只大涨全部是 10~30%% 区间，'
                       '不构成板块接力。' % len(sg))
-    if lastwave and (lastwave.get('zt') or []) and not (zt or sg):
-        lz, ls = lastwave['zt'], (lastwave.get('surge') or [])
+    if lastwave and (lastwave.get('zt') or lastwave.get('surge')) and not (zt or sg):
+        lz, ls = (lastwave.get('zt') or []), (lastwave.get('surge') or [])
         weak = [z['name'] for z in ls if z.get('grade') == 'C']
         bkmax = max(((z.get('hybk') or z.get('bk') or '未分类') for z in lz + ls),
                     key=lambda b: sum(1 for z in lz + ls if (z.get('hybk') or z.get('bk')) == b))
@@ -415,7 +417,12 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
                     w['open'], w['high'], w['low'], w['prev'], w['turn'] or 0))
 
     # 五 归因（满态）
-    attr = attr_section(zt, sg, (d.get('top_up') or [{}])[0], ctx)
+    tu_all = d.get('top_up') or []
+    tu = next((x for x in tu_all if not (x.get('name') or '').startswith('N')), (tu_all or [{}])[0])
+    ns = d.get('newstock') or []
+    hint = ('　新股首日 %s 不计入（上市首日无涨跌幅限制）。'
+            % '、'.join('%s（%s）%+.2f%%' % (esc(y['name']), esc(y['code']), y['chg']) for y in ns)) if ns else ''
+    attr = attr_section(zt, sg, tu, ctx, hint)
 
     rhythm = ''
     if hist:
@@ -432,16 +439,16 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
                   % (len(hist), tot, days, max(h['n'] for h in hist), bars))
 
     lw = ''
-    if lastwave and (lastwave.get('zt') or []):
+    if lastwave and (lastwave.get('zt') or lastwave.get('surge')) and not (zt or sg):
         lwd = lastwave.get('date', '')
         wc = wave_ctx or ({}, {}, {}, None)
-        cards = ''.join((R.card(z, 'zt', *wc) if R else card(z, 'zt')) for z in lastwave['zt'][:5])
+        cards = ''.join((R.card(z, 'zt', *wc) if R else card(z, 'zt')) for z in (lastwave.get('zt') or [])[:5])
         if lastwave.get('surge'):
             cards += ''.join((R.card(z, 'sg', *wc) if R else card(z, 'sg')) for z in lastwave['surge'][:4])
         lw = ('<h2>最近一波强势股归因复盘<span>%s · 涨停 %d 只 + 大涨 %d 只</span></h2>'
               '<div class="card"><div class="wl">今日无涨幅≥10%% 的个股，回看最近一波（%s）的满态归因卡，'
               '用于判断当下题材是否还有延续性。历史回放价格按日K复核。</div>%s</div>'
-              % (esc(lwd), len(lastwave['zt']), len(lastwave.get('surge') or []), esc(lwd), cards))
+              % (esc(lwd), len(lastwave.get('zt') or []), len(lastwave.get('surge') or []), esc(lwd), cards))
 
     # 六 明日观察
     lo, hi = idx.get('low', 0), idx.get('high', 0)
@@ -463,13 +470,14 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
               '<div><i class="ib">B</i>一家媒体点名，或仅有公司公告</div>'
               '<div><i class="ic">C</i>无任何个股催化，只能归为板块带动与低位弹性，必须带风险提示</div></div>')
     notes = d.get('notes') or []
-    okcard = ('<div class="card"><div class="wl">数据核验：北证50 与新浪日线一致；358 只全量来自新浪行情；'
-              '成交额按全量逐只加总（东财北证A股板块口径为 95.23 亿，差 0.13 亿属接口口径差）；'
-              '涨跌家数与东财板块一致（31／323／4）；涨停以涨停池名单为准并逐只复核收盘与涨幅。</div>'
+    okcard = ('<div class="card"><div class="wl">数据核验：北证50 收盘与新浪日线一致；%d 只全量来自新浪行情；'
+              '成交额按全量逐只加总 %.2f 亿；涨跌家数 %d 涨／%d 平／%d 跌（合计 %d）；'
+              '涨停以全量行情自算并逐只复核收盘与涨幅。东财北证板块的家数与资金流接口本机被拒，未作对比。</div>'
               '<div class="note">口径：本报告只覆盖北证A股（92／83 开头），不含沪深；主力净流入取东财板块口径；'
               '“涨停”指 30%% 涨幅封板；“强势股”指当日涨幅≥10%%，含 30%% 涨停与 10%%~30%% 大涨，两类都出归因；'
               '归因为「媒体公告整理」，不是交易所认定原因。'
-              '%s</div>%s</div>' % (('抓取备注：' + '；'.join(notes)) if notes else '', legend))
+              '%s</div>%s</div>' % (n, d.get('amount', 0), up, flat, dn, up + flat + dn,
+                                   ('抓取备注：' + '；'.join(notes)) if notes else '', legend))
 
     body = ('<h1>北交所日报<span class="tag">收盘版</span></h1>'
             '<div class="meta">%s 收盘 ｜ 数据截止 15:00:00（抓取 %s）｜ 北证A股全量 %d 只</div>'
