@@ -64,6 +64,14 @@ def main():
     print(chk.stdout.strip())
     if chk.returncode != 0:
         print('自检未通过，报告不得交付'); raise SystemExit(1)
+    # 固化（2026-12-11）：自检通过后自动同步进「北交所研究台」+ 推线上镜像，只留最近 5 个交易日
+    sync = os.path.join(HERE, 'sync_bse_daily.py')
+    if os.path.exists(sync):
+        r3 = subprocess.run([PY, sync, '--date', d], capture_output=True, text=True)
+        print((r3.stdout or '').strip())
+        if r3.returncode != 0:
+            print('研究台同步未完成 rc=%d，手工补跑：python3 复盘模板/sync_bse_daily.py --date %s'
+                  % (r3.returncode, d))
 
 
 if __name__ == '__main__':

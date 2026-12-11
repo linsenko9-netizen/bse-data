@@ -54,6 +54,21 @@ def main():
         print('失败：评级说明不在末尾'); ok = False
     if '最高 1 连板' in html:
         print('失败：行业 0 只却写「最高 1 连板」'); ok = False
+    # 2026-12-11 固化：口径自相矛盾／新股首日误判涨停／复核卡硬编码旧数字
+    import re as _re
+    m1 = _re.search(r'涨幅≥10%\s*共\s*<b>0\s*只</b>', html)
+    m2 = _re.search(r'30%\s*涨停\s*<b>([1-9]\d*)\s*家</b>', html)
+    if m1 and m2:
+        print('失败：写着「涨幅≥10% 共 0 只」却又「30%% 涨停 %s 家」，口径自相矛盾' % m2.group(1)); ok = False
+    if '95.23 亿' in html or '31／323／4' in html or '358 只全量' in html:
+        print('失败：复核卡残留旧日期硬编码（95.23 亿／31／323／4／358 只）'); ok = False
+    if a.data:
+        import json
+        d = json.load(open(a.data, encoding='utf-8'))
+        ns = [x for x in (d.get('zt') or []) + (d.get('surge') or []) if (x.get('name') or '').startswith('N')]
+        if ns:
+            print('失败：新股首日被计入涨停／大涨 %s（上市首日无涨跌幅限制）'
+                  % '、'.join(x['name'] for x in ns)); ok = False
 
     cards = html.split('<article class="rc">')[1:]
     nbad = 0
