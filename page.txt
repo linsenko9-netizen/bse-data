@@ -1924,6 +1924,50 @@ th .ar{font-size:var(--fs-min);color:var(--txt3)}
 </style>
 </head>
 <body>
+<script id="v62-today-head">
+/* v62 今日标签：只放当天这一份，日期一变自动失效并清掉昨天临时加进来的票 */
+window.BSE_TODAY = {
+  date: '2026-12-15',
+  note: '12-14 盘后清单',
+  watch: [
+    {c:'920593', n:'鼎智科技'}, {c:'920106', n:'林泰新材'}, {c:'920037', n:'广信科技'},
+    {c:'920220', n:'朗信电气'}, {c:'920062', n:'科润智控'}, {c:'920018', n:'宏远股份'}
+  ],
+  avoid: [
+    {c:'920222', n:'益坤电气'}, {c:'920906', n:'舜宇精工'}, {c:'920157', n:'宇特光电'},
+    {c:'920113', n:'邦泽创科'}, {c:'920045', n:'蘅东光'}
+  ]
+};
+window.bseTodayStr = function(){
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+};
+window.bseTagRank = function(code){
+  var T = window.BSE_TODAY;
+  if(!T || T.date !== window.bseTodayStr()) return 999;
+  for(var i=0;i<T.watch.length;i++) if(T.watch[i].c === code) return i;
+  for(var j=0;j<T.avoid.length;j++) if(T.avoid[j].c === code) return 100 + j;
+  return 999;
+};
+window.bseTagChip = function(code){
+  var T = window.BSE_TODAY;
+  if(!T || T.date !== window.bseTodayStr()) return '';
+  for(var i=0;i<T.watch.length;i++) if(T.watch[i].c === code)
+    return '<span class="v62-chip v62-w" title="今日可观察 · 第 ' + (i+1) + ' 号">❤</span>';
+  for(var j=0;j<T.avoid.length;j++) if(T.avoid[j].c === code)
+    return '<span class="v62-chip v62-a" title="今日不动 · 别碰">⛔</span>';
+  return '';
+};
+
+</script>
+
+<style id="v62-today-style">
+.v62-chip{display:inline-block;font:700 12px/16px var(--sans);padding:0 5px;border-radius:7px;margin-right:5px;vertical-align:1px;white-space:nowrap}
+.v62-w{background:#FCE4E4;color:#B02222}
+.v62-a{background:#E9EDF0;color:#5B6570}
+.v21-wt .v62-chip{margin-bottom:1px}
+</style>
+
 
 <header>
   <div class="topbar">
@@ -3527,7 +3571,7 @@ function renderOverview(){
     var secName = s.ind1 || s.ind2 || '未分类';
     var h = '<div class="v21-wt" data-code="'+s.code+'" style="--wt:'+col+';--wt-bg:'+ovBg(s.chg)+'"'
       + ' title="'+esc(s.name)+' '+s.code+'｜'+(ind? esc(secName)+' 板块 '+ind.n+' 只，中位 '+signTxt(ind.chg,1)+'%' : '未归入行业')+'">'
-      + '<div class="v21-wh"><span class="v21-wn">'+esc(s.name)+'</span><span class="v21-wc">'+s.code+'</span>'
+      + '<div class="v21-wh">'+(window.bseTagChip? bseTagChip(s.code):'')+'<span class="v21-wn">'+esc(s.name)+'</span><span class="v21-wc">'+s.code+'</span>'
       + (c5!=null? '<span class="v21-w5" title="近 5 个交易日">5日 <i style="color:'+ovCol(c5)+'">'+signTxt(c5,1)+'%</i></span>' : '')
       + '<button class="v60-x" data-v60x="'+s.code+'" title="移出自选">×</button>'
       + '</div>'
@@ -3544,6 +3588,8 @@ function renderOverview(){
   var wRows = [];
   (getWatch()||[]).forEach(function(c){ var x = S.filter(function(q){ return q.code===c; })[0]; if(x) wRows.push(x); });
   wRows.sort(function(a,b){ return (b.chg||0)-(a.chg||0); });
+  /* v62：今天的票排前面，不动的排后面，其余照旧按跌幅排序 */
+  if(window.bseTagRank){ wRows.sort(function(a,b){ var ra=bseTagRank(a.code), rb=bseTagRank(b.code); if(ra!==rb) return ra-rb; return (b.chg||0)-(a.chg||0); }); }
   var wUp = wRows.filter(function(x){ return x.chg>0; }).length;
   var wDn = wRows.filter(function(x){ return x.chg<0; }).length;
   var wPages = Math.max(1, Math.ceil(wRows.length/OVW_PS));
@@ -5609,6 +5655,8 @@ function renderWatch(){
   var notes = wNotes(), costs = wCosts();
   var ord = wOrder();
   list.sort(function(a,b){
+    /* v62：今日标签优先——可观察按给定顺序在前，今日不动沉在后面 */
+    if(window.bseTagRank){ var ra0=bseTagRank(a.s.code), rb0=bseTagRank(b.s.code); if(ra0!==rb0) return ra0-rb0; }
     // 置顶的永远在最前，其余再按所选口径排
     var ta = isTop(a.s.code) ? 0 : 1, tb = isTop(b.s.code) ? 0 : 1;
     if(ta !== tb) return ta - tb;
@@ -5651,7 +5699,7 @@ function renderWatch(){
       var cost = costs[s.code], nt = notes[s.code] || '', sn = stkNotes()[s.code];
       var pnl = (cost && s.price>0) ? (s.price/cost-1)*100 : null;
       return '<div class="wcard2'+(isTop(s.code)?' is-top':'')+'" data-code="'+s.code+'">'
-        + '<div class="w2-h"><span class="w2-n">'+esc(s.name)
+        + '<div class="w2-h">'+(window.bseTagChip? bseTagChip(s.code):'')+'<span class="w2-n">'+esc(s.name)
           + (s.delisted? '<span class="flg flg-dead" title="已退市整理／摘牌，当日无成交；不进涨跌榜、不进云图、不参与排名统计，个股页行情是停牌前最后报价">退市整理</span>':'')
           + '</span><span class="w2-c">'+s.code+'</span>'
           + (isTop(s.code) ? '<span class="pin-chip" title="已置顶">顶</span>' : '')
@@ -9922,5 +9970,26 @@ else { go('overview'); }
 .v60-x{opacity:.45}
 @media (max-width:700px){.v60-item{min-width:calc(50% - 4px)}}
 </style>
+<script id="v62-today-inject">
+/* 临时把今天的票补进自选（只是为了让它们有卡片可看），并记下来，过期自动清 */
+(function(){
+  var KEY = 'bse.tag.v1';
+  function rd(){ try{ return JSON.parse(localStorage.getItem('bse.watch')||'[]')||[]; }catch(e){ return []; } }
+  function wr(w){ try{ localStorage.setItem('bse.watch', JSON.stringify(w)); }catch(e){} }
+  var prev = null; try{ prev = JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  var w = rd();
+  if(prev && prev.date && prev.date !== window.bseTodayStr() && (prev.injected||[]).length){
+    w = w.filter(function(c){ return prev.injected.indexOf(c) < 0; });
+    wr(w); localStorage.removeItem(KEY);
+  }
+  var T = window.BSE_TODAY;
+  if(T && T.date === window.bseTodayStr()){
+    var inj = [], all = T.watch.concat(T.avoid);
+    all.forEach(function(x){ if(w.indexOf(x.c) < 0){ w.push(x.c); inj.push(x.c); } });
+    wr(w);
+    localStorage.setItem(KEY, JSON.stringify({date: T.date, injected: inj}));
+  }
+})();
+</script>
 </body>
 </html>
