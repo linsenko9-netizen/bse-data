@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v73">v73</i>
+        <i class="appver" id="appver" title="当前版本：v74">v74</i>
       </div>
     </div>
     <nav id="nav">
@@ -3093,6 +3093,7 @@ function renderData(){
       + '<button class="btn" id="dCmdCopy" style="margin-top:6px">复制这段命令</button></div>'
       + '<h4 style="margin-top:18px">版本记录</h4><div class="sub">只记对外能看见的改动</div>'
       + '<div class="sub" style="line-height:1.85;margin-top:4px">'
+        + '<b>12-15 · 第七十四版</b>　<b>加自选、移出自选都不再折腾</b>：① 加自选面板一打开就摆好候选——今日❤、今日⛔、成交额靠前但还没加的，点一下就加，不用先打字；加完面板不自动收起，可以连着加，点「完成」才收；② 自选页多了「＋ 加自选」，以前只有概览页能加、自选页只能删，这才是加删都别扭的根子；③ 移出后底部弹一条「撤销」，6 秒内点它原位恢复（连置顶一起回来），删错不用再搜一遍；④ 自选页的「移出」和概览卡片的 × 都走这一套；⑤ 按你点名把<b>奥迪威 920491、开特股份 920978</b>补进自选（名单记在 管道/清单.json 的 watch_must，只补缺的，你自己删掉的不会自己长回来）。<br>'
         + '<b>12-15 · 第七十三版</b>　<b>全站按键逐个点过一遍 ＋ 自检里清零</b>：① 新写了个点检器（工具/点检.py），7 个页签里的按钮、开关、页签、可点块逐个点，共 367 次，<b>脚本报错 0</b>；查下来两件事：自检面板里有一行把超出名额写成「另有 <b>-1 只</b>」，已改回从 0 算起，规则设置抽屉、提示音开关、加自选面板、卡片 ×、板块块都复测可用；② 自检面板现在要求「错误 0、告警 0、文案不许出现负数」，并把这几条做成断言，以后谁再写出负数或把抽屉写坏，回归会直接挂红。<br>'
         + '<b>12-15 · 第七十二版</b>　<b>概览自选能拖了、删除键不再跳页、到价弹窗不再挡手</b>：① 拖动以前只有概览能拖，而且 5 秒刷新会在你按着的时候把整块格子重建——手下的卡被换掉，看起来就是「拖不动、松手弹回」。现在拖动期间挂锁、刷新等你松手，<b>概览自选格与自选页卡片两处都能拖</b>，主机按即拖、手机平板长按 0.22 秒再拖，顺序写进同一个真源，两页同顺；② 卡片右上角的 × 以前点下去会先跳个股页，现在只删不进页；③ 到价弹窗改成不吃鼠标的浮层（只有弹窗本体挡住那一小块），弹着的时候页面照样能点、能拖。<br>'
         + '<b>12-15 · 第七十一版</b>　<b>三源对账、公告补源、行业数据全线实时、自选名单单源</b>：① 东财 push2 在云主机并非恒 503，而是间歇性（同秒连发一半 200 一半 503），加五次重试后接成第三家独立源——横向对账变成腾讯／新浪／东财三家互比，盘中差 0.5% 只提示、14:50 后同刻仍差才算红；② 巨潮独有的公告真补进库（60 天 2919 条，补入 575 条），双源覆盖 89% → <b>100%</b>，自检里那条提醒消失；③ 板块涨跌改成一次刷到 industries 上，云图配色、板块条、行业资金地图、个股页板块指数一并跟着行情动，不再各写各的；④ 首装预置的自选名单改为构建时由 管道/清单.json 的 watch_seed 生成（21 只），新机器与清单同一份，老机器不动。<br>'
@@ -3549,7 +3550,137 @@ function bindSelfChk(){
 }
 
 var OVW_PAGE = 0, OVW_PS = 8;
-var OVW_FIND = {open:false, q:''};   /* v60：概览页加自选面板的状态 */   /* 自选方块：每页 8 格，多了翻页，不压缩 */
+var OVW_FIND = {open:false, q:''};   /* v60：概览页加自选面板的状态 */
+/* v74：加自选/移出自选整体重做——面板一开就有候选可点（不必先打字）、加完不关可连加、
+   移出后底部出「撤销」条 6 秒内可原位恢复；自选页也有同一套面板，不再只能删不能加 */
+var BSE_ADD = {open:false, q:''};
+var WATCH_UNDO = null;
+function ovPy(code){ var t=(window.BSE_PY||{})[code]||''; var a=t.split('|'); return {full:a[0]||'', ini:a[1]||''}; }
+function addFind(q){
+  var Q=String(q||'').trim(); if(!Q) return [];
+  var QU=Q.toUpperCase(), QL=Q.toLowerCase(), w=getWatch(), out=[];
+  S.forEach(function(s0){
+    var py=ovPy(s0.code);
+    var hit = String(s0.code).indexOf(Q)===0 || (s0.name||'').indexOf(Q)>=0
+      || (py.ini && py.ini.indexOf(QU)===0) || (py.full && py.full.indexOf(QL)>=0);
+    if(hit) out.push(s0);
+  });
+  out.sort(function(a,b){
+    var ia=w.indexOf(a.code)>=0?1:0, ib=w.indexOf(b.code)>=0?1:0;
+    if(ia!==ib) return ia-ib;
+    return (b.amount||0)-(a.amount||0);
+  });
+  return out.slice(0,10);
+}
+function addFindRes(q){
+  var rs=addFind(q), w=getWatch();
+  if(!String(q||'').trim()) return '<div class="v60-empty">不搜也行：上面候选点一下就加。要精确找就输代码（920978）、汉字（开特）、或首字母（KT）。</div>';
+  if(!rs.length) return '<div class="v60-empty">没找到，换个写法试试（例：开特股份 / KT / 920978）</div>';
+  return rs.map(function(s0){
+    var on = w.indexOf(s0.code)>=0;
+    return '<button class="v60-item'+(on?' on':'')+'" data-addpick="'+s0.code+'">'
+      + '<b>'+esc(s0.name)+'</b><em>'+s0.code+'</em>'
+      + '<span class="v60-pr '+(s0.chg>0?'up':(s0.chg<0?'down':''))+'" data-chg="'+(s0.chg||0)+'">'+(s0.price!=null?fN(s0.price):'—')
+      + ' '+(s0.chg!=null?signTxt(s0.chg)+'%':'')+'</span>'
+      + '<i>'+esc(s0.ind1||'')+(on?' · 已在自选 · 再点移出':'')+'</i></button>';
+  }).join('');
+}
+/* 候选：今日❤ / 今日⛔ / 成交额靠前但还没加的——一共最多 18 个，开机就能点 */
+function ovCand(){
+  var w=getWatch(), seen={}, out=[];
+  function push(tag, code, name){
+    if(seen[code]) return; var s0=byCode[code]; if(!s0) return; seen[code]=1;
+    out.push({code:code, name:s0.name||name||code, chg:s0.chg, tag:tag, on:w.indexOf(code)>=0});
+  }
+  var T = window.BSE_TODAY;
+  if(T && T.date === window.bseTodayStr()){
+    (T.watch||[]).forEach(function(x){ push('今日❤ 可观察', x.c, x.n); });
+    (T.avoid||[]).forEach(function(x){ push('今日⛔ 不动', x.c, x.n); });
+  }
+  S.slice().sort(function(a,b){ return (b.amount||0)-(a.amount||0); }).forEach(function(s0){
+    if(out.length >= 18) return;
+    if(w.indexOf(s0.code)>=0) return;
+    push('成交额靠前·还没加', s0.code, s0.name);
+  });
+  return out;
+}
+function ovCandHTML(){
+  var cs=ovCand(); if(!cs.length) return '';
+  var g={}, order=[];
+  cs.forEach(function(x){ if(!g[x.tag]){ g[x.tag]=[]; order.push(x.tag); } g[x.tag].push(x); });
+  return '<div class="bse-cand">' + order.map(function(tag){
+    return '<div class="bse-cand-g"><span class="bse-cand-t">'+tag+'</span>' + g[tag].map(function(x){
+      return '<button class="bse-chip'+(x.on?' on':'')+'" data-addpick="'+x.code+'" title="'+esc(x.name)+' '+x.code+'">'
+        + '<b>'+esc(x.name)+'</b><em>'+x.code+'</em>'
+        + '<i class="'+(x.chg>0?'up':(x.chg<0?'down':''))+'">'+(x.chg!=null?signTxt(x.chg)+'%':'—')+'</i>'
+        + (x.on? '<s>已加</s>' : '')
+        + '</button>';
+    }).join('') + '</div>';
+  }).join('') + '</div>';
+}
+function addPanelTip(){
+  return '自选 '+getWatch().length+' / '+WATCH_CAP+' 只。点候选或搜索结果直接加，可以连着加；加错就再点一次同一只（已在自选的再点＝移出，也能撤销）。';
+}
+function addPanelHTML(){
+  if(!BSE_ADD.open) return '';
+  return '<div class="v60-panel bse-addp"><div class="v60-row">'
+    + '<input id="v60q" class="v60-q" autocomplete="off" placeholder="搜代码 / 汉字 / 首字母（KT）；不搜也行，直接点下面候选" value="'+esc(BSE_ADD.q||'')+'">'
+    + '<button class="v60-close" data-addclose>完成</button></div>'
+    + '<div id="bseCandWrap">'+ovCandHTML()+'</div>'
+    + '<div id="v60res" class="v60-res">'+addFindRes(BSE_ADD.q)+'</div>'
+    + '<div class="v60-tip" id="bseAddTip">'+addPanelTip()+'</div>'
+    + '</div>';
+}
+function addOne(code){
+  if(!code) return;
+  if(isWatched(code)){ delWatchUndo(code); addPanelRefresh(); return; }
+  toggleWatch(code);
+  if(isWatched(code)) toast('已加入自选：'+((byCode[code]||{}).name||code)+'（可继续加）');
+}
+function addPanelRefresh(){
+  var cw=document.getElementById('bseCandWrap'); if(cw) cw.innerHTML=ovCandHTML();
+  var r=document.getElementById('v60res'); if(r) r.innerHTML=addFindRes(BSE_ADD.q);
+  var t=document.getElementById('bseAddTip'); if(t) t.textContent=addPanelTip();
+}
+function hideUndo(){ var el=document.getElementById('bseUndoBar'); if(el) el.classList.remove('on'); }
+function showUndo(text){
+  var el=document.getElementById('bseUndoBar');
+  if(!el){
+    el=document.createElement('div'); el.id='bseUndoBar'; el.className='bse-undo';
+    el.innerHTML='<span class="bse-undo-t"></span><button data-undodel>撤销</button>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function(e){ if(e.target.closest('[data-undodel]')) undoDel(); });
+  }
+  el.querySelector('.bse-undo-t').textContent = text;
+  el.classList.add('on');
+  clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); }, 6000);
+}
+/* 移出自选：删完给一条可撤销的底栏，6 秒内点撤销就原位放回（连置顶一起恢复） */
+function delWatchUndo(code){
+  if(!code) return;
+  var w=getWatch(), p=monPins();
+  var i=w.indexOf(code), j=p.indexOf(code), pos=(i>=0? i : j);
+  if(i<0 && j<0) return;
+  if(i>=0) w.splice(i,1);
+  if(j>=0) p.splice(j,1);
+  clearTopOf(code);
+  try{ localStorage.setItem('bse.watch', JSON.stringify(w)); }catch(e){}
+  PLS(PIN_KEY, p);
+  WATCH_UNDO = {code:code, pos:(pos<0?0:pos), pin:(j>=0), at:Date.now()};
+  showUndo('已移出 ' + ((byCode[code]||{}).name||code) + '（' + code + '）');
+}
+function undoDel(){
+  var u=WATCH_UNDO;
+  if(!u || Date.now()-u.at > 6500){ hideUndo(); toast('撤销已过期，再点候选或搜一次加回来就行'); return; }
+  var w=getWatch();
+  if(w.indexOf(u.code)<0) w.splice(Math.min(u.pos, w.length), 0, u.code);
+  try{ localStorage.setItem('bse.watch', JSON.stringify(w)); }catch(e){}
+  if(u.pin){ var p=monPins(); if(p.indexOf(u.code)<0) p.push(u.code); PLS(PIN_KEY, p); }
+  WATCH_UNDO=null; hideUndo();
+  toast('已恢复 ' + ((byCode[u.code]||{}).name||u.code));
+  try{ if(typeof rerender==='function') rerender(); }catch(e){}
+}
+window.__bseDel = delWatchUndo; window.__bseUndo = undoDel; window.__bseAddOne = addOne;   /* 自选方块：每页 8 格，多了翻页，不压缩 */
 function renderOverview(){
   if(window.__bseDragLock){ return; }   /* v72：拖动中先不重建，松手后补渲染 */
   var list = S.filter(function(s){return s.price>0 && !s.delisted});
@@ -3665,46 +3796,6 @@ function renderOverview(){
   if(OVW_PAGE > wPages-1) OVW_PAGE = wPages-1;
   if(OVW_PAGE < 0) OVW_PAGE = 0;
   /* v60-ovw-watch-tools：概览页自选增删（代码／汉字／拼音首字母联想） */
-  function ovPy(code){ var t=(window.BSE_PY||{})[code]||''; var a=t.split('|'); return {full:a[0]||'', ini:a[1]||''}; }
-  function ovFind(q){
-    var Q=String(q||'').trim(); if(!Q) return [];
-    var QU=Q.toUpperCase(), QL=Q.toLowerCase(), w=getWatch(), out=[];
-    S.forEach(function(s0){
-      var py=ovPy(s0.code);
-      var hit = String(s0.code).indexOf(Q)===0 || (s0.name||'').indexOf(Q)>=0
-        || (py.ini && py.ini.indexOf(QU)===0) || (py.full && py.full.indexOf(QL)===0)
-        || (py.full && py.full.indexOf(QL)>=0);
-      if(hit) out.push(s0);
-    });
-    out.sort(function(a,b){
-      var ia=w.indexOf(a.code)>=0?1:0, ib=w.indexOf(b.code)>=0?1:0;
-      if(ia!==ib) return ia-ib;
-      return (b.amount||0)-(a.amount||0);
-    });
-    return out.slice(0,10);
-  }
-  function ovFindRes(q){
-    var rs=ovFind(q), w=getWatch();
-    if(!String(q||'').trim()) return '<div class="v60-empty">输代码（920438）、汉字（戈）、或首字母（GBJ）都能搜</div>';
-    if(!rs.length) return '<div class="v60-empty">没找到，换个写法试试（例：戈碧迦 / GBJ / 920438）</div>';
-    return rs.map(function(s0){
-      var on = w.indexOf(s0.code)>=0;
-      return '<button class="v60-item'+(on?' on':'')+'" data-v60pick="'+s0.code+'">'
-        + '<b>'+esc(s0.name)+'</b><em>'+s0.code+'</em>'
-        + '<span class="v60-pr '+(s0.chg>0?'up':(s0.chg<0?'down':''))+'" data-chg="'+(s0.chg||0)+'">'+(s0.price!=null?fN(s0.price):'—')
-        + ' '+(s0.chg!=null?signTxt(s0.chg)+'%':'')+'</span>'
-        + '<i>'+esc(s0.ind1||'')+(on?' · 已在自选':'')+'</i></button>';
-    }).join('');
-  }
-  function ovFindPanel(){
-    if(!OVW_FIND.open) return '';
-    return '<div class="v60-panel"><div class="v60-row">'
-      + '<input id="v60q" class="v60-q" autocomplete="off" placeholder="输代码 / 首字母（GBJ）/ 汉字（戈）" value="'+esc(OVW_FIND.q||'')+'">'
-      + '<button class="v60-close" data-v60close>收起</button></div>'
-      + '<div id="v60res" class="v60-res">'+ovFindRes(OVW_FIND.q)+'</div>'
-      + '<div class="v60-tip">自选 '+getWatch().length+' / '+WATCH_CAP+' 只；点结果直接加入，点格子右上角 × 移出。拼音联想按名称首字母，重名以代码区分。</div>'
-      + '</div>';
-  }
   var wCostsNow = wCosts() || {};
   var bWatch = '<div class="card v21-wcard"><div class="card-h">'
     + '<span class="card-t">我的自选'+(wRows.length? '<span class="v21-tag">'+wRows.length+' 只 · 涨 '+wUp+' 跌 '+wDn+'</span>':'')+'</span>'
@@ -3712,7 +3803,7 @@ function renderOverview(){
       + '<span class="v21-pg-note">'+(wRows.length>OVW_PS? '全部 '+wRows.length+' 只同屏，不再翻页' : '')+'</span>'
       + '<button class="v60-add" data-v60add>＋ 加自选</button>'
       + '<span class="v21-hint">底色深浅＝当日涨跌幅 · 点格进个股页 · 按住可拖动换位置</span></span></div>'
-    + ovFindPanel();
+    + addPanelHTML();
   bWatch += wRows.length
     ? '<div class="v21-wg" data-v59>'+wRows.map(function(x){ return ovTile(x, wCostsNow); }).join('') + '</div>'
     : '<div class="mempty">还没有自选。在扫描页选中一只、点右侧抽屉里的「加入自选」，或者进个股页点星标，这里就会显示你最关心的几只。</div>';
@@ -3825,28 +3916,23 @@ function renderOverview(){
       ov.addEventListener('click', function(e){
         var x=e.target.closest('[data-v60x]');
         if(x){ e.stopPropagation(); e.preventDefault();
-          var c=x.getAttribute('data-v60x'); toggleWatch(c); toast('已移出自选：'+((byCode[c]||{}).name||c)); renderOverview(); return; }
-        var pk=e.target.closest('[data-v60pick]');
+          delWatchUndo(x.getAttribute('data-v60x')); renderOverview(); return; }
+        var pk=e.target.closest('[data-addpick]');
         if(pk){ e.stopPropagation(); e.preventDefault();
-          var c2=pk.getAttribute('data-v60pick'); var had=isWatched(c2);
-          toggleWatch(c2);
-          if(!had && isWatched(c2)){ OVW_FIND.open=false; OVW_FIND.q=''; toast('已加入自选：'+((byCode[c2]||{}).name||c2)); }
-          else if(!had && !isWatched(c2)){ /* 被上限或退市开关挡下，toggleWatch 已 toast */ }
-          else { OVW_FIND.open=false; OVW_FIND.q=''; toast('已从自选移除：'+((byCode[c2]||{}).name||c2)); }
-          renderOverview(); return; }
-        if(e.target.closest('[data-v60add]')){ e.stopPropagation(); e.preventDefault();
-          OVW_FIND.open=!OVW_FIND.open; if(!OVW_FIND.open) OVW_FIND.q=''; renderOverview();
+          addOne(pk.getAttribute('data-addpick')); addPanelRefresh(); return; }
+        if(e.target.closest('[data-v60add]') || e.target.closest('[data-addopen]')){ e.stopPropagation(); e.preventDefault();
+          BSE_ADD.open=!BSE_ADD.open; if(!BSE_ADD.open) BSE_ADD.q=''; renderOverview();
           var q=$('v60q'); if(q){ q.focus(); } return; }
-        if(e.target.closest('[data-v60close]')){ e.stopPropagation(); e.preventDefault();
-          OVW_FIND.open=false; OVW_FIND.q=''; renderOverview(); return; }
+        if(e.target.closest('[data-addclose]')){ e.stopPropagation(); e.preventDefault();
+          BSE_ADD.open=false; BSE_ADD.q=''; renderOverview(); return; }
       });
       ov.addEventListener('input', function(e){
         if(!e.target || e.target.id!=='v60q') return;
-        OVW_FIND.q=e.target.value; var box=$('v60res'); if(box) box.innerHTML=ovFindRes(OVW_FIND.q);
+        BSE_ADD.q=e.target.value; var box=$('v60res'); if(box) box.innerHTML=addFindRes(BSE_ADD.q);
       });
       ov.addEventListener('keydown', function(e){
         if(!e.target || e.target.id!=='v60q' || e.key!=='Enter') return;
-        var first=ov.querySelector('[data-v60pick]'); if(first){ first.click(); }
+        var first=ov.querySelector('[data-addpick]'); if(first){ first.click(); }
       });
     }
   })();
@@ -5808,11 +5894,13 @@ function renderWatch(){
       + '<button data-wsort="amt" class="'+(sortBy==='amt'?'on':'')+'">按成交额</button>'
     + '</span>'
     + '<span class="tg-sort"><button data-worder>⇅ 排序'+(ord.length?' · 手动':'')+'</button></span>'
+    + '<span class="tg-sort"><button data-addopen title="不搜也行，点候选直接加">＋ 加自选</button></span>'
     + '<span class="tg-sort"><button data-wshare>分享码</button><button data-wsharein>用分享码导入</button></span>'
     + '<span class="tg-sort"><button data-wexp>导出备份</button><button data-wcopy>复制备份</button><button data-wimp>导入备份</button></span>'
     + '<span class="tg-sort"><button data-wnodl class="'+(noDelisted()?'on':'')+'" title="开着的时候，新加自选会拒绝退市整理股；已经加进去的不动，需要你手动移出">退市整理股不进自选 '+(noDelisted()?'开':'关')+'</button></span>'
     + (badN ? '<span class="w2-warn">其中 '+badN+' 只已不符合条件（硬性否决或分数不够），仍留在这里，不会被自动淘汰</span>'
             : '<span class="tool-sp">自选票不占监控中心名额，也不会被自动淘汰</span>') + '</div>';
+  html += addPanelHTML();
   if(!list.length){
     html += '<div class="empty"><b>还没有自选</b>在监控中心或票池点「＋自选」，或在个股页点「加入自选」，都会收进这里。<br>自选只存在本机，不会上传。</div>';
   } else {
@@ -5863,6 +5951,27 @@ function renderWatch(){
   }
   var box = $('view-watch');
   WATCH_SHOWN = list.map(function(x){ return x.s.code; });
+  /* v74：自选页也能加自选——候选点一下就加、搜索框、完成收起，面板重绘不丢焦点在输入上 */
+  if(!box.dataset.addbound){
+    box.dataset.addbound='1';
+    box.addEventListener('click', function(e){
+      var pk=e.target.closest('[data-addpick]');
+      if(pk){ e.stopPropagation(); e.preventDefault(); addOne(pk.getAttribute('data-addpick')); addPanelRefresh(); return; }
+      if(e.target.closest('[data-addopen]')){ e.stopPropagation(); e.preventDefault();
+        BSE_ADD.open=!BSE_ADD.open; if(!BSE_ADD.open) BSE_ADD.q=''; renderWatch();
+        var q=$('v60q'); if(q){ q.focus(); } return; }
+      if(e.target.closest('[data-addclose]')){ e.stopPropagation(); e.preventDefault();
+        BSE_ADD.open=false; BSE_ADD.q=''; renderWatch(); return; }
+    });
+    box.addEventListener('input', function(e){
+      if(!e.target || e.target.id!=='v60q') return;
+      BSE_ADD.q=e.target.value; var r=$('v60res'); if(r) r.innerHTML=addFindRes(BSE_ADD.q);
+    });
+    box.addEventListener('keydown', function(e){
+      if(!e.target || e.target.id!=='v60q' || e.key!=='Enter') return;
+      var first=box.querySelector('[data-addpick]'); if(first) first.click();
+    });
+  }
   box.querySelectorAll('[data-worder]').forEach(function(b){
     b.addEventListener('click', function(){ openWOrder(); });
   });
@@ -5879,11 +5988,7 @@ function renderWatch(){
   box.querySelectorAll('.w2-del').forEach(function(el){
     el.addEventListener('click', function(e){
       e.stopPropagation();
-      var c = el.dataset.del;
-      var p = monPins(), i = p.indexOf(c); if(i>=0){ p.splice(i,1); PLS(PIN_KEY, p); }
-      var w = getWatch(), j = w.indexOf(c); if(j>=0){ w.splice(j,1); PLS('bse.watch', w); }
-      clearTopOf(c);
-      toast('已移出自选'); renderWatch();
+      delWatchUndo(el.dataset.del); renderWatch();
     });
   });
   box.querySelectorAll('[data-top]').forEach(function(el){
@@ -9995,7 +10100,8 @@ else { go('overview'); }
   }, true);
 })();
 </script>
-<script id="v61-watch-seed14">
+<script id="v61-watch-seed14">window.BSE_WATCH_MUST=['920491','920978'];
+
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
    放在 v56c/v56d 之前，保证新装落地就是 14 只，而不是先被旧种子铺成 9 只。 */
@@ -10003,7 +10109,7 @@ else { go('overview'); }
   try{
     if(localStorage.getItem('bse.seed.v61')==='1') return;
     var w=[]; try{ w=JSON.parse(localStorage.getItem('bse.watch')||'[]')||[]; }catch(e){ w=[]; }
-    var ADD=['920045','920651','920067','920211','920438','920493','920220','920062','920593','920309','920081','920419','920196','920726','920037','920106','920018','920222','920906','920157','920113'];
+    var ADD=['920045','920651','920067','920211','920438','920493','920220','920062','920593','920309','920081','920419','920196','920726','920037','920106','920018','920222','920906','920157','920113','920491','920978'];
     /* 只在“从没动过自选”的机器上铺：空列表，或仍停在出厂那几只（≤3 且都在 14 只名单里）。
        真有自定义（加过名单外的票、或加过 4 只以上）就一个都不动，只记已处理标记。 */
     var untouched = (w.length===0) || (w.length<=3 && w.every(function(c){ return ADD.indexOf(c)>=0; }));
@@ -10097,6 +10203,30 @@ else { go('overview'); }
 .v60-x:hover{color:var(--up);border-color:var(--up);opacity:1!important}
 .v60-x{opacity:.45}
 @media (max-width:700px){.v60-item{min-width:calc(50% - 4px)}}
+
+/* v74：加自选面板的候选芯片（不开搜索也能点） */
+.bse-cand{margin:4px 0 8px}
+.bse-cand-g{margin:6px 0 2px}
+.bse-cand-t{font-size:10.5px;color:var(--txt3);letter-spacing:.04em;margin-right:6px}
+.bse-chip{display:inline-flex;align-items:center;gap:6px;margin:3px 5px 0 0;padding:5px 9px;
+  border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;font:inherit}
+.bse-chip:hover{border-color:var(--gold);background:var(--panel2)}
+.bse-chip.on{opacity:.5;border-style:dashed}
+.bse-chip b{font-size:12.5px;font-weight:600;color:var(--txt)}
+.bse-chip em{font-style:normal;font-size:10.5px;color:var(--txt3);font-family:var(--mono)}
+.bse-chip i{font-style:normal;font-size:11px;font-family:var(--mono)}
+.bse-chip i.up{color:var(--up)} .bse-chip i.down{color:var(--down)}
+.bse-chip s{text-decoration:none;font-size:10px;color:var(--gold);border:1px solid var(--gold);border-radius:4px;padding:0 3px}
+/* v74：移出自选后的撤销条（6 秒） */
+.bse-undo{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);z-index:320;
+  display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow-pop);
+  opacity:0;pointer-events:none;transition:.18s;font-size:12px;color:var(--txt)}
+.bse-undo.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.bse-undo button{border:1px solid var(--gold);background:transparent;color:var(--gold);
+  border-radius:7px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+.bse-undo button:hover{background:var(--gold);color:#111}
+@media (max-width:520px){ .bse-undo{bottom:14px;font-size:11.5px} }
 </style>
 <script id="v62-today-inject">
 /* 临时把今天的票补进自选（只是为了让它们有卡片可看），并记下来，过期自动清 */
@@ -10231,6 +10361,34 @@ else { go('overview'); }
   document.addEventListener('click', function(e){
     if(suppressClick){ e.preventDefault(); e.stopPropagation(); }
   }, true);
+})();
+</script><script id="v74-watch-must">/* v74：把用户点名要看的票补进自选（只补当前缺的；他以后自己删掉的不会再被复活）。
+   名单唯一真源是 管道/清单.json 的 watch_must，构建时由 构建/注入自选.py 写进 window.BSE_WATCH_MUST。 */
+(function(){
+  var KEY = 'bse.must.v74';
+  try{ if(localStorage.getItem(KEY)) return; }catch(e){ return; }
+  var must = (window.BSE_WATCH_MUST || []).slice();
+  var CAP = (typeof WATCH_CAP === 'number') ? WATCH_CAP : 40;
+  var w = [];
+  try{ w = JSON.parse(localStorage.getItem('bse.watch')||'[]') || []; }catch(e){ w = []; }
+  var add = [], over = 0, miss = [];
+  must.forEach(function(c){
+    if(!c) return;
+    if(w.indexOf(c) >= 0) return;
+    if(typeof byCode !== 'undefined' && !byCode[c]){ miss.push(c); return; }   /* 池里没有就先不加，别塞空卡 */
+    if(w.length >= CAP){ over++; return; }
+    w.push(c); add.push(c);
+  });
+  if(add.length){
+    try{ localStorage.setItem('bse.watch', JSON.stringify(w)); }catch(e){}
+  }
+  try{ localStorage.setItem(KEY, JSON.stringify({at:(new Date()).toISOString(), added:add, miss:miss, over:over})); }catch(e){}
+  if(add.length && typeof toast === 'function'){
+    setTimeout(function(){
+      toast('已按你的点名补进自选：' + add.map(function(c){ return (byCode[c]||{}).name || c; }).join('、'));
+    }, 1200);
+  }
+  if(add.length && typeof rerender === 'function'){ setTimeout(function(){ try{ rerender(); }catch(e){} }, 1500); }
 })();
 </script>
 </body>
