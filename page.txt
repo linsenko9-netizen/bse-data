@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v83">v83</i>
+        <i class="appver" id="appver" title="当前版本：v84">v84</i>
       </div>
     </div>
     <nav id="nav">
@@ -10169,6 +10169,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10816,6 +10818,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 
 /* v83：方块右上角「置顶」小按钮（在 × 左边） */
 .v21-wt:has(.bse-pin) .v21-wh{padding-right:64px}
+.v21-wt.tier-top .v21-wh{padding-right:22px}
 .v21-wt:has(.bse-pin) .v21-wc{display:none}   /* 名字优先，代码让位 */   /* 给「置顶」按钮和 × 让出位置，别压住「5日」 */
 .v21-wt .bse-pin{position:absolute;top:3px;right:22px;height:17px;line-height:15px;padding:0 5px;font-size:11px;border:1px solid #cdbbe9;border-radius:4px;background:#f6f1fc;color:#5e35b1;opacity:.85;cursor:pointer}
 .v21-wt .bse-pin:hover{opacity:1;background:#ece4f7}
@@ -10854,12 +10857,12 @@ window.BSE_WATCH_MUST=['920491','920978'];
       var hdr0 = el.querySelector('.v21-wh'); if(!hdr0) return;
       var pb = hdr0.querySelector('.bse-pin'); var c0 = el.dataset.code, on = topSet().indexOf(c0) >= 0;
       if(!pb){ pb = document.createElement('button'); pb.type = 'button'; pb.className = 'bse-pin'; pb.title = '置顶：排到最前面，不参与分档替换'; var x = hdr0.querySelector('.v60-x'); if(x) hdr0.insertBefore(pb, x); else hdr0.appendChild(pb); }
-      pb.textContent = on ? '已置顶' : '置顶'; pb.setAttribute('data-bsepin', c0); pb.className = 'bse-pin' + (on ? ' on' : ''); pb.title = on ? '点击取消置顶' : '置顶：排到最前面，不参与分档替换';
+      pb.textContent = '置顶'; pb.setAttribute('data-bsepin', c0); pb.className = 'bse-pin'; pb.title = '置顶：排到最前面，不参与分档替换'; pb.style.display = on ? 'none' : '';   /* 已置顶的方块：点它左上角的「置顶」标即可取消 */
     });
     if(!grid.dataset.bsePinBound){
       grid.dataset.bsePinBound = '1';
       grid.addEventListener('click', function(e){
-        var b = e.target.closest && e.target.closest('.bse-pin'); if(!b) return;
+        var b = e.target.closest && e.target.closest('.bse-pin, .bse-tb.tp[data-bsepin]'); if(!b) return;
         e.stopPropagation(); e.preventDefault();
         /* 026 段的 toggleTop 在它自己的闭包里拿不到，这里直接写 bse.top.v1 + 本机覆盖表，再触发重绘 */
         var c = b.getAttribute('data-bsepin'), t = topSet(), i = t.indexOf(c);
@@ -10876,7 +10879,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
       if(k !== 'other'){
         el.classList.add('tier-' + k);
         var hdr = el.querySelector('.v21-wh');
-        if(hdr){ var b = document.createElement('span'); b.className = 'bse-tb ' + CLS[k]; b.textContent = (k === 'top' ? '置顶' : (k === 't1' ? '一档' : (k === 't2' ? '二档' : '隔夜'))); hdr.insertBefore(b, hdr.firstChild); }
+        if(hdr){ var b = document.createElement('span'); b.className = 'bse-tb ' + CLS[k]; b.textContent = (k === 'top' ? '置顶' : (k === 't1' ? '一档' : (k === 't2' ? '二档' : '隔夜'))); if(k === 'top'){ b.setAttribute('data-bsepin', el.dataset.code); b.title = '已置顶 · 点击取消置顶'; b.style.cursor = 'pointer'; } hdr.insertBefore(b, hdr.firstChild); }
         if(why[el.dataset.code]){
           var r = document.createElement('div'); r.className = 'bse-why'; r.textContent = why[el.dataset.code];
           el.appendChild(r);
@@ -10922,5 +10925,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   hook();
 })();
 </script>
-<script>window.BSE_BUILD="v83 构建 12-15 21:56";</script></body>
+<script>window.BSE_BUILD="v84 构建 12-15 22:02";</script></body>
 </html>
