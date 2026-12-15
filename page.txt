@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v75">v75</i>
+        <i class="appver" id="appver" title="当前版本：v77">v77</i>
       </div>
     </div>
     <nav id="nav">
@@ -3093,6 +3093,7 @@ function renderData(){
       + '<button class="btn" id="dCmdCopy" style="margin-top:6px">复制这段命令</button></div>'
       + '<h4 style="margin-top:18px">版本记录</h4><div class="sub">只记对外能看见的改动</div>'
       + '<div class="sub" style="line-height:1.85;margin-top:4px">'
+        + '<b>12-15 · 第七十七版</b>　<b>自选三端同步</b>：网页、电脑、手机平板共用一份自选——任一端加、删、拖动、置顶、改成本备注，其他端刷新（或切回前台、开着页面每分钟）就一致；谁后改谁算数，带设备名与时间。真源是 GitHub 上只放一个 watch.json 的独立小仓库，令牌只能写这个仓库，碰不到行情与日报。第一次接入以「最先刷新的那台」为准。<br>'
         + '<b>12-15 · 第七十四版</b>　<b>加自选、移出自选都不再折腾</b>：① 加自选面板一打开就摆好候选——今日❤、今日⛔、成交额靠前但还没加的，点一下就加，不用先打字；加完面板不自动收起，可以连着加，点「完成」才收；② 自选页多了「＋ 加自选」，以前只有概览页能加、自选页只能删，这才是加删都别扭的根子；③ 移出后底部弹一条「撤销」，6 秒内点它原位恢复（连置顶一起回来），删错不用再搜一遍；④ 自选页的「移出」和概览卡片的 × 都走这一套；⑤ 按你点名把<b>奥迪威 920491、开特股份 920978</b>补进自选（名单记在 管道/清单.json 的 watch_must，只补缺的，你自己删掉的不会自己长回来）。<br>'
         + '<b>12-15 · 第七十三版</b>　<b>全站按键逐个点过一遍 ＋ 自检里清零</b>：① 新写了个点检器（工具/点检.py），7 个页签里的按钮、开关、页签、可点块逐个点，共 367 次，<b>脚本报错 0</b>；查下来两件事：自检面板里有一行把超出名额写成「另有 <b>-1 只</b>」，已改回从 0 算起，规则设置抽屉、提示音开关、加自选面板、卡片 ×、板块块都复测可用；② 自检面板现在要求「错误 0、告警 0、文案不许出现负数」，并把这几条做成断言，以后谁再写出负数或把抽屉写坏，回归会直接挂红。<br>'
         + '<b>12-15 · 第七十二版</b>　<b>概览自选能拖了、删除键不再跳页、到价弹窗不再挡手</b>：① 拖动以前只有概览能拖，而且 5 秒刷新会在你按着的时候把整块格子重建——手下的卡被换掉，看起来就是「拖不动、松手弹回」。现在拖动期间挂锁、刷新等你松手，<b>概览自选格与自选页卡片两处都能拖</b>，主机按即拖、手机平板长按 0.22 秒再拖，顺序写进同一个真源，两页同顺；② 卡片右上角的 × 以前点下去会先跳个股页，现在只删不进页；③ 到价弹窗改成不吃鼠标的浮层（只有弹窗本体挡住那一小块），弹着的时候页面照样能点、能拖。<br>'
@@ -10100,7 +10101,16 @@ else { go('overview'); }
   }, true);
 })();
 </script>
-<script id="v61-watch-seed14">window.BSE_WATCH_MUST=['920491','920978'];
+<script id="v61-watch-seed14">window.BSE_WATCH_SYNC={repo:'linsenko9-netizen/bse-watch',token:''};
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10520,6 +10530,152 @@ else { go('overview'); }
   }
   if(document.readyState === 'complete' || document.readyState === 'interactive') boot();
   else document.addEventListener('DOMContentLoaded', boot);
+})();
+</script><script id="v77-watch-sync">/* v77：自选三端同步——网页 / 电脑 / 手机平板共用一份「自选真源」。
+   真源放在 GitHub 独立小仓库 bse-watch 的 watch.json（只有这一个文件，令牌也只能写它，碰不到行情与日报）。
+   规则：每端打开、刷新、切回前台、每 60 秒从 raw 直读一次（raw 没有缓存）；
+        本机自选一变（加、删、拖动、置顶、成本、备注）就推写，版本号 +1，谁后写谁算数；
+        云端版本号比本机高就照云端重排并重绘；收到的数据先校验（代码 92 开头、≤40 只、结构合法），不合格直接丢。
+   第一次接入：云端还是种子名单（boot=1）而本机已有自选时，以本机为准覆盖云端——所以请先在「最想保留的那台」上刷新一次。
+   仓库地址与令牌由 构建/注入自选.py 在构建时写进 window.BSE_WATCH_SYNC；没有令牌时只拉不推。 */
+(function(){
+  var S = window.BSE_WATCH_SYNC || {};
+  if(!S || !S.repo) return;
+  var RAW = 'https://raw.githubusercontent.com/' + S.repo + '/main/watch.json';
+  var API = 'https://api.github.com/repos/' + S.repo + '/contents/watch.json';
+  var KEYS = { list:'bse.watch', order:'bse.watch.order.v1', top:'bse.top.v1', cost:'bse.watch.cost', note:'bse.watch.note' };
+  var VK = 'bse.watch.cloudv', DEVK = 'bse.watch.dev';
+  var MAX = 40, isCode = function(c){ return typeof c === 'string' && /^92\d{4}$/.test(c); };
+  function rd(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return (v === null || v === undefined) ? d : v; }catch(e){ return d; } }
+  function wr(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function snap(){ return { list:rd(KEYS.list, []), order:rd(KEYS.order, []), top:rd(KEYS.top, []), cost:rd(KEYS.cost, {}), note:rd(KEYS.note, {}) }; }
+  function valid(d){
+    if(!d || typeof d !== 'object' || !Array.isArray(d.list)) return false;
+    if(d.list.length > MAX) return false;
+    if(!d.list.every(isCode)) return false;
+    var o = d.order || [], t = d.top || [];
+    if(!Array.isArray(o) || !Array.isArray(t) || !o.every(isCode) || !t.every(isCode)) return false;
+    if(d.cost && typeof d.cost !== 'object') return false;
+    if(d.note && typeof d.note !== 'object') return false;
+    return true;
+  }
+  function same(a, b){ return JSON.stringify([a.list, a.order, a.top, a.cost, a.note]) === JSON.stringify([b.list, b.order, b.top, b.cost, b.note]); }
+  var DEV = '';
+  try{
+    DEV = localStorage.getItem(DEVK) || '';
+    if(!DEV){
+      var ua = navigator.userAgent || '';
+      DEV = (/Android/i.test(ua) && /Mobile/i.test(ua)) ? '手机' : (/Android|iPad|Tablet/i.test(ua) ? '平板' : '电脑');
+      DEV += '-' + Math.random().toString(36).slice(2, 5);
+      localStorage.setItem(DEVK, DEV);
+    }
+  }catch(e){ DEV = '设备'; }
+
+  var st = { cloud: null, lastPushed: null, lastErr: '', pulls: 0, pushes: 0, t: 0 };
+  window.__bseWatchSync = st;   // 自检/回归从这里看状态、手动触发
+  var busy = false, timer = null, lastLocal = '';
+  st.log = [];
+  function L(m){ st.log.push(new Date().toTimeString().slice(0, 8) + ' ' + m); if(st.log.length > 40) st.log.shift(); }
+
+  function rerender(){
+    try{ if(window.__bse && typeof window.__bse.rerender === 'function') window.__bse.rerender(); }catch(e){}
+  }
+  function toastMsg(s){ try{ if(typeof toast === 'function') toast(s); }catch(e){} }
+  function nowStr(){ var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+
+  /* 把云端那份写进本机五只键，再记版本号 */
+  function apply(d){
+    wr(KEYS.list, d.list); wr(KEYS.order, d.order || []); wr(KEYS.top, d.top || []);
+    if(d.cost) wr(KEYS.cost, d.cost);
+    if(d.note) wr(KEYS.note, d.note);
+    try{ localStorage.setItem(VK, String(d.v)); }catch(e){}
+    st.cloud = d; lastLocal = JSON.stringify(snap());
+    rerender();
+  }
+
+  function pull(quiet){
+    if(busy) return;
+    var vLocal = parseInt(localStorage.getItem(VK) || '0', 10) || 0;
+    /* 先走 GitHub 接口读（有令牌就带上，不带也行）：接口不缓存；raw 会缓存几分钟，「刷新马上同步」靠不住，只当兜底 */
+    var hdr = { 'Accept': 'application/vnd.github+json' };
+    if(S.token) hdr['Authorization'] = 'Bearer ' + S.token;
+    fetch(API + '?ts=' + Date.now(), { cache: 'no-store', headers: hdr }).then(function(r){
+      if(!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function(m){
+      if(!m.content) throw new Error('无内容');
+      var d = JSON.parse(decodeURIComponent(escape(atob(m.content.replace(/\n/g, '')))));
+      d._sha = m.sha; return d;
+    }).catch(function(){
+      return fetch(RAW + '?ts=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; });
+    }).then(function(d){
+      if(!valid(d)){ st.lastErr = '云端自选格式不对，已忽略'; L('拉取：格式不对 v' + d.v + ' list=' + JSON.stringify(d.list).slice(0, 60) + ' order=' + JSON.stringify(d.order).slice(0, 80) + ' top=' + JSON.stringify(d.top).slice(0, 60)); return; }
+      st.pulls++; st.t = Date.now(); st.cloud = d;
+      if(d._sha) st.cloudSha = d._sha;
+      var loc = snap();
+      L('拉取：云端 v' + d.v + ' 本机 v' + vLocal + ' ' + loc.list.length + '只');
+      if(d.boot === 1 && vLocal === 0 && loc.list.length){ push(true); return; }       // 种子：本机已有自选就以本机为准
+      if(d.v > vLocal){
+        apply(d);
+        if(!quiet) toastMsg('自选已按云端同步（' + (d.dev || '') + ' ' + (d.t || '').slice(5, 16) + '）');
+        return;
+      }
+      /* 版本相同但本机与云端不一样：说明上次推写没成，补推 */
+      if(!same(loc, d) && S.token){ push(); }
+    }).catch(function(e){ st.lastErr = '拉取失败：' + (e && e.message || e); });
+  }
+
+  function push(seedOver){
+    if(!S.token){ st.lastErr = '未配置同步令牌，只能拉不能推'; return; }
+    if(busy){ setTimeout(function(){ push(seedOver); }, 1500); return; }
+    busy = true;
+    var loc = snap();
+    L('推写开始 ' + (seedOver ? '种子覆盖 ' : '') + loc.list.length + ' 只');
+    var vRemote = (st.cloud && st.cloud.v) || parseInt(localStorage.getItem(VK) || '0', 10) || 0;
+    var hdr = { 'Accept': 'application/vnd.github+json' };
+    if(S.token) hdr['Authorization'] = 'Bearer ' + S.token;      // 带令牌读：匿名读每小时只有 60 次，而且要拿 sha 才能写
+    fetch(API + '?ts=' + Date.now(), { cache: 'no-store', headers: hdr }).then(function(r){
+      if(!r.ok) throw new Error('读取版本信息 http ' + r.status + ' ' + ((r.json && r.json().message) || ''));
+      return r.json();
+    }).then(function(meta){
+      if(!meta.sha) throw new Error('没拿到文件 sha');
+      var doc = { v: (meta && meta.content ? Math.max(vRemote, (st.cloud && st.cloud.v) || 0) : vRemote) + 1, boot: 0, t: nowStr(), dev: DEV,
+                  list: loc.list, order: loc.order, top: loc.top, cost: loc.cost, note: loc.note };
+      if(seedOver) doc.v = Math.max(1, (st.cloud && st.cloud.v) || 1) + 1;
+      var body = { message: 'watch ' + doc.t + ' ' + DEV, content: btoa(unescape(encodeURIComponent(JSON.stringify(doc)))) };
+      if(meta && meta.sha) body.sha = meta.sha;
+      window.__bseWatchSync.jDoc = doc;
+      return fetch(API + '?ts=' + Date.now(), { method: 'PUT', cache: 'no-store',
+        headers: { 'Authorization': 'Bearer ' + S.token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(body) });
+    }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); }).then(function(x){
+      busy = false;
+      if(x.ok){
+        /* 写成功就以自己刚写的那份为准（响应里的 content 带换行，atob 会炸，不去解它） */
+        var d = st.jDoc || null; st.pushes++; st.t = Date.now(); st.lastErr = '';
+        st.cloud = d; if(x.j.content && x.j.content.sha) st.cloudSha = x.j.content.sha;
+        L('推写成功 v' + d.v);
+        try{ localStorage.setItem(VK, String(d.v)); }catch(e){}
+        lastLocal = JSON.stringify(snap());
+      }else{
+        st.lastErr = '推写失败：' + (x.j && x.j.message || '未知'); L(st.lastErr);
+        if(x.j && x.j.message === 'Conflict'){ st.cloud = null; pull(true); }     // 别的设备刚写过：重新拉一次再合
+      }
+    }).catch(function(e){ busy = false; st.lastErr = '推写失败：' + (e && e.message || e); L(st.lastErr); });
+  }
+
+  st.push = push; st.pull = pull;
+  /* 本机自选一变就推：每秒看一眼五只键，变了就（半秒后）推写。不碰 026 段的任何写入路径 */
+  lastLocal = JSON.stringify(snap());
+  setInterval(function(){
+    if(document.hidden) return;
+    var cur = JSON.stringify(snap());
+    if(cur !== lastLocal){ lastLocal = cur; clearTimeout(timer); timer = setTimeout(function(){ push(); }, 600); }
+  }, 1000);
+  /* 拉取：打开、切回前台、每 60 秒 */
+  setTimeout(function(){ pull(true); }, 2500);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) pull(false); });
+  setInterval(function(){ if(!document.hidden) pull(false); }, 60000);
 })();
 </script>
 </body>
