@@ -294,7 +294,8 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
 
     # 定档
     r = up / max(n, 1)
-    t = ('缩量阴跌、赚钱效应偏弱' if r < 0.2 else '普涨不放量的温和修复' if r >= 0.8
+    t = ('缩量阴跌、赚钱效应偏弱' if r < 0.2 else '跌多涨少、绿盘为主' if r < 0.45
+         else '普涨不放量的温和修复' if r >= 0.8
          else '红盘偏多、内部结构分化' if r >= 0.55 else '涨跌互现')
     lead = ('<div class="lead">今日北证50 收 <b>%.2f</b>（%s），成交 <b>%.2f 亿</b>，%d 只里 <b>%d 涨 / %d 跌 / %d 平</b>，'
             '涨跌幅中位数 <b>%s</b>，30%% 涨停 <b>%d 家</b>，涨幅≥10%% 共 <b>%d 只</b>'
@@ -312,6 +313,7 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
     hl.append('%d 只里 <b>%d 涨 / %d 跌</b>，涨跌中位 <b>%s</b>，上涨占比 <b>%.1f%%</b>，%s。'
               % (n, up, dn, pct(d.get('median')), up / max(n, 1) * 100,
                  '赚钱效应弱、以防守为主' if up / max(n, 1) < 0.2 else
+                 '跌多涨少、绿盘为主' if up / max(n, 1) < 0.45 else
                  '普涨格局、赚钱效应强' if up / max(n, 1) >= 0.8 else '红盘偏多、内部分化'))
     if zt or sg:
         allz = zt + sg
@@ -453,14 +455,18 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
     # 六 明日观察
     lo, hi = idx.get('low', 0), idx.get('high', 0)
     prev = idx.get('prev', 0)
+    l20 = d20.get('lo') or None                # 取不到就留空，不填 0
+    lv4 = ('<div class="l"><em>20 日低点（第二支撑）</em><b>%.2f</b></div>' % l20) if l20 \
+        else '<div class="l"><em>20 日低点（第二支撑）</em><b>—</b></div>'
+    note2 = ('失守直接看 20 日低 %.2f。' % l20) if l20 else '20 日区间取不到，失守只按今日区间看。'
     lv = ('<div class="levels">'
           '<div class="l"><em>今日低点（第一支撑）</em><b>%.2f</b></div>'
           '<div class="l"><em>昨收（修复线）</em><b>%.2f</b></div>'
           '<div class="l"><em>今日高点（反包线）</em><b>%.2f</b></div>'
-          '<div class="l"><em>20 日低点（第二支撑）</em><b>%.2f</b></div>'
-          '</div><div class="note">明日先看 %.2f 是否守住：守住则在 %.2f～%.2f 区间震荡；失守直接看 20 日低 %.2f。'
+          '%s'
+          '</div><div class="note">明日先看 %.2f 是否守住：守住则在 %.2f～%.2f 区间震荡；%s'
           '站上 %.2f 才算修复；突破 %.2f 且成交回到 100 亿上方才算转强。今日成交 %.2f 亿，低于 100 亿为缩量基准。</div>'
-          % (lo, prev, hi, d20.get('lo', 0), lo, lo, prev, d20.get('lo', 0), prev, hi, d.get('amount', 0)))
+          % (lo, prev, hi, lv4, lo, lo, prev, note2, prev, hi, d.get('amount', 0)))
 
     # 七 复核与口径
     legend = ('<div class="lg"><h4>评级说明：A／A−／B+／B／C 指归因证据强度，不是股价或基本面评级</h4>'
