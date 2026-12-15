@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v79">v79</i>
+        <i class="appver" id="appver" title="当前版本：v80">v80</i>
       </div>
     </div>
     <nav id="nav">
@@ -10153,6 +10153,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10599,6 +10601,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
     var o = d.order || [], t = d.top || [];
     if(!Array.isArray(o) || !Array.isArray(t) || !o.every(isCode) || !t.every(isCode)) return false;
     if(d.cost && typeof d.cost !== 'object') return false;
+    if(d.tiers !== undefined && typeof d.tiers !== 'object') return false;
     if(d.alerts !== undefined && (!Array.isArray(d.alerts) || !d.alerts.every(function(a){ return a && isCode(a.c) && Array.isArray(a.lines); }))) return false;
     if(d.note && typeof d.note !== 'object') return false;
     return true;
@@ -10631,6 +10634,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
   function apply(d){
     wr(KEYS.list, d.list); wr(KEYS.order, d.order || []); wr(KEYS.top, d.top || []);
     if(d.cost) wr(KEYS.cost, d.cost);
+    /* v80：分档名单（置顶不动，一档/二档/隔夜整体换新） */
+    try{ if(d.tiers && (d.tiers.t1 || d.tiers.t2 || d.tiers.t3)){ localStorage.setItem('bse.tiers.v80', JSON.stringify(d.tiers)); } else { localStorage.removeItem('bse.tiers.v80'); } }catch(e){}
     /* v79：预警清单跟着自选一起下发（有 alerts 就只盯这些票和这些线） */
     try{ if(d.alerts){ localStorage.setItem('bse.pd.cloud.v1', JSON.stringify({v: d.v, list: d.alerts})); } else { localStorage.removeItem('bse.pd.cloud.v1'); } }catch(e){}
     if(d.note) wr(KEYS.note, d.note);
@@ -10722,6 +10727,105 @@ window.BSE_WATCH_MUST=['920491','920978'];
   setTimeout(function(){ pull(true); }, 2500);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) pull(false); });
   setInterval(function(){ if(!document.hidden) pull(false); }, 60000);
+})();
+</script><style id="v80-tiers">/* v80：概览分段标题与档位标 */
+.bse-th{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 0;padding:2px 2px}
+.bse-th b{font-size:var(--fs-m,14px)}
+.bse-th .n{font-size:var(--fs-xs,11px);padding:1px 8px;border-radius:999px;font-weight:600}
+.bse-th .s{font-size:var(--fs-xs,11px);color:var(--txt3,#9aa1ad)}
+.bse-th.tp .n{background:#ece4f7;color:#5e35b1;border:1px solid #cdbbe9}
+.bse-th.t1 .n{background:#fde8e8;color:#b71c1c;border:1px solid #f3b7b7}
+.bse-th.t2 .n{background:#fff4d6;color:#8a6200;border:1px solid #f1d58a}
+.bse-th.t3 .n{background:#e6f4ea;color:#1b5e20;border:1px solid #b5d9bd}
+.bse-th.bse-th-meta{margin:0 0 2px;padding:5px 10px;border-radius:8px;background:#fff4d6;color:#6b4a00;font-size:var(--fs-xs,12px)}
+.bse-th.bse-th-meta b{font-size:var(--fs-xs,12px);color:#4a3300}
+.bse-th.bse-th-meta .s{color:#8a6200}
+.v21-wt .bse-tb{font-size:10px;line-height:14px;padding:0 5px;border-radius:4px;margin-right:4px;font-weight:600;white-space:nowrap}
+.bse-tb.tp{background:#ece4f7;color:#5e35b1;border:1px solid #cdbbe9}
+.bse-tb.t1{background:#fde8e8;color:#b71c1c;border:1px solid #f3b7b7}
+.bse-tb.t2{background:#fff4d6;color:#8a6200;border:1px solid #f1d58a}
+.bse-tb.t3{background:#e6f4ea;color:#1b5e20;border:1px solid #b5d9bd}
+.v21-wt.tier-t1{border-left:3px solid #c62828}
+.v21-wt.tier-t2{border-left:3px solid #d9a400}
+.v21-wt.tier-t3{border-left:3px solid #2e7d32}
+.v21-wt.tier-top{border-left:3px solid #7e57c2}
+.v21-wt .bse-why{font-size:var(--fs-xs,11px);line-height:1.45;color:var(--txt2,#5b6270);margin-top:5px;background:#f7f8fb;border-radius:7px;padding:4px 7px}
+</style><script id="v80-tiers">/* v80：市场概览按「置顶 · 持仓 / 一档 · 可买 / 二档 · 观察 / 隔夜档」分段。
+   分档名单由云端 watch.json 的 tiers 下发（068 段写进 bse.tiers.v80），每个时段整体换新，置顶不动。
+   这里不改 renderOverview 本身：渲染完以后按档位把方块重排、插小标题、加档位标和一句理由。
+   一档 / 隔夜档的预警线仍走 bse.pd.cloud.v1（由 工具/自选同步.py tiers 一起写）。 */
+(function(){
+  var KEY = 'bse.tiers.v80';
+  function tiers(){ try{ var t = JSON.parse(localStorage.getItem(KEY) || 'null'); return (t && (t.t1 || t.t2 || t.t3)) ? t : null; }catch(e){ return null; } }
+  function topSet(){ try{ return JSON.parse(localStorage.getItem('bse.top.v1') || '[]') || []; }catch(e){ return []; } }
+  var NAME = {top:'置顶 · 持仓', t1:'一档 · 可买', t2:'二档 · 观察', t3:'隔夜档 · 当天买次日早盘抛'};
+  var SUB = {top:'不参与替换 · 只减不加', t1:'综合判断后可以动手 · 已配预警线', t2:'有苗头但条件没齐 · 到价再看 · 不配预警', t3:'当天尾盘买 · 次日早盘抛 · 博高开'};
+  var CLS = {top:'tp', t1:'t1', t2:'t2', t3:'t3'};
+  var st = {runs: 0, groups: 0};
+  window.__bseTiers = st;
+
+  function applyTiers(){
+    var T = tiers();
+    var grid = document.querySelector('#view-overview .v21-wg[data-v59]');
+    if(!grid) return;
+    /* 清掉上一次插的标题和标签，再按当前名单重做 */
+    grid.querySelectorAll('.bse-th').forEach(function(e){ e.remove(); });
+    grid.querySelectorAll('.v21-wt').forEach(function(e){ e.classList.remove('tier-top','tier-t1','tier-t2','tier-t3'); var b = e.querySelector('.bse-tb'); if(b) b.parentNode.removeChild(b); var r = e.querySelector('.bse-why'); if(r) r.parentNode.removeChild(r); });
+    if(!T) return;
+    var rank = {}, why = {}, tags = {};
+    topSet().forEach(function(c){ rank[c] = 'top'; });
+    ['t1','t2','t3'].forEach(function(k){ (T[k] || []).forEach(function(x){ rank[x.c] = k; why[x.c] = x.why || ''; tags[x.c] = x.tags || []; }); });
+    var tiles = Array.prototype.slice.call(grid.querySelectorAll('.v21-wt'));
+    var groups = {top:[], t1:[], t2:[], t3:[], other:[]};
+    tiles.forEach(function(el){
+      var k = rank[el.dataset.code] || 'other';
+      groups[k].push(el);
+      if(k !== 'other'){
+        el.classList.add('tier-' + k);
+        var hdr = el.querySelector('.v21-wh');
+        if(hdr){ var b = document.createElement('span'); b.className = 'bse-tb ' + CLS[k]; b.textContent = (k === 'top' ? '置顶' : (k === 't1' ? '一档' : (k === 't2' ? '二档' : '隔夜'))); hdr.insertBefore(b, hdr.firstChild); }
+        if(why[el.dataset.code]){
+          var r = document.createElement('div'); r.className = 'bse-why'; r.textContent = why[el.dataset.code];
+          el.appendChild(r);
+        }
+      }
+    });
+    /* 组内按名单给的顺序排（置顶按置顶顺序），不再按涨幅——你给的第几只就排第几 */
+    ['t1','t2','t3'].forEach(function(k){ var idx = {}; (T[k] || []).forEach(function(x, i){ idx[x.c] = i; }); groups[k].sort(function(a, b){ return (idx[a.dataset.code] || 0) - (idx[b.dataset.code] || 0); }); });
+    var tp = topSet(); groups.top.sort(function(a, b){ return tp.indexOf(a.dataset.code) - tp.indexOf(b.dataset.code); });
+    var order = ['top', 't1', 't2', 't3', 'other'];
+    var frag = document.createDocumentFragment();
+    order.forEach(function(k){
+      var list = groups[k];
+      if(!list.length) return;
+      if(k !== 'other'){
+        var h = document.createElement('div'); h.className = 'bse-th ' + CLS[k];
+        h.innerHTML = '<b>' + NAME[k] + '</b><span class="n">' + list.length + ' 只</span><span class="s">' + SUB[k] + '</span>';
+        frag.appendChild(h);
+      }
+      list.forEach(function(el){ frag.appendChild(el); });
+    });
+    grid.appendChild(frag);
+    /* 顶上一行：第几次更新、下一次 */
+    var head = document.createElement('div'); head.className = 'bse-th bse-th-meta';
+    head.innerHTML = '<b>' + esc(T.session || '') + '</b> 第 ' + esc(T.seq || '') + ' 次更新 · ' + esc((T.at || '').slice(5, 16)) + ' 完成' + (T.next ? ' · 下一次：' + esc(T.next) : '') + '<span class="s">' + esc(T.src || '') + '</span>';
+    grid.insertBefore(head, grid.firstChild);
+    st.runs++; st.groups = ['top','t1','t2','t3'].filter(function(k){ return groups[k].length; }).length;
+  }
+  window.__bseApplyTiers = applyTiers;
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  var mo = new MutationObserver(function(){ clearTimeout(mo._t); mo._t = setTimeout(applyTiers, 120); });
+  function hook(){
+    var v = document.getElementById('view-overview');
+    if(!v){ setTimeout(hook, 800); return; }
+    mo.observe(v, {childList: true, subtree: true});
+    /* applyTiers 自己也会改 DOM，会再次触发观察；用标记避免无限循环 */
+    var orig = applyTiers;
+    mo._t = setTimeout(orig, 600);
+  }
+  hook();
 })();
 </script>
 </body>
