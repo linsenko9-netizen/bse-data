@@ -10,6 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120', 'Referer': 'https://finance.sina.com.cn/'}
 CONC_KEYS = ['算力', '超算', '数据中心', '金融科技', '星闪', '机器人', '人形机器人', '工程机械',
              '工业母机', '存储', '光模块', 'PCB', '固态电池', '创新药', '低空经济', '卫星', '并购重组']
+BK_ALIAS = {'汽车零部': '汽车零部件', '自动化设': '自动化设备', '电机': '电机Ⅱ',
+            '房地产开': '房地产开发', '环境治理': '环境治理'}
 BK_HINT = [('滑轨', '通用设备'), ('轧辊', '专用设备'), ('精密', '通用设备'), ('机床', '通用设备'),
            ('金融', '软件开发'), ('软件', '软件开发'), ('数据中心', 'IT服务'), ('算力', 'IT服务'),
            ('测绘', 'IT服务'), ('遥感', 'IT服务'), ('泵', '通用设备'), ('电', '电网设备')]
@@ -17,6 +19,12 @@ BK_HINT = [('滑轨', '通用设备'), ('轧辊', '专用设备'), ('精密', '�
 
 def get(u, ref='https://finance.sina.com.cn/', enc='utf-8'):
     return urllib.request.urlopen(urllib.request.Request(u, headers={**UA, 'Referer': ref}), timeout=15).read().decode(enc, 'ignore')
+
+
+def norm_bk(bk):
+    """东财池用缩写（汽车零部/自动化设），新浪用全名 → 统一键"""
+    t = re.sub('[ⅡⅢⅠ]', '', bk or '').strip()
+    return BK_ALIAS.get(t, t)
 
 
 def sina_ind(code):
@@ -41,11 +49,17 @@ def fnum(x, d=None):
 
 
 def sina_main(code):
-    """新浪公司页：主营业务 + 上市日期"""
-    try:
-        h = get('https://vip.stock.finance.sina.com.cn/corp/go.php/vCI_CorpInfo/stockid/%s.phtml' % code,
-                'https://vip.stock.finance.sina.com.cn/', 'gbk')
-    except Exception:
+    """新浪公司页：主营业务 + 上市日期（重试 3 次，偶发断连）"""
+    h = ''
+    for _ in range(3):
+        try:
+            h = get('https://vip.stock.finance.sina.com.cn/corp/go.php/vCI_CorpInfo/stockid/%s.phtml' % code,
+                    'https://vip.stock.finance.sina.com.cn/', 'gbk')
+            if '主营业务' in h:
+                break
+        except Exception:
+            continue
+    if not h:
         return {}
     out = {}
     m = re.search(r'主营业务：(.{0,200})</td>', h, re.S)
@@ -137,7 +151,7 @@ def build(date, bse):
     pool = all_pool(date)
     groups = {}
     for r in pool.values():
-        bk = re.sub('[ⅡⅢⅠ]', '', (r.get('hybk') or '')).strip()
+        bk = norm_bk(r.get('hybk'))
         groups.setdefault(bk, []).append(r)
     per = {}
     for z in zt + sg:
@@ -149,7 +163,7 @@ def build(date, bse):
                 if kw in txt:
                     bk = b
                     break
-        g = groups.get(bk, [])
+        g = groups.get(norm_bk(bk), [])
         item = dict(bk=bk or '未分类', n=len(g), by_main=not bool(z.get('hybk')),
                     names=[[x.get('n'), int(x.get('lbc') or 1), x.get('fbt')] for x in
                            sorted(g, key=lambda r: (-(int(r.get('lbc') or 1)), r.get('fbt') or '99'))][:5],
