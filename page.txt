@@ -10157,6 +10157,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10650,21 +10652,26 @@ window.BSE_WATCH_MUST=['920491','920978'];
   function pull(quiet){
     if(busy) return;
     var vLocal = parseInt(localStorage.getItem(VK) || '0', 10) || 0;
-    /* 先走 GitHub 接口读（有令牌就带上，不带也行）：接口不缓存；raw 会缓存几分钟，「刷新马上同步」靠不住，只当兜底 */
+    /* v80：三个源同时问（GitHub 接口 / raw / jsDelivr），谁给的版本号高就用谁——raw 在不同网络节点会卡旧版好几分钟，
+       平板之前就是被 raw 的旧缓存挡住了分档 */
     var hdr = { 'Accept': 'application/vnd.github+json' };
     if(S.token) hdr['Authorization'] = 'Bearer ' + S.token;
-    fetch(API + '?ts=' + Date.now(), { cache: 'no-store', headers: hdr }).then(function(r){
+    var viaApi = fetch(API + '?ts=' + Date.now(), { cache: 'no-store', headers: hdr }).then(function(r){
       if(!r.ok) throw new Error('http ' + r.status);
       return r.json();
     }).then(function(m){
       if(!m.content) throw new Error('无内容');
       var d = JSON.parse(decodeURIComponent(escape(atob(m.content.replace(/\n/g, '')))));
       d._sha = m.sha; return d;
-    }).catch(function(){
-      /* v80：raw 在不同网络节点缓存不一致（有的节点卡旧版几分钟），再兜一层 jsDelivr（云端写完会主动刷它的缓存） */
-      return fetch(RAW + '?ts=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
-        .then(function(d){ if(d && d.v) return d; return fetch(CDN + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }); });
+    }).catch(function(){ return null; });
+    var viaRaw = fetch(RAW + '?ts=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    var viaCdn = fetch(CDN + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+    Promise.all([viaApi, viaRaw, viaCdn]).then(function(arr){
+      var ok = arr.filter(function(d){ return valid(d); }).sort(function(a, b){ return b.v - a.v; });
+      if(!ok.length){ st.lastErr = '三个源都没取到云端名单'; L('拉取：三个源都没取到'); return null; }
+      return ok[0];
     }).then(function(d){
+      if(!d) return;
       if(!valid(d)){ st.lastErr = '云端自选格式不对，已忽略'; L('拉取：格式不对 v' + d.v + ' list=' + JSON.stringify(d.list).slice(0, 60) + ' order=' + JSON.stringify(d.order).slice(0, 80) + ' top=' + JSON.stringify(d.top).slice(0, 60)); return; }
       st.pulls++; st.t = Date.now(); st.cloud = d;
       if(d._sha) st.cloudSha = d._sha;
@@ -10819,7 +10826,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
     grid.appendChild(frag);
     /* 顶上一行：第几次更新、下一次 */
     var head = document.createElement('div'); head.className = 'bse-th bse-th-meta';
-    head.innerHTML = '<b>' + esc(T.session || '') + '</b> 第 ' + esc(T.seq || '') + ' 次更新 · ' + esc((T.at || '').slice(5, 16)) + ' 完成' + (T.next ? ' · 下一次：' + esc(T.next) : '') + '<span class="s">' + esc(T.src || '') + '</span>';
+    head.innerHTML = '<b>' + esc(T.session || '') + '</b> 第 ' + esc(T.seq || '') + ' 次更新 · ' + esc((T.at || '').slice(5, 16)) + ' 完成' + (T.next ? ' · 下一次：' + esc(T.next) : '') + ' · 云端 v' + esc(localStorage.getItem('bse.watch.cloudv') || '?') + '<span class="s">' + esc(T.src || '') + '</span>';
     grid.insertBefore(head, grid.firstChild);
     st.runs++; st.groups = ['top','t1','t2','t3'].filter(function(k){ return groups[k].length; }).length;
   }
