@@ -10156,6 +10156,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10754,6 +10755,12 @@ window.BSE_WATCH_MUST=['920491','920978'];
 .v21-wt.tier-t3{border-left:3px solid #2e7d32}
 .v21-wt.tier-top{border-left:3px solid #7e57c2}
 .v21-wt .bse-why{font-size:var(--fs-xs,11px);line-height:1.45;color:var(--txt2,#5b6270);margin-top:5px;background:#f7f8fb;border-radius:7px;padding:4px 7px}
+/* 手机窄屏：带档位标时名字被挤成「捷…」——把代码让出来，名字优先 */
+@media (max-width:760px){
+  .v21-wt:has(.bse-tb) .v21-wc{display:none}
+  .v21-wt:has(.bse-tb) .v21-wn{flex:1 1 auto;min-width:0}
+  .v21-wt:has(.bse-tb) .bse-tb{padding:0 3px;margin-right:2px}
+}
 </style><script id="v80-tiers">/* v80：市场概览按「置顶 · 持仓 / 一档 · 可买 / 二档 · 观察 / 隔夜档」分段。
    分档名单由云端 watch.json 的 tiers 下发（068 段写进 bse.tiers.v80），每个时段整体换新，置顶不动。
    这里不改 renderOverview 本身：渲染完以后按档位把方块重排、插小标题、加档位标和一句理由。
