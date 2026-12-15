@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v78">v78</i>
+        <i class="appver" id="appver" title="当前版本：v79">v79</i>
       </div>
     </div>
     <nav id="nav">
@@ -3093,6 +3093,7 @@ function renderData(){
       + '<button class="btn" id="dCmdCopy" style="margin-top:6px">复制这段命令</button></div>'
       + '<h4 style="margin-top:18px">版本记录</h4><div class="sub">只记对外能看见的改动</div>'
       + '<div class="sub" style="line-height:1.85;margin-top:4px">'
+        + '<b>12-15 · 第七十九版</b>　<b>预警只认你交代的那几条</b>：以后每天在对话里说要盯哪些票、哪些价，云端一换，三端刷新后只盯这些票、只按这些线弹（回踩买点／突破追／止损／目标）；以前的均线、20 日高低、日内跌 5%、研究台判断线全部不再弹。<br>'
         + '<b>12-15 · 第七十八版</b>　<b>自选换设备同步不用账号</b>：自选页「复制同步码」→ 另一台「粘贴同步码」，两边自选完全一样（含顺序、置顶、成本、备注）。以前「用分享码导入」只加不删，另一台删掉的这台还在；现在是对齐——另一台没有的这台也移出，对齐前的自选留了备份。<br>'
         + '<b>12-15 · 第七十七版</b>　<b>自选三端同步</b>：网页、电脑、手机平板共用一份自选——任一端加、删、拖动、置顶、改成本备注，其他端刷新（或切回前台、开着页面每分钟）就一致；谁后改谁算数，带设备名与时间。真源是 GitHub 上只放一个 watch.json 的独立小仓库，令牌只能写这个仓库，碰不到行情与日报。第一次接入以「最先刷新的那台」为准。<br>'
         + '<b>12-15 · 第七十四版</b>　<b>加自选、移出自选都不再折腾</b>：① 加自选面板一打开就摆好候选——今日❤、今日⛔、成交额靠前但还没加的，点一下就加，不用先打字；加完面板不自动收起，可以连着加，点「完成」才收；② 自选页多了「＋ 加自选」，以前只有概览页能加、自选页只能删，这才是加删都别扭的根子；③ 移出后底部弹一条「撤销」，6 秒内点它原位恢复（连置顶一起回来），删错不用再搜一遍；④ 自选页的「移出」和概览卡片的 × 都走这一套；⑤ 按你点名把<b>奥迪威 920491、开特股份 920978</b>补进自选（名单记在 管道/清单.json 的 watch_must，只补缺的，你自己删掉的不会自己长回来）。<br>'
@@ -6973,6 +6974,10 @@ function pdNorm(t){
   return String(t||'').replace(/[（(].*?[）)]/g,'').replace(/(概念|板块|行业|指数|设备|制品|服务|制造|材料|技术)$/,'').replace(/\s+/g,'');
 }
 
+/* v79：预警改成「只认你在对话里交代的那几条」。云端 watch.json 的 alerts 由 068 段写进 bse.pd.cloud.v1；
+   有它就只盯这些票、只按这些线提醒（均线/20 日高低/日内跌 5%/研究台判断线全部不再弹），每天换一批就整体替换。 */
+function pdCloud(){ try{ var a = JSON.parse(localStorage.getItem('bse.pd.cloud.v1') || 'null'); return (a && Array.isArray(a.list) && a.list.length)? a : null; }catch(e){ return null; } }
+var PD_KT = {buy:'回踩买点', brk:'突破追', stop:'止损', stop2:'追高止损', tgt:'目标'};
 function pdAdds(){ var a = pdGet(PD_ADD, []); return Array.isArray(a)? a.filter(function(c){ return byCode[c]; }) : []; }
 function pdPlan(){ var o = pdGet(PD_PLAN, null); return (o && o.d && Array.isArray(o.list))? o : {d:'', list:[], at:''}; }
 
@@ -7005,6 +7010,11 @@ function pdBuildPlan(force){
 
 function pdPool(){
   var seen = {}, out = [];
+  var cl = pdCloud();
+  if(cl){
+    cl.list.forEach(function(a){ push(a.c, '预警'); });
+    return out;
+  }
   function push(c, src){
     if(!c || seen[c] || !byCode[c]) return;
     seen[c] = 1; out.push({code:c, src:src, s:byCode[c]});
@@ -7020,6 +7030,26 @@ function pdPool(){
 function pdRules(s){
   var t = s.tech || {}, sp = t.spark || [], p = s.price, out = [];
   if(!(p > 0)) return out;
+  var cl = pdCloud();
+  if(cl){
+    var a = cl.list.filter(function(x){ return x.c === s.code; })[0];
+    if(!a) return out;
+    var H = pdGet(PD_HIT, null), hm = (H && H.d === monDay()) ? H.m : {};
+    (a.lines || []).forEach(function(l){
+      if(!(l.v > 0)) return;
+      var up = (l.k === 'brk' || l.k === 'tgt');
+      var fire = (up ? p >= l.v : p <= l.v);
+      /* 追高版止损（stop2）只在「突破追」那条今天已经响过之后才生效——没追高就不该拿它来吓人 */
+      if(l.k === 'stop2'){
+        var chased = (a.lines || []).some(function(b){ return b.k === 'brk' && hm[s.code + '|u-brk-' + b.v]; });
+        if(!chased) return;
+      }
+      out.push({k:'u-' + l.k + '-' + l.v, fire:fire, dir:((l.k === 'stop' || l.k === 'stop2') ? 'sell' : 'buy'),
+        title:(PD_KT[l.k] || '提醒') + ' ' + fN(l.v), txt:l.t || '',
+        why:'你交代的「' + (l.t || (PD_KT[l.k] || '')) + '」：现价 ' + fN(p) + (up ? ' 已到/超过 ' : ' 已到/低于 ') + fN(l.v) + '。' + (a.n || '') + (a.note ? ' 注意：' + a.note : '')});
+    });
+    return out;
+  }
   labJudges().forEach(function(j){
     if(j.code !== s.code || !(j.level > 0)) return;
     var st = labStat(j, s), fire = false;
@@ -10121,6 +10151,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10551,6 +10583,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 (function(){
   var S = window.BSE_WATCH_SYNC || {};
   if(!S || !S.repo) return;
+  if(/(^|[?&])nosync=1/.test(location.search)) return;   /* 回归测试页不带同步，免得名单中途变化 */
   var RAW = 'https://raw.githubusercontent.com/' + S.repo + '/main/watch.json';
   var API = 'https://api.github.com/repos/' + S.repo + '/contents/watch.json';
   var KEYS = { list:'bse.watch', order:'bse.watch.order.v1', top:'bse.top.v1', cost:'bse.watch.cost', note:'bse.watch.note' };
@@ -10566,6 +10599,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
     var o = d.order || [], t = d.top || [];
     if(!Array.isArray(o) || !Array.isArray(t) || !o.every(isCode) || !t.every(isCode)) return false;
     if(d.cost && typeof d.cost !== 'object') return false;
+    if(d.alerts !== undefined && (!Array.isArray(d.alerts) || !d.alerts.every(function(a){ return a && isCode(a.c) && Array.isArray(a.lines); }))) return false;
     if(d.note && typeof d.note !== 'object') return false;
     return true;
   }
@@ -10597,6 +10631,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
   function apply(d){
     wr(KEYS.list, d.list); wr(KEYS.order, d.order || []); wr(KEYS.top, d.top || []);
     if(d.cost) wr(KEYS.cost, d.cost);
+    /* v79：预警清单跟着自选一起下发（有 alerts 就只盯这些票和这些线） */
+    try{ if(d.alerts){ localStorage.setItem('bse.pd.cloud.v1', JSON.stringify({v: d.v, list: d.alerts})); } else { localStorage.removeItem('bse.pd.cloud.v1'); } }catch(e){}
     if(d.note) wr(KEYS.note, d.note);
     try{ localStorage.setItem(VK, String(d.v)); }catch(e){}
     st.cloud = d; lastLocal = JSON.stringify(snap());
