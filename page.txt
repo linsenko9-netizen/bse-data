@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v77">v77</i>
+        <i class="appver" id="appver" title="当前版本：v78">v78</i>
       </div>
     </div>
     <nav id="nav">
@@ -3093,6 +3093,7 @@ function renderData(){
       + '<button class="btn" id="dCmdCopy" style="margin-top:6px">复制这段命令</button></div>'
       + '<h4 style="margin-top:18px">版本记录</h4><div class="sub">只记对外能看见的改动</div>'
       + '<div class="sub" style="line-height:1.85;margin-top:4px">'
+        + '<b>12-15 · 第七十八版</b>　<b>自选换设备同步不用账号</b>：自选页「复制同步码」→ 另一台「粘贴同步码」，两边自选完全一样（含顺序、置顶、成本、备注）。以前「用分享码导入」只加不删，另一台删掉的这台还在；现在是对齐——另一台没有的这台也移出，对齐前的自选留了备份。<br>'
         + '<b>12-15 · 第七十七版</b>　<b>自选三端同步</b>：网页、电脑、手机平板共用一份自选——任一端加、删、拖动、置顶、改成本备注，其他端刷新（或切回前台、开着页面每分钟）就一致；谁后改谁算数，带设备名与时间。真源是 GitHub 上只放一个 watch.json 的独立小仓库，令牌只能写这个仓库，碰不到行情与日报。第一次接入以「最先刷新的那台」为准。<br>'
         + '<b>12-15 · 第七十四版</b>　<b>加自选、移出自选都不再折腾</b>：① 加自选面板一打开就摆好候选——今日❤、今日⛔、成交额靠前但还没加的，点一下就加，不用先打字；加完面板不自动收起，可以连着加，点「完成」才收；② 自选页多了「＋ 加自选」，以前只有概览页能加、自选页只能删，这才是加删都别扭的根子；③ 移出后底部弹一条「撤销」，6 秒内点它原位恢复（连置顶一起回来），删错不用再搜一遍；④ 自选页的「移出」和概览卡片的 × 都走这一套；⑤ 按你点名把<b>奥迪威 920491、开特股份 920978</b>补进自选（名单记在 管道/清单.json 的 watch_must，只补缺的，你自己删掉的不会自己长回来）。<br>'
         + '<b>12-15 · 第七十三版</b>　<b>全站按键逐个点过一遍 ＋ 自检里清零</b>：① 新写了个点检器（工具/点检.py），7 个页签里的按钮、开关、页签、可点块逐个点，共 367 次，<b>脚本报错 0</b>；查下来两件事：自检面板里有一行把超出名额写成「另有 <b>-1 只</b>」，已改回从 0 算起，规则设置抽屉、提示音开关、加自选面板、卡片 ×、板块块都复测可用；② 自检面板现在要求「错误 0、告警 0、文案不许出现负数」，并把这几条做成断言，以后谁再写出负数或把抽屉写坏，回归会直接挂红。<br>'
@@ -5702,6 +5703,30 @@ function renderRank(){
   });
 }
 
+/* v78：同步码「完全对齐」——另一台删掉的这台也删，顺序、置顶、成本、备注照另一台来。
+   026 的 prompt 路径和 044 的页内面板都调这一个函数，免得两套逻辑又走岔。 */
+window.__bseWatchAlign = function(got){
+  if(!got || !got.watch || !got.watch.length){ toast('这不是有效的同步码，或里面没有能识别的代码'); return null; }
+/* v78：改成「完全对齐」而不是只增不减——另一台删掉的，这台也要跟着删，顺序、置顶、成本、备注一并照它来。
+   对齐前的整份自选留一份在 bse.watch.beforeSync.v78，想反悔可以「导入备份」找回。 */
+var before = getWatch();
+try{ localStorage.setItem('bse.watch.beforeSync.v78', JSON.stringify(watchBag())); }catch(e){}
+var cur = got.watch.slice(0, WATCH_CAP), skipOver = got.watch.length - cur.length;
+PLS('bse.watch', cur);
+try{ localStorage.setItem(WORD_KEY, JSON.stringify(cur)); }catch(e){}
+PLS(TOP_KEY, got.top.filter(function(c){ return cur.indexOf(c) >= 0; }));
+var co = wCosts(), nt = wNotes();
+Object.keys(got.cost).forEach(function(c){ if(cur.indexOf(c) >= 0) co[c] = got.cost[c]; });
+Object.keys(got.note).forEach(function(c){ if(cur.indexOf(c) >= 0) nt[c] = got.note[c]; });
+PLS('bse.watch.cost', co); PLS('bse.watch.note', nt);
+var removed = before.filter(function(c){ return cur.indexOf(c) < 0; }).length;
+var added = cur.filter(function(c){ return before.indexOf(c) < 0; }).length;
+toast('已和另一台对齐：现在 '+cur.length+' 只（新增 '+added+'、移出 '+removed+'）'+(skipOver ? ('，'+skipOver+' 只超出 '+WATCH_CAP+' 只上限未导入') : '')+(got.miss.length ? ('；'+got.miss.length+' 个代码本机数据里没有') : ''));
+
+  renderWatch();
+  return {n: cur.length, added: added, removed: removed, over: skipOver};
+};
+
 /* ============ 自选分享码 ============
    比导出 JSON 短：只带 代码/成本/备注 三样，字段用逗号、股票用分号、段用竖线，
    再 base64url 一次。中文靠 TextEncoder + 分块 btoa（避开 apply 参数上限）。
@@ -5896,7 +5921,7 @@ function renderWatch(){
     + '</span>'
     + '<span class="tg-sort"><button data-worder>⇅ 排序'+(ord.length?' · 手动':'')+'</button></span>'
     + '<span class="tg-sort"><button data-addopen title="不搜也行，点候选直接加">＋ 加自选</button></span>'
-    + '<span class="tg-sort"><button data-wshare>分享码</button><button data-wsharein>用分享码导入</button></span>'
+    + '<span class="tg-sort"><button data-wshare>复制同步码</button><button data-wsharein>粘贴同步码</button></span>'
     + '<span class="tg-sort"><button data-wexp>导出备份</button><button data-wcopy>复制备份</button><button data-wimp>导入备份</button></span>'
     + '<span class="tg-sort"><button data-wnodl class="'+(noDelisted()?'on':'')+'" title="开着的时候，新加自选会拒绝退市整理股；已经加进去的不动，需要你手动移出">退市整理股不进自选 '+(noDelisted()?'开':'关')+'</button></span>'
     + (badN ? '<span class="w2-warn">其中 '+badN+' 只已不符合条件（硬性否决或分数不够），仍留在这里，不会被自动淘汰</span>'
@@ -6012,28 +6037,9 @@ function renderWatch(){
   box.querySelectorAll('[data-wsharein]').forEach(function(el){
     el.addEventListener('click', function(e){
       e.stopPropagation();
-      var raw = prompt('把对方给的分享码（BSE1- 开头那一串）整段粘进来：');
+      var raw = prompt('把另一台设备的同步码（BSE1- 开头那一串）整段粘进来：');
       if(raw === null) return;
-      var got = watchFromShareCode(raw);
-      if(!got || !got.watch.length){ toast('这不是有效的分享码，或里面没有能识别的代码'); return; }
-      var cur = getWatch(), add = 0, skipOver = 0;
-      got.watch.forEach(function(c){
-        if(cur.indexOf(c) >= 0) return;
-        if(cur.length >= WATCH_CAP){ skipOver++; return; }
-        cur.push(c); add++;
-      });
-      PLS('bse.watch', cur.slice(0, 500));
-      var co = wCosts(), nt = wNotes();
-      Object.keys(got.cost).forEach(function(c){ if(!co[c]) co[c] = got.cost[c]; });
-      Object.keys(got.note).forEach(function(c){ if(!nt[c]) nt[c] = got.note[c]; });
-      PLS('bse.watch.cost', co); PLS('bse.watch.note', nt);
-      if(got.top.length){
-        var tt = getTop();
-        got.top.forEach(function(c){ if(tt.indexOf(c) < 0) tt.push(c); });
-        PLS(TOP_KEY, tt);
-      }
-      toast('分享码导入完成：新增 '+add+' 只'+(skipOver ? ('，'+skipOver+' 只超出 '+WATCH_CAP+' 只上限未导入') : '')+'，重名 '+ (got.watch.length-add-skipOver) +' 只已合并' + (got.miss.length ? ('；'+got.miss.length+' 只代码不在本版名单里，已跳过') : ''));
-      renderWatch();
+      if(window.__bseWatchAlign) window.__bseWatchAlign(watchFromShareCode(raw));
     });
   });
   box.querySelectorAll('[data-wexp]').forEach(function(el){
@@ -10060,7 +10066,7 @@ else { go('overview'); }
     m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;padding:18px';
     m.innerHTML='<div style="width:min(520px,100%);background:var(--card,#fff);color:var(--txt,#111);border-radius:14px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.24)">'
       +'<div style="font-weight:700;font-size:15px;margin-bottom:6px">粘贴自选分享码</div>'
-      +'<div style="font-size:12px;color:var(--txt3,#888);line-height:1.6;margin-bottom:10px">把 BSE1- 开头那一整串粘进来，已有的会自动合并，重复的不重复加。</div>'
+      +'<div style="font-size:12px;color:var(--txt3,#888);line-height:1.6;margin-bottom:10px">把另一台「复制同步码」得到的那一整串（BSE1- 开头）粘进来，这台的自选就和它完全一样：多出的移出、缺的加上，顺序、置顶、成本、备注一并照它来。</div>'
       +'<textarea id="sipTA" rows="3" spellcheck="false" placeholder="BSE1-..." style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--line,#ddd);border-radius:9px;background:var(--surface2,#f7f7f7);color:inherit;font-size:12.5px;font-family:var(--mono,monospace);resize:vertical"></textarea>'
       +'<div id="sipMsg" style="font-size:12px;color:var(--txt3,#888);min-height:18px;margin-top:6px"></div>'
       +'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">'
@@ -10073,10 +10079,11 @@ else { go('overview'); }
       var raw=($('sipTA').value||'').trim();
       var got=parse(raw);
       if(!got || !got.watch || !got.watch.length){ $('sipMsg').style.color='#c62828'; $('sipMsg').textContent='这串码无效，或里面没有本版认得的代码'; return; }
-      var r=saveAdd(got.watch);
+      /* v78：改成完全对齐（另一台删掉的这台也删），逻辑在 window.__bseWatchAlign；老页面没有这个函数时才退回只增不减 */
+      var r = (window.__bseWatchAlign ? window.__bseWatchAlign(got) : null) || (function(){ var x=saveAdd(got.watch); return x && {add:x.add, removed:0, n:x.total, over:x.over}; })();
       if(!r){ $('sipMsg').style.color='#c62828'; $('sipMsg').textContent='本地存储写不进去（隐私模式？）'; return; }
       var skipMiss=(got.miss||[]).length;
-      toast('导入完成：新增 '+r.add+' 只，重名合并 '+r.dup+' 只'+(r.over?('，超出上限 '+r.over+' 只未导入'):'')+(skipMiss?('，'+skipMiss+' 只不在名单已跳过'):''));
+      toast('已和另一台对齐：现在 '+r.n+' 只（新增 '+r.add+'、移出 '+(r.removed||0)+'）'+(r.over?('，超出上限 '+r.over+' 只未导入'):'')+(skipMiss?('，'+skipMiss+' 只不在名单已跳过'):''));
       m.remove();
       var b=document.querySelector('#nav button[data-view=watch]')||document.querySelector('#mtabs button[data-view=watch]');
       if(b) b.click();
@@ -10102,6 +10109,8 @@ else { go('overview'); }
 })();
 </script>
 <script id="v61-watch-seed14">window.BSE_WATCH_SYNC={repo:'linsenko9-netizen/bse-watch',token:''};
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
