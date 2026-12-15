@@ -2011,7 +2011,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v69">v69</i>
+        <i class="appver" id="appver" title="当前版本：v70">v70</i>
       </div>
     </div>
     <nav id="nav">
@@ -3087,6 +3087,7 @@ function renderData(){
       + '<button class="btn" id="dCmdCopy" style="margin-top:6px">复制这段命令</button></div>'
       + '<h4 style="margin-top:18px">版本记录</h4><div class="sub">只记对外能看见的改动</div>'
       + '<div class="sub" style="line-height:1.85;margin-top:4px">'
+        + '<b>12-15 · 第七十版</b>　<b>卡片上的板块涨跌改成实时</b>：以前那个百分比读的是包里 industries 的收盘快照（上一交易日收盘算出来的），所以盘中无论怎么动它都不变。现在同一级行业的票按总市值加权现算，没有市值的退回等权，并算出中位涨幅与上涨家数；行情每落一次、卡片重绘一次就重算一次，鼠标停上去写明「市值加权/等权，随行情刷新」。自选页与概览两处同时生效。<br>'
         + '<b>12-15 · 第六十九版</b>　<b>自检不再误报、公告不再停在旧日期</b>：① 监控池在首屏那一刻就被缓存，而预置自选脚本排在主脚本之后，缓存里永远「自选 0 只」，自检因此天天报「自选 N 只没进监控中心」——改成每次自检重建池子、预置写入后置空缓存；② 懒加载公告包 data_notices.js 没有脚本产出，最后一次写是 12-09，体检天天报「公告偏旧 6 天」，其实 data.js 里的公告已是当天——改成构建时由 data.js 派生（近一年档案 + 当日窗口合并去重），22305 条、最新 12-14；③ 跨日拼接：接口已给新一天竞价价、包里最高最低还是上一天的，会算出「现价高于当日最高」假越界 85 只——新一天但接口没给高低就把高低记 0（未知），不拿两天数据比。<br>'
         + '<b>12-15 · 第六十八版</b>　<b>回归断言能被盘中行情带红</b>：两页同序的断言原来没关自动刷新，10 秒一轮落价，两页渲染时刻不同就拿到不同涨跌幅，顺序看起来不一致（12-15 09:26 真的误红过）。测序前先关自动刷新再比，另加两条硬断言：首装新机器自检 0 错误项、自选必须全部进监控池。<br>'
         + '<b>12-15 · 第六十七版</b>　<b>同步层加校验和</b>：三端更新页面时先按 manifest.json 的 sha256 核对，截断、被改、没推完的一律不落地；镜像同时探多个源、只认最高版本——这才修掉「重启还是老版本」（jsDelivr 缓存旧 ver.txt 报 v61、真镜像已是 v67）。发布改成一条命令，出错按版本 tag 一键回滚。<br>'
@@ -3619,8 +3620,12 @@ function renderOverview(){
     var c5 = (s.tech && typeof s.tech.c5==='number')? s.tech.c5 : null;
     var ind = indMap[s.ind1] || indMap[s.ind2];
     var secName = s.ind1 || s.ind2 || '未分类';
+    var liv = indLiveStats(secName);
+    var indN = liv ? liv.n : (ind ? ind.n : 0);
+    var indChg = liv ? liv.chg : (ind ? ind.chg : null);
+    var indMed = liv ? liv.med : (ind ? ind.chg : null);
     var h = '<div class="v21-wt" data-code="'+s.code+'" style="--wt:'+col+';--wt-bg:'+ovBg(s.chg)+'"'
-      + ' title="'+esc(s.name)+' '+s.code+'｜'+(ind? esc(secName)+' 板块 '+ind.n+' 只，中位 '+signTxt(ind.chg,1)+'%' : '未归入行业')+'">'
+      + ' title="'+esc(s.name)+' '+s.code+'｜'+(indChg!=null? esc(secName)+' 板块 '+indN+' 只，中位 '+signTxt(indMed,1)+'%，'+((liv&&liv.w)||'收盘口径')+'，随行情刷新' : '未归入行业')+'">'
       + '<div class="v21-wh">'+(window.bseTagChip? bseTagChip(s.code):'')+'<span class="v21-wn">'+esc(s.name)+'</span><span class="v21-wc">'+s.code+'</span>'
       + (c5!=null? '<span class="v21-w5" title="近 5 个交易日">5日 <i style="color:'+ovCol(c5)+'">'+signTxt(c5,1)+'%</i></span>' : '')
       + '<button class="v60-x" data-v60x="'+s.code+'" title="移出自选">×</button>'
@@ -3628,7 +3633,7 @@ function renderOverview(){
       + '<div class="v21-wm"><span class="v21-wp" style="color:'+col+'">'+fN(s.price)+'</span>'
       + '<span class="v21-wg2" style="color:'+col+'">'+signTxt(s.chg)+'%</span>'
       + '<span class="v21-wsp">'+ovSpark(s.tech&&s.tech.spark, col)+'</span></div>'
-      + '<div class="v21-wsec">'+esc(secName)+(ind? ' <b style="color:'+ovCol(ind.chg)+'">'+signTxt(ind.chg,1)+'%</b>':'')+'</div>'
+      + '<div class="v21-wsec">'+esc(secName)+(indChg!=null? ' <b style="color:'+ovCol(indChg)+'">'+signTxt(indChg,1)+'%</b>':'')+'</div>'
       + '<div class="v21-wf"><span>额 <b>'+fN(amtYi(s),2)+'亿</b></span><span>换 <b>'+fN(s.turnover,1)+'%</b></span>'
       + (pnl!=null? '<span style="color:'+ovCol(pnl)+';font-weight:600">浮盈 '+signTxt(pnl,1)+'%</span>'
                   : (s.liq? '<span class="v21-wliq">均额 <b>'+fN(s.liq.a20/10000,1)+'亿</b></span>' : ''))
@@ -5686,6 +5691,33 @@ function openWOrder(){
     });
   }
 }
+/* v70 板块涨跌改成实时：原来卡片上那个百分比读的是包里 industries 的收盘快照（12-14 那天的），
+   所以无论盘中怎么动它都不变。这里改成由实时行情现算——同一级行业的票按总市值加权，
+   没有市值的票退回等权；顺带算中位涨幅与上涨家数。#{''} */
+var IND_LIVE = {at: null, map: {}};
+function indLiveStats(name){
+  if(!name) return null;
+  var key = (typeof LIVE!=='undefined' && LIVE.at) ? LIVE.at : 'pack';
+  if(IND_LIVE.at !== key){ IND_LIVE.at = key; IND_LIVE.map = {}; }
+  if(Object.prototype.hasOwnProperty.call(IND_LIVE.map, name)) return IND_LIVE.map[name];
+  var arr = S.filter(function(x){ return x.ind1 === name && x.price > 0 && !x.delisted; });
+  var out = null;
+  if(arr.length){
+    var wsum = 0, csum = 0, capN = 0;
+    arr.forEach(function(x){
+      var cap = x.total_cap > 0 ? x.total_cap : 0;
+      if(cap > 0){ wsum += cap; csum += cap * (x.chg || 0); capN++; }
+    });
+    var chg = capN ? (csum / wsum) : (arr.reduce(function(a,x){ return a + (x.chg || 0); }, 0) / arr.length);
+    var meds = arr.map(function(x){ return x.chg || 0; }).sort(function(a,b){ return a - b; });
+    var med = meds[Math.floor(meds.length / 2)];
+    var up = arr.filter(function(x){ return (x.chg || 0) > 0; }).length;
+    out = {n: arr.length, chg: chg, med: med, up: up, w: capN ? '市值加权' : '等权'};
+  }
+  IND_LIVE.map[name] = out;
+  return out;
+}
+
 /* v58-watch-ind-chg：自选卡片上直接给板块当日涨跌，取一级行业收盘口径 */
 function indChgW(name){
   var D=(typeof window!=='undefined'&&window.BSE_DATA)||{}, a=D.industries||[];
@@ -5765,7 +5797,7 @@ function renderWatch(){
           + '<button class="mn-op w2-top" data-top="'+s.code+'">'+(isTop(s.code)?'取消置顶':'置顶')+'</button>'
           + '<button class="mn-op w2-del" data-del="'+s.code+'">移出</button></div>'
         + '<div class="w2-ind">'+esc(s.ind1||'未分类')+(s.ind2?' · '+esc(s.ind2):'')
-          + (function(){ var ic=indChgW(s.ind1); return ic==null?'':'<i class="'+monSign(ic)+'">'+signTxt(ic)+'%</i>'; })()
+          + (function(){ var lv=indLiveStats(s.ind1); var ic=(lv? lv.chg : indChgW(s.ind1)); return ic==null?'':'<i class="'+monSign(ic)+'" title="实时·'+((lv&&lv.w)||'收盘口径')+'，随行情刷新">'+signTxt(ic)+'%</i>'; })()
           + '</div>'
         + '<div class="w2-th">'+(th||'<span class="w2-mut">无概念标签</span>')+'</div>'
         + '<div class="w2-p"><b class="'+monSign(s.chg)+'">'+fN(s.price)+'</b>'
