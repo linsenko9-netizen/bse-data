@@ -2011,7 +2011,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v70">v70</i>
+        <i class="appver" id="appver" title="当前版本：v71">v71</i>
       </div>
     </div>
     <nav id="nav">
@@ -2705,6 +2705,7 @@ function applyLive(arr){
     s.live = qTime(q.t);
     if(LT_ON){ try{ liveTech(s); }catch(e){} }
   });
+  refreshIndLive();
   var ix = m['899050'];
   if(ix){
     D.index = D.index || {};
@@ -3087,6 +3088,7 @@ function renderData(){
       + '<button class="btn" id="dCmdCopy" style="margin-top:6px">复制这段命令</button></div>'
       + '<h4 style="margin-top:18px">版本记录</h4><div class="sub">只记对外能看见的改动</div>'
       + '<div class="sub" style="line-height:1.85;margin-top:4px">'
+        + '<b>12-15 · 第七十一版</b>　<b>三源对账、公告补源、行业数据全线实时、自选名单单源</b>：① 东财 push2 在云主机并非恒 503，而是间歇性（同秒连发一半 200 一半 503），加五次重试后接成第三家独立源——横向对账变成腾讯／新浪／东财三家互比，盘中差 0.5% 只提示、14:50 后同刻仍差才算红；② 巨潮独有的公告真补进库（60 天 2919 条，补入 575 条），双源覆盖 89% → <b>100%</b>，自检里那条提醒消失；③ 板块涨跌改成一次刷到 industries 上，云图配色、板块条、行业资金地图、个股页板块指数一并跟着行情动，不再各写各的；④ 首装预置的自选名单改为构建时由 管道/清单.json 的 watch_seed 生成（21 只），新机器与清单同一份，老机器不动。<br>'
         + '<b>12-15 · 第七十版</b>　<b>卡片上的板块涨跌改成实时</b>：以前那个百分比读的是包里 industries 的收盘快照（上一交易日收盘算出来的），所以盘中无论怎么动它都不变。现在同一级行业的票按总市值加权现算，没有市值的退回等权，并算出中位涨幅与上涨家数；行情每落一次、卡片重绘一次就重算一次，鼠标停上去写明「市值加权/等权，随行情刷新」。自选页与概览两处同时生效。<br>'
         + '<b>12-15 · 第六十九版</b>　<b>自检不再误报、公告不再停在旧日期</b>：① 监控池在首屏那一刻就被缓存，而预置自选脚本排在主脚本之后，缓存里永远「自选 0 只」，自检因此天天报「自选 N 只没进监控中心」——改成每次自检重建池子、预置写入后置空缓存；② 懒加载公告包 data_notices.js 没有脚本产出，最后一次写是 12-09，体检天天报「公告偏旧 6 天」，其实 data.js 里的公告已是当天——改成构建时由 data.js 派生（近一年档案 + 当日窗口合并去重），22305 条、最新 12-14；③ 跨日拼接：接口已给新一天竞价价、包里最高最低还是上一天的，会算出「现价高于当日最高」假越界 85 只——新一天但接口没给高低就把高低记 0（未知），不拿两天数据比。<br>'
         + '<b>12-15 · 第六十八版</b>　<b>回归断言能被盘中行情带红</b>：两页同序的断言原来没关自动刷新，10 秒一轮落价，两页渲染时刻不同就拿到不同涨跌幅，顺序看起来不一致（12-15 09:26 真的误红过）。测序前先关自动刷新再比，另加两条硬断言：首装新机器自检 0 错误项、自选必须全部进监控池。<br>'
@@ -5694,7 +5696,24 @@ function openWOrder(){
 /* v70 板块涨跌改成实时：原来卡片上那个百分比读的是包里 industries 的收盘快照（12-14 那天的），
    所以无论盘中怎么动它都不变。这里改成由实时行情现算——同一级行业的票按总市值加权，
    没有市值的票退回等权；顺带算中位涨幅与上涨家数。#{''} */
-var IND_LIVE = {at: null, map: {}};
+var IND_LIVE = {at: null, map: {}, arrAt: null};
+/* 板块统计一次性刷到 D.industries 上：云图配色、板块条、行业资金地图、个股页板块指数
+   读的都是这一份，不改它们各自的代码，只把数据换成实时的 */
+function refreshIndLive(){
+  var key = (typeof LIVE!=='undefined' && LIVE.at) ? LIVE.at : 'pack';
+  if(IND_LIVE.arrAt === key) return;
+  IND_LIVE.arrAt = key;
+  IND_LIVE.map = {};
+  var arr = (D.industries || []);
+  for(var i=0;i<arr.length;i++){
+    var x = arr[i]; if(!x) continue;
+    var st = indLiveStats(x.name);
+    if(!st) continue;
+    x.packChg = (typeof x.packChg==='number') ? x.packChg : x.chg;   /* 留一份原收盘值，自检与对照用 */
+    x.chg = st.chg; x.n = st.n; x.up = st.up; x.med = st.med; x.live = true;
+  }
+}
+
 function indLiveStats(name){
   if(!name) return null;
   var key = (typeof LIVE!=='undefined' && LIVE.at) ? LIVE.at : 'pack';
@@ -9969,8 +9988,7 @@ else { go('overview'); }
   try{
     if(localStorage.getItem('bse.seed.v61')==='1') return;
     var w=[]; try{ w=JSON.parse(localStorage.getItem('bse.watch')||'[]')||[]; }catch(e){ w=[]; }
-    var ADD=['920045','920651','920067','920211','920438','920493','920220','920062',
-             '920593','920309','920081','920419','920196','920726'];
+    var ADD=['920045','920651','920067','920211','920438','920493','920220','920062','920593','920309','920081','920419','920196','920726','920037','920106','920018','920222','920906','920157','920113'];
     /* 只在“从没动过自选”的机器上铺：空列表，或仍停在出厂那几只（≤3 且都在 14 只名单里）。
        真有自定义（加过名单外的票、或加过 4 只以上）就一个都不动，只记已处理标记。 */
     var untouched = (w.length===0) || (w.length<=3 && w.every(function(c){ return ADD.indexOf(c)>=0; }));
