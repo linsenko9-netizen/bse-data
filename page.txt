@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v80">v80</i>
+        <i class="appver" id="appver" title="当前版本：v81">v81</i>
       </div>
     </div>
     <nav id="nav">
@@ -3103,6 +3103,7 @@ function renderData(){
         + '<b>12-15 · 第七十版</b>　<b>卡片上的板块涨跌改成实时</b>：以前那个百分比读的是包里 industries 的收盘快照（上一交易日收盘算出来的），所以盘中无论怎么动它都不变。现在同一级行业的票按总市值加权现算，没有市值的退回等权，并算出中位涨幅与上涨家数；行情每落一次、卡片重绘一次就重算一次，鼠标停上去写明「市值加权/等权，随行情刷新」。自选页与概览两处同时生效。<br>'
         + '<b>12-15 · 第六十九版</b>　<b>自检不再误报、公告不再停在旧日期</b>：① 监控池在首屏那一刻就被缓存，而预置自选脚本排在主脚本之后，缓存里永远「自选 0 只」，自检因此天天报「自选 N 只没进监控中心」——改成每次自检重建池子、预置写入后置空缓存；② 懒加载公告包 data_notices.js 没有脚本产出，最后一次写是 12-09，体检天天报「公告偏旧 6 天」，其实 data.js 里的公告已是当天——改成构建时由 data.js 派生（近一年档案 + 当日窗口合并去重），22305 条、最新 12-14；③ 跨日拼接：接口已给新一天竞价价、包里最高最低还是上一天的，会算出「现价高于当日最高」假越界 85 只——新一天但接口没给高低就把高低记 0（未知），不拿两天数据比。<br>'
         + '<b>12-15 · 第六十八版</b>　<b>回归断言能被盘中行情带红</b>：两页同序的断言原来没关自动刷新，10 秒一轮落价，两页渲染时刻不同就拿到不同涨跌幅，顺序看起来不一致（12-15 09:26 真的误红过）。测序前先关自动刷新再比，另加两条硬断言：首装新机器自检 0 错误项、自选必须全部进监控池。<br>'
+        + '<b>12-15 · 第八十一版</b>　<b>概览分档 + 三源取最新</b>：市场概览里的自选方块按「置顶·持仓 / 一档·可买 / 二档·观察 / 隔夜档」分段，名单由云端每个时段整体换新、置顶不动；云端名单同时向 GitHub 接口、raw、jsDelivr 三处要、只认版本号最高的那份（平板之前被 raw 的旧缓存挡住）；「我的自选」标题右侧常驻一行同步状态（页面构建时间 · 云端版本 · 分档几只），拍个照就能看出跑的是哪一版。<br>'
         + '<b>12-15 · 第六十七版</b>　<b>同步层加校验和</b>：三端更新页面时先按 manifest.json 的 sha256 核对，截断、被改、没推完的一律不落地；镜像同时探多个源、只认最高版本——这才修掉「重启还是老版本」（jsDelivr 缓存旧 ver.txt 报 v61、真镜像已是 v67）。发布改成一条命令，出错按版本 tag 一键回滚。<br>'
         + '<b>12-15 · 第六十六版</b>　<b>刷新后顺序不再漂移</b>：概览和自选页共用的排序器原来放在文档最末尾，数据走缓存时首屏渲染比它早，于是首屏侥幸对、一刷新就把⛔的票排到最前。前移到今日标签块之后，并加断言锁住。<br>'
         + '<b>12-15 · 第六十五版</b>　<b>两套自选合一</b>：概览自选格与自选页改用同一个比较器——❤ 可观察永远在前、⛔ 今日不动永远在后，同档内先按你拖过的顺序、再按今日涨幅；自选上限从 20 抬到 40（以前 21 只时显示「21 / 20 只」，连自己都超了）。<br>'
@@ -10159,6 +10160,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10629,6 +10632,18 @@ window.BSE_WATCH_MUST=['920491','920978'];
   st.log = [];
   function L(m){ st.log.push(new Date().toTimeString().slice(0, 8) + ' ' + m); if(st.log.length > 40) st.log.shift(); }
 
+  /* v81：概览页「我的自选」标题右侧常驻一行同步状态——页面构建时间、云端版本、分档几只、名单几只，拍照就能定位 */
+  function diag(){
+    try{
+      var sub = document.querySelector('#view-overview .v21-wcard .card-sub'); if(!sub) return;
+      var el = document.getElementById('bse-sync-diag');
+      if(!el){ el = document.createElement('span'); el.id = 'bse-sync-diag'; el.style.cssText = 'margin-left:8px;color:#8a6200;white-space:nowrap'; sub.appendChild(el); }
+      var T = null; try{ T = JSON.parse(localStorage.getItem('bse.tiers.v80') || 'null'); }catch(e){}
+      var w = []; try{ w = JSON.parse(localStorage.getItem(KEYS.list) || '[]'); }catch(e){}
+      el.textContent = '页面 ' + (window.BSE_BUILD || '旧构建') + ' · 云端 v' + (localStorage.getItem(VK) || '?') + ' · 分档 ' + (T ? ((T.t1||[]).length + '/' + (T.t2||[]).length + '/' + (T.t3||[]).length) : '无') + ' · 名单 ' + w.length + ' 只' + (st.lastErr ? ' · ' + st.lastErr : '');
+    }catch(e){}
+  }
+  setInterval(diag, 3000);
   function rerender(){
     try{ if(window.__bse && typeof window.__bse.rerender === 'function') window.__bse.rerender(); }catch(e){}
   }
@@ -10673,7 +10688,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
     }).then(function(d){
       if(!d) return;
       if(!valid(d)){ st.lastErr = '云端自选格式不对，已忽略'; L('拉取：格式不对 v' + d.v + ' list=' + JSON.stringify(d.list).slice(0, 60) + ' order=' + JSON.stringify(d.order).slice(0, 80) + ' top=' + JSON.stringify(d.top).slice(0, 60)); return; }
-      st.pulls++; st.t = Date.now(); st.cloud = d;
+      st.pulls++; st.t = Date.now(); st.cloud = d; st.lastErr = '';
       if(d._sha) st.cloudSha = d._sha;
       var loc = snap();
       L('拉取：云端 v' + d.v + ' 本机 v' + vLocal + ' ' + loc.list.length + '只');
@@ -10762,8 +10777,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
 .v21-wt.tier-t3{border-left:3px solid #2e7d32}
 .v21-wt.tier-top{border-left:3px solid #7e57c2}
 .v21-wt .bse-why{font-size:var(--fs-xs,11px);line-height:1.45;color:var(--txt2,#5b6270);margin-top:5px;background:#f7f8fb;border-radius:7px;padding:4px 7px}
-/* 手机窄屏：带档位标时名字被挤成「捷…」——把代码让出来，名字优先 */
-@media (max-width:760px){
+/* 手机/平板（≤1180）：带档位标时名字被挤成「捷…」——把代码让出来，名字优先 */
+@media (max-width:1180px){
   .v21-wt:has(.bse-tb) .v21-wc{display:none}
   .v21-wt:has(.bse-tb) .v21-wn{flex:1 1 auto;min-width:0}
   .v21-wt:has(.bse-tb) .bse-tb{padding:0 3px;margin-right:2px}
@@ -10828,13 +10843,14 @@ window.BSE_WATCH_MUST=['920491','920978'];
     var head = document.createElement('div'); head.className = 'bse-th bse-th-meta';
     head.innerHTML = '<b>' + esc(T.session || '') + '</b> 第 ' + esc(T.seq || '') + ' 次更新 · ' + esc((T.at || '').slice(5, 16)) + ' 完成' + (T.next ? ' · 下一次：' + esc(T.next) : '') + ' · 云端 v' + esc(localStorage.getItem('bse.watch.cloudv') || '?') + '<span class="s">' + esc(T.src || '') + '</span>';
     grid.insertBefore(head, grid.firstChild);
+    st.lastApply = Date.now();   /* 自己改 DOM 也会触发观察者，300ms 内的再次触发一律忽略，避免空转 */
     st.runs++; st.groups = ['top','t1','t2','t3'].filter(function(k){ return groups[k].length; }).length;
   }
   window.__bseApplyTiers = applyTiers;
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
-  var mo = new MutationObserver(function(){ clearTimeout(mo._t); mo._t = setTimeout(applyTiers, 120); });
+  var mo = new MutationObserver(function(){ if(st.lastApply && Date.now() - st.lastApply < 300) return; clearTimeout(mo._t); mo._t = setTimeout(applyTiers, 120); });
   function hook(){
     var v = document.getElementById('view-overview');
     if(!v){ setTimeout(hook, 800); return; }
@@ -10846,5 +10862,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   hook();
 })();
 </script>
-</body>
+<script>window.BSE_BUILD="v81 构建 12-15 21:25";</script></body>
 </html>
