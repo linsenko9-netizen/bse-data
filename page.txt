@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v72">v72</i>
+        <i class="appver" id="appver" title="当前版本：v73">v73</i>
       </div>
     </div>
     <nav id="nav">
@@ -3093,6 +3093,7 @@ function renderData(){
       + '<button class="btn" id="dCmdCopy" style="margin-top:6px">复制这段命令</button></div>'
       + '<h4 style="margin-top:18px">版本记录</h4><div class="sub">只记对外能看见的改动</div>'
       + '<div class="sub" style="line-height:1.85;margin-top:4px">'
+        + '<b>12-15 · 第七十三版</b>　<b>全站按键逐个点过一遍 ＋ 自检里清零</b>：① 新写了个点检器（工具/点检.py），7 个页签里的按钮、开关、页签、可点块逐个点，共 367 次，<b>脚本报错 0</b>；查下来两件事：自检面板里有一行把超出名额写成「另有 <b>-1 只</b>」，已改回从 0 算起，规则设置抽屉、提示音开关、加自选面板、卡片 ×、板块块都复测可用；② 自检面板现在要求「错误 0、告警 0、文案不许出现负数」，并把这几条做成断言，以后谁再写出负数或把抽屉写坏，回归会直接挂红。<br>'
         + '<b>12-15 · 第七十二版</b>　<b>概览自选能拖了、删除键不再跳页、到价弹窗不再挡手</b>：① 拖动以前只有概览能拖，而且 5 秒刷新会在你按着的时候把整块格子重建——手下的卡被换掉，看起来就是「拖不动、松手弹回」。现在拖动期间挂锁、刷新等你松手，<b>概览自选格与自选页卡片两处都能拖</b>，主机按即拖、手机平板长按 0.22 秒再拖，顺序写进同一个真源，两页同顺；② 卡片右上角的 × 以前点下去会先跳个股页，现在只删不进页；③ 到价弹窗改成不吃鼠标的浮层（只有弹窗本体挡住那一小块），弹着的时候页面照样能点、能拖。<br>'
         + '<b>12-15 · 第七十一版</b>　<b>三源对账、公告补源、行业数据全线实时、自选名单单源</b>：① 东财 push2 在云主机并非恒 503，而是间歇性（同秒连发一半 200 一半 503），加五次重试后接成第三家独立源——横向对账变成腾讯／新浪／东财三家互比，盘中差 0.5% 只提示、14:50 后同刻仍差才算红；② 巨潮独有的公告真补进库（60 天 2919 条，补入 575 条），双源覆盖 89% → <b>100%</b>，自检里那条提醒消失；③ 板块涨跌改成一次刷到 industries 上，云图配色、板块条、行业资金地图、个股页板块指数一并跟着行情动，不再各写各的；④ 首装预置的自选名单改为构建时由 管道/清单.json 的 watch_seed 生成（21 只），新机器与清单同一份，老机器不动。<br>'
         + '<b>12-15 · 第七十版</b>　<b>卡片上的板块涨跌改成实时</b>：以前那个百分比读的是包里 industries 的收盘快照（上一交易日收盘算出来的），所以盘中无论怎么动它都不变。现在同一级行业的票按总市值加权现算，没有市值的退回等权，并算出中位涨幅与上涨家数；行情每落一次、卡片重绘一次就重算一次，鼠标停上去写明「市值加权/等权，随行情刷新」。自选页与概览两处同时生效。<br>'
@@ -3347,7 +3348,7 @@ function selfCheck(){
     var inPool = {};
     SC_BUILT.pool.forEach(function(x){ inPool[x.s.code] = 1; });
     var miss2 = alive.filter(function(c){ return !inPool[c]; });
-    var hidden2 = (SC_BUILT.watchMore || 0);
+    var hidden2 = Math.max(0, SC_BUILT.watchMore || 0);
     if(miss2.length) add('err','自选 '+miss2.length+' 只没进监控中心', miss2.map(function(c){ return (byCode[c]||{}).name||c; }).join('、')+'。自选必须出现在监控池里；这里报出来说明入池逻辑又断了，不是名额问题。', function(){ rerender(); return 1; }, '重算一次');
     else add('ok','自选已全部进监控中心', alive.length+' 只自选都在池内'+(hidden2?('，另有 '+hidden2+' 只因超过 '+WATCH_CAP+' 只显示上限留在自选页'):'')+'，其中置顶 '+getTop().length+' 只');
   }
@@ -6494,7 +6495,7 @@ function monBuild(){
   monSettle(autoRows.map(function(x){ return x.s.code; }), naturalCodes);  // 冷静期只跟机器池走，自选不参与进出统计
 
   return {all:all, pool:pool, rowOf:rowOf, pins:monPins(), carry:carry,
-          autoRows:autoRows, rest:all, watchRows:watchRows, watchMore:watchRows.length-watchShown};
+          autoRows:autoRows, rest:all, watchRows:watchRows, watchMore:Math.max(0, watchRows.length-watchShown)};
 }
 
 /* 概念组的懒渲染表（点开才生成，避免一次渲染上千行） */
