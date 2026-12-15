@@ -2011,7 +2011,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v68">v68</i>
+        <i class="appver" id="appver" title="当前版本：v69">v69</i>
       </div>
     </div>
     <nav id="nav">
@@ -2687,8 +2687,15 @@ function applyLive(arr){
        不跟着行情走就会出现"涨跌幅写 -1.13%、按现价÷前收却是 +1.91%"，
        自检第 4 项会整片报错，价格区间自洽也过不了。 */
     if(q.prev>0) s.prev = q.prev;
+    /* 第六十八版修：跨日拼接。q 已是新一天的竞价/盘中价，而包里的最高最低还是上一天的——
+       直接留着就会出现「现价 15.30 高于当日最高 15.22」这种假越界（自检报 85 只）。
+       新一天但接口还没给高低（集合竞价 high=0），就把高低置 0 表示未知，宁缺不比错。 */
+    var _qd = ((q.t||'')+'').slice(0,10), _pd = ((D.updated||'')+'').slice(0,10);
+    var _newDay = !!(_qd && _pd && _qd > _pd);
     if(q.high>0) s.high = q.high;
+    else if(_newDay) s.high = 0;
     if(q.low>0) s.low = q.low;
+    else if(_newDay) s.low = 0;
     if(q.amount>0){ s.amount = q.amount; s.amountYi = q.amount/10000; }
     if(q.turnover>0) s.turnover = q.turnover;
     if(q.pe>0) s.pe = q.pe;
@@ -3080,6 +3087,8 @@ function renderData(){
       + '<button class="btn" id="dCmdCopy" style="margin-top:6px">复制这段命令</button></div>'
       + '<h4 style="margin-top:18px">版本记录</h4><div class="sub">只记对外能看见的改动</div>'
       + '<div class="sub" style="line-height:1.85;margin-top:4px">'
+        + '<b>12-15 · 第六十九版</b>　<b>自检不再误报、公告不再停在旧日期</b>：① 监控池在首屏那一刻就被缓存，而预置自选脚本排在主脚本之后，缓存里永远「自选 0 只」，自检因此天天报「自选 N 只没进监控中心」——改成每次自检重建池子、预置写入后置空缓存；② 懒加载公告包 data_notices.js 没有脚本产出，最后一次写是 12-09，体检天天报「公告偏旧 6 天」，其实 data.js 里的公告已是当天——改成构建时由 data.js 派生（近一年档案 + 当日窗口合并去重），22305 条、最新 12-14；③ 跨日拼接：接口已给新一天竞价价、包里最高最低还是上一天的，会算出「现价高于当日最高」假越界 85 只——新一天但接口没给高低就把高低记 0（未知），不拿两天数据比。<br>'
+        + '<b>12-15 · 第六十八版</b>　<b>回归断言能被盘中行情带红</b>：两页同序的断言原来没关自动刷新，10 秒一轮落价，两页渲染时刻不同就拿到不同涨跌幅，顺序看起来不一致（12-15 09:26 真的误红过）。测序前先关自动刷新再比，另加两条硬断言：首装新机器自检 0 错误项、自选必须全部进监控池。<br>'
         + '<b>12-15 · 第六十七版</b>　<b>同步层加校验和</b>：三端更新页面时先按 manifest.json 的 sha256 核对，截断、被改、没推完的一律不落地；镜像同时探多个源、只认最高版本——这才修掉「重启还是老版本」（jsDelivr 缓存旧 ver.txt 报 v61、真镜像已是 v67）。发布改成一条命令，出错按版本 tag 一键回滚。<br>'
         + '<b>12-15 · 第六十六版</b>　<b>刷新后顺序不再漂移</b>：概览和自选页共用的排序器原来放在文档最末尾，数据走缓存时首屏渲染比它早，于是首屏侥幸对、一刷新就把⛔的票排到最前。前移到今日标签块之后，并加断言锁住。<br>'
         + '<b>12-15 · 第六十五版</b>　<b>两套自选合一</b>：概览自选格与自选页改用同一个比较器——❤ 可观察永远在前、⛔ 今日不动永远在后，同档内先按你拖过的顺序、再按今日涨幅；自选上限从 20 抬到 40（以前 21 只时显示「21 / 20 只」，连自己都超了）。<br>'
@@ -3201,7 +3210,9 @@ function scTradingNow(){
 /* 全部检查项在这里；每条自带修复动作，修不了的就写清楚为什么修不了 */
 function selfCheck(){
   var rows = [], live = livePool(), n = (D.stocks||[]).length;
-  if(!SC_BUILT){ try{ SC_BUILT = monBuild(); }catch(e){} }   // 没开过监控页也能查池子，monSettle 同日幂等
+  /* 每次自检都重建一次池子：缓存里的池子是首屏那一刻建的，预置自选脚本排在主脚本之后，
+     缓存会把「自选 0 只」定格，自检于是误报「自选 N 只没进监控中心」（monSettle 同日幂等，重建安全） */
+  try{ SC_BUILT = monBuild(); }catch(e){}
   function add(lv, t, d, fix, ft){ rows.push({lv:lv, t:t, d:d, fix:fix||null, ft:ft||'修复'}); }
 
   /* 0 取数体检（第二十版）：每天收盘后 guard.py 跑的断言结果，原样搬过来 */
@@ -8860,6 +8871,7 @@ window.__bse = {
   share: watchShareCode,
   parseShare: watchFromShareCode,
   selfCheck: selfCheck,
+  poolReset: function(){ SC_BUILT = null; },   /* 预置自选写入后置空池子缓存，下一次渲染按新名单重建 */
   /* 只读排查口：刷新范围、规则、当前视图（自动化断言与人工核对用，不参与渲染） */
   scope: refreshScope,
   cloud: function(){ return CLOUD.stats(); },
@@ -9933,6 +9945,7 @@ else { go('overview'); }
     localStorage.setItem('bse.seed.v61','1');
     if(!untouched) return;
     localStorage.setItem('bse.watch', JSON.stringify(ADD));
+    try{ window.__bse && window.__bse.poolReset && window.__bse.poolReset(); }catch(e){}
     try{ console.log('[seed-v61] 预置 14 只'); }catch(e){}
   }catch(e){}
 })();
@@ -9949,6 +9962,7 @@ else { go('overview'); }
     var added=0;
     ADD.forEach(function(c){ if(w.indexOf(c)<0 && w.length<20){ w.unshift(c); added++; } });
     if(added) localStorage.setItem('bse.watch', JSON.stringify(w));
+    try{ window.__bse && window.__bse.poolReset && window.__bse.poolReset(); }catch(e){}
     localStorage.setItem('bse.seed.v56c','1');
     try{ console.log('[seed] 自选补齐 '+added+' 只'); }catch(e){}
   }catch(e){}
@@ -9967,6 +9981,7 @@ else { go('overview'); }
     var added=0;
     ADD.forEach(function(c){ if(w.indexOf(c)<0 && w.length<20){ w.unshift(c); added++; } });
     if(added) localStorage.setItem('bse.watch', JSON.stringify(w));
+    try{ window.__bse && window.__bse.poolReset && window.__bse.poolReset(); }catch(e){}
     localStorage.setItem('bse.seed.v56d','1');
     try{ console.log('[seed-v56d] 自选补齐 '+added+' 只'); }catch(e){}
   }catch(e){}
