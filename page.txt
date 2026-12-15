@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v82">v82</i>
+        <i class="appver" id="appver" title="当前版本：v83">v83</i>
       </div>
     </div>
     <nav id="nav">
@@ -6401,6 +6401,7 @@ function toggleTop(c){
   var t = getTop(), i = t.indexOf(c);
   if(i>=0) t.splice(i,1); else t.push(c);
   try{ localStorage.setItem(TOP_KEY, JSON.stringify(t)); }catch(e){}
+  try{ var ov=JSON.parse(localStorage.getItem('bse.top.local')||'{"pin":[],"unpin":[]}'); ov.pin=(ov.pin||[]).filter(function(x){return x!==c;}); ov.unpin=(ov.unpin||[]).filter(function(x){return x!==c;}); (i>=0? ov.unpin: ov.pin).push(c); localStorage.setItem('bse.top.local', JSON.stringify(ov)); }catch(e){}
   toast(i>=0 ? '已取消置顶' : '已置顶，排在最前面');
   return i<0;
 }
@@ -10163,6 +10164,11 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10653,7 +10659,19 @@ window.BSE_WATCH_MUST=['920491','920978'];
 
   /* 把云端那份写进本机五只键，再记版本号 */
   function apply(d){
-    wr(KEYS.list, d.list); wr(KEYS.order, d.order || []); wr(KEYS.top, d.top || []);
+    wr(KEYS.list, d.list); wr(KEYS.order, d.order || []);
+    /* v83：置顶 = 云端置顶 ∪ 你在页面上点的「置顶」 − 你点的「取消置顶」。页面没有云端写权限，你点的先记在本机；
+       云端置顶列表一旦变了（助手在对话里按你交代改的），本机记录里与之矛盾的条目作废，以云端为准 */
+    var ov = {pin:[], unpin:[]}; try{ ov = JSON.parse(localStorage.getItem('bse.top.local') || 'null') || ov; }catch(e){}
+    ov.pin = Array.isArray(ov.pin) ? ov.pin : []; ov.unpin = Array.isArray(ov.unpin) ? ov.unpin : [];
+    var ct = d.top || [];
+    var prevTop = (st.cloud && st.cloud.v !== d.v && st.cloud.top) ? st.cloud.top : null;
+    if(prevTop && JSON.stringify(prevTop) !== JSON.stringify(ct)){
+      ov.pin = ov.pin.filter(function(c){ return ct.indexOf(c) >= 0; });
+      ov.unpin = ov.unpin.filter(function(c){ return ct.indexOf(c) < 0; });
+    }
+    try{ localStorage.setItem('bse.top.local', JSON.stringify(ov)); }catch(e){}
+    wr(KEYS.top, ct.concat(ov.pin.filter(function(c){ return ct.indexOf(c) < 0; })).filter(function(c){ return ov.unpin.indexOf(c) < 0; }));
     if(d.cost) wr(KEYS.cost, d.cost);
     /* v80：分档名单（置顶不动，一档/二档/隔夜整体换新） */
     try{ if(d.tiers && (d.tiers.t1 || d.tiers.t2 || d.tiers.t3)){ localStorage.setItem('bse.tiers.v80', JSON.stringify(d.tiers)); } else { localStorage.removeItem('bse.tiers.v80'); } }catch(e){}
@@ -10795,6 +10813,14 @@ window.BSE_WATCH_MUST=['920491','920978'];
   .v21-wt:has(.bse-tb) .v21-wn{flex:1 1 auto;min-width:0}
   .v21-wt:has(.bse-tb) .bse-tb{padding:0 3px;margin-right:2px}
 }
+
+/* v83：方块右上角「置顶」小按钮（在 × 左边） */
+.v21-wt:has(.bse-pin) .v21-wh{padding-right:64px}
+.v21-wt:has(.bse-pin) .v21-wc{display:none}   /* 名字优先，代码让位 */   /* 给「置顶」按钮和 × 让出位置，别压住「5日」 */
+.v21-wt .bse-pin{position:absolute;top:3px;right:22px;height:17px;line-height:15px;padding:0 5px;font-size:11px;border:1px solid #cdbbe9;border-radius:4px;background:#f6f1fc;color:#5e35b1;opacity:.85;cursor:pointer}
+.v21-wt .bse-pin:hover{opacity:1;background:#ece4f7}
+.v21-wt .bse-pin.on{background:#ece4f7;opacity:.6}
+.v21-wt .bse-pin.on:hover{opacity:1}
 </style><script id="v80-tiers">/* v80：市场概览按「置顶 · 持仓 / 一档 · 可买 / 二档 · 观察 / 隔夜档」分段。
    分档名单由云端 watch.json 的 tiers 下发（068 段写进 bse.tiers.v80），每个时段整体换新，置顶不动。
    这里不改 renderOverview 本身：渲染完以后按档位把方块重排、插小标题、加档位标和一句理由。
@@ -10819,9 +10845,31 @@ window.BSE_WATCH_MUST=['920491','920978'];
     if(!T) return;
     var rank = {}, why = {}, tags = {};
     topSet().forEach(function(c){ rank[c] = 'top'; });
-    ['t1','t2','t3'].forEach(function(k){ (T[k] || []).forEach(function(x){ rank[x.c] = k; why[x.c] = x.why || ''; tags[x.c] = x.tags || []; }); });
+    /* 你点「置顶」的票优先算置顶段（置顶＝持仓），哪怕它同时在一档/二档名单里，也归到置顶 */
+    ['t1','t2','t3'].forEach(function(k){ (T[k] || []).forEach(function(x){ if(rank[x.c] !== 'top') rank[x.c] = k; why[x.c] = x.why || ''; tags[x.c] = x.tags || []; }); });
     var tiles = Array.prototype.slice.call(grid.querySelectorAll('.v21-wt'));
     var groups = {top:[], t1:[], t2:[], t3:[], other:[]};
+    /* v83：每个方块右上角加「置顶 / 已置顶」小按钮，点了就排到最前面（置顶段） */
+    tiles.forEach(function(el){
+      var hdr0 = el.querySelector('.v21-wh'); if(!hdr0) return;
+      var pb = hdr0.querySelector('.bse-pin'); var c0 = el.dataset.code, on = topSet().indexOf(c0) >= 0;
+      if(!pb){ pb = document.createElement('button'); pb.type = 'button'; pb.className = 'bse-pin'; pb.title = '置顶：排到最前面，不参与分档替换'; var x = hdr0.querySelector('.v60-x'); if(x) hdr0.insertBefore(pb, x); else hdr0.appendChild(pb); }
+      pb.textContent = on ? '已置顶' : '置顶'; pb.setAttribute('data-bsepin', c0); pb.className = 'bse-pin' + (on ? ' on' : ''); pb.title = on ? '点击取消置顶' : '置顶：排到最前面，不参与分档替换';
+    });
+    if(!grid.dataset.bsePinBound){
+      grid.dataset.bsePinBound = '1';
+      grid.addEventListener('click', function(e){
+        var b = e.target.closest && e.target.closest('.bse-pin'); if(!b) return;
+        e.stopPropagation(); e.preventDefault();
+        /* 026 段的 toggleTop 在它自己的闭包里拿不到，这里直接写 bse.top.v1 + 本机覆盖表，再触发重绘 */
+        var c = b.getAttribute('data-bsepin'), t = topSet(), i = t.indexOf(c);
+        if(i >= 0) t.splice(i, 1); else t.push(c);
+        try{ localStorage.setItem('bse.top.v1', JSON.stringify(t)); }catch(e){}
+        try{ var ov = JSON.parse(localStorage.getItem('bse.top.local') || '{"pin":[],"unpin":[]}'); ov.pin = (ov.pin||[]).filter(function(x){ return x !== c; }); ov.unpin = (ov.unpin||[]).filter(function(x){ return x !== c; }); (i >= 0 ? ov.unpin : ov.pin).push(c); localStorage.setItem('bse.top.local', JSON.stringify(ov)); }catch(e){}
+        try{ if(window.__bse && typeof window.__bse.rerender === 'function') window.__bse.rerender(); }catch(e){}
+        try{ if(typeof toast === 'function') toast(i >= 0 ? '已取消置顶' : '已置顶，排到最前面'); }catch(e){}
+      });
+    }
     tiles.forEach(function(el){
       var k = rank[el.dataset.code] || 'other';
       groups[k].push(el);
@@ -10874,5 +10922,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   hook();
 })();
 </script>
-<script>window.BSE_BUILD="v82 构建 12-15 21:35";</script></body>
+<script>window.BSE_BUILD="v83 构建 12-15 21:56";</script></body>
 </html>
