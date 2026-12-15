@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v74">v74</i>
+        <i class="appver" id="appver" title="当前版本：v75">v75</i>
       </div>
     </div>
     <nav id="nav">
@@ -10227,6 +10227,21 @@ else { go('overview'); }
   border-radius:7px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
 .bse-undo button:hover{background:var(--gold);color:#111}
 @media (max-width:520px){ .bse-undo{bottom:14px;font-size:11.5px} }
+
+/* v75：发现线上有新网页时的更新条（顶在页面最上，不挡正文） */
+.bse-upd{position:fixed;left:50%;top:10px;transform:translate(-50%,-8px);z-index:400;
+  display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--gold);box-shadow:var(--shadow-pop);
+  opacity:0;pointer-events:none;transition:.2s;font-size:12.5px;color:var(--txt);max-width:92vw}
+.bse-upd.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.bse-upd i{font-style:normal;color:var(--gold)}
+.bse-upd b{color:var(--gold);font-weight:600}
+.bse-upd span{color:var(--txt3);font-size:11.5px}
+.bse-upd button{border:1px solid var(--line);background:var(--panel);color:var(--txt2);
+  border-radius:7px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.bse-upd button[data-updgo]{border-color:var(--gold);color:var(--gold);font-weight:600}
+.bse-upd button:hover{border-color:var(--gold)}
+@media (max-width:520px){ .bse-upd{top:6px;font-size:11.5px;gap:6px;padding:6px 9px} .bse-upd span{display:none} }
 </style>
 <script id="v62-today-inject">
 /* 临时把今天的票补进自选（只是为了让它们有卡片可看），并记下来，过期自动清 */
@@ -10389,6 +10404,121 @@ else { go('overview'); }
     }, 1200);
   }
   if(add.length && typeof rerender === 'function'){ setTimeout(function(){ try{ rerender(); }catch(e){} }, 1500); }
+})();
+</script><script id="v75-update-check">/* v75：网页版一发新版，手机/平板「重启或刷新」就换——页面自己先比版本，不靠壳记得去问。
+   三道口子：① 打开/刷新页面就查一次；② 切回前台查；③ 每 10 分钟查一次。
+   查到新版顶一条更新条，点「更新」：有原生壳就让壳换文件再重载（最稳），
+   没壳（网页版/桌面壳）就自己拉 page.txt、核 sha256 后原地重写页面。 */
+(function(){
+  var MIRRORS = [
+    'https://raw.githubusercontent.com/linsenko9-netizen/bse-data/main/',
+    'https://cdn.jsdelivr.net/gh/linsenko9-netizen/bse-data@main/'
+  ];
+  var UPD = {busy:false, best:0, base:'', tag:''};
+  function verNum(s){ var m=/(\d+)/.exec(String(s||'')); return m? parseInt(m[1],10):0; }
+  function localVer(){ var el=document.querySelector('.appver'); return verNum(el? el.textContent : ''); }
+  function fetchTxt(url, ms, big){
+    return new Promise(function(res, rej){
+      var done=false, ctl=null;
+      var t=setTimeout(function(){ done=true; try{ if(ctl) ctl.abort(); }catch(e){} rej(new Error('timeout')); }, ms||4000);
+      try{ if('AbortController' in window) ctl=new AbortController(); }catch(e){ ctl=null; }
+      fetch(url+(url.indexOf('?')>=0?'&':'?')+'t='+Date.now(), {cache:'no-store', signal: ctl? ctl.signal : undefined})
+        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+        .then(function(txt){ if(done) return; done=true; clearTimeout(t); res(txt); })
+        .catch(function(err){ if(done) return; done=true; clearTimeout(t); rej(err); });
+    });
+  }
+  function sha256hex(txt){
+    if(!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve('');
+    var buf = new TextEncoder().encode(txt);
+    return crypto.subtle.digest('SHA-256', buf).then(function(d){
+      var a = new Uint8Array(d), s='';
+      for(var i=0;i<a.length;i++) s += ('0'+a[i].toString(16)).slice(-2);
+      return s;
+    });
+  }
+  function barShow(tag, local){
+    var el = document.getElementById('bseUpdBar');
+    if(!el){
+      el = document.createElement('div'); el.id='bseUpdBar'; el.className='bse-upd';
+      document.body.appendChild(el);
+      el.addEventListener('click', function(e){
+        if(e.target.closest('[data-updgo]')){ barHide(); doUpdate(); return; }
+        if(e.target.closest('[data-updclose]')){ barHide(); return; }
+      });
+    }
+    el.innerHTML = '<i>●</i><b>线上已到 ' + tag + '</b><span>本机 ' + local + ' · 点「更新」立刻换，不更新也能照常用旧版</span>'
+      + '<button data-updgo>更新</button><button data-updclose>稍后</button>';
+    el.classList.add('on');
+  }
+  function barHide(){ var el=document.getElementById('bseUpdBar'); if(el) el.classList.remove('on'); }
+  function toast2(t){ try{ if(typeof toast==='function') toast(t); }catch(e){} }
+  /* 原生壳换文件后自己会重载；这里只等它，等不到就说没换成 */
+  function waitNative(before, tries){
+    setTimeout(function(){
+      var now = localVer();
+      if(now > before) return;
+      if(tries <= 0){ toast2('没换成——网络没通或镜像还旧，稍后再点一次'); return; }
+      if(window.BseNative && typeof BseNative.pageVer === 'function'){
+        var v = 0; try{ v = verNum(BseNative.pageVer()); }catch(e){}
+        if(v > before){ try{ location.reload(); }catch(e){} return; }
+      }
+      waitNative(before, tries-1);
+    }, 1500);
+  }
+  function doUpdate(){
+    var before = localVer();
+    if(window.BseNative && typeof BseNative.syncPage === 'function'){
+      try{ BseNative.syncPage(); toast2('正在后台换页面…'); waitNative(before, 10); return; }catch(e){}
+    }
+    if(!UPD.base){ toast2('还没探到可用镜像，稍后再试'); return; }
+    toast2('正在下载 ' + UPD.tag + '（约 700KB）…');
+    var html = '';
+    fetchTxt(UPD.base + 'page.txt', 20000, true).then(function(txt){
+      html = txt;
+      return fetchTxt(UPD.base + 'manifest.json', 4000);
+    }).then(function(man){
+      return sha256hex(html).then(function(sha){
+        var m = /"page_sha256"\s*:\s*"([0-9a-fA-F]+)"/.exec(man || '');
+        if(m && sha && m[1].toLowerCase() !== sha.toLowerCase()) throw new Error('校验和不符，放弃');
+        if(!html || html.length < 200000) throw new Error('正文不完整，放弃');
+        document.open(); document.write(html); document.close();
+      });
+    }).catch(function(err){ toast2('更新失败：' + (err && err.message ? err.message : err)); });
+  }
+  function check(force){
+    if(UPD.busy) return Promise.resolve();
+    UPD.busy = true;
+    var i = 0, best = 0, base = '', tag = '';
+    function next(){
+      if(i >= MIRRORS.length){
+        UPD.busy = false;
+        UPD.best = best; UPD.base = base; UPD.tag = tag;
+        var local = localVer();
+        if(best > local && tag) barShow(tag, 'v' + local);
+        else if(force) toast2('已是最新（本机 v' + local + (best ? ' / 线上 ' + tag : '') + '）');
+        return;
+      }
+      var b = MIRRORS[i++];
+      fetchTxt(b + 'ver.txt', 3000).then(function(t){
+        var n = verNum(t);
+        if(n > best){ best = n; base = b; tag = t.trim(); }
+        next();
+      }).catch(function(){ next(); });
+    }
+    next();
+    return Promise.resolve();
+  }
+  window.__bseCheckUpdate = check;
+  window.__bseUpdateBar = barShow;
+  window.__bseDoUpdate = doUpdate;
+  function boot(){
+    setTimeout(function(){ check(false); }, 2000);
+    setInterval(function(){ check(false); }, 10*60*1000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(false); });
+  }
+  if(document.readyState === 'complete' || document.readyState === 'interactive') boot();
+  else document.addEventListener('DOMContentLoaded', boot);
 })();
 </script>
 </body>
