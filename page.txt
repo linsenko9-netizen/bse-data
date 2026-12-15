@@ -10155,6 +10155,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10588,6 +10589,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
   if(/(^|[?&])nosync=1/.test(location.search)) return;   /* 回归测试页不带同步，免得名单中途变化 */
   var RAW = 'https://raw.githubusercontent.com/' + S.repo + '/main/watch.json';
   var API = 'https://api.github.com/repos/' + S.repo + '/contents/watch.json';
+  var CDN = 'https://cdn.jsdelivr.net/gh/' + S.repo + '@main/watch.json';
   var KEYS = { list:'bse.watch', order:'bse.watch.order.v1', top:'bse.top.v1', cost:'bse.watch.cost', note:'bse.watch.note' };
   var VK = 'bse.watch.cloudv', DEVK = 'bse.watch.dev';
   var MAX = 40, isCode = function(c){ return typeof c === 'string' && /^92\d{4}$/.test(c); };
@@ -10658,7 +10660,9 @@ window.BSE_WATCH_MUST=['920491','920978'];
       var d = JSON.parse(decodeURIComponent(escape(atob(m.content.replace(/\n/g, '')))));
       d._sha = m.sha; return d;
     }).catch(function(){
-      return fetch(RAW + '?ts=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; });
+      /* v80：raw 在不同网络节点缓存不一致（有的节点卡旧版几分钟），再兜一层 jsDelivr（云端写完会主动刷它的缓存） */
+      return fetch(RAW + '?ts=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; })
+        .then(function(d){ if(d && d.v) return d; return fetch(CDN + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }); });
     }).then(function(d){
       if(!valid(d)){ st.lastErr = '云端自选格式不对，已忽略'; L('拉取：格式不对 v' + d.v + ' list=' + JSON.stringify(d.list).slice(0, 60) + ' order=' + JSON.stringify(d.order).slice(0, 80) + ' top=' + JSON.stringify(d.top).slice(0, 60)); return; }
       st.pulls++; st.t = Date.now(); st.cloud = d;
