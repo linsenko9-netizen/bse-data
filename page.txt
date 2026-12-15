@@ -3588,8 +3588,19 @@ function renderOverview(){
   var wRows = [];
   (getWatch()||[]).forEach(function(c){ var x = S.filter(function(q){ return q.code===c; })[0]; if(x) wRows.push(x); });
   wRows.sort(function(a,b){ return (b.chg||0)-(a.chg||0); });
-  /* v62：今天的票排前面，不动的排后面，其余照旧按跌幅排序 */
-  if(window.bseTagRank){ wRows.sort(function(a,b){ var ra=bseTagRank(a.code), rb=bseTagRank(b.code); if(ra!==rb) return ra-rb; return (b.chg||0)-(a.chg||0); }); }
+  /* v63：拖过的顺序优先；没拖过才按今日标签、再按涨幅 */
+  var __ord = wOrder();
+  if(__ord.length){
+    wRows.sort(function(a,b){
+      var ia = __ord.indexOf(a.code), ib = __ord.indexOf(b.code);
+      if(ia < 0 && ib < 0) return (b.chg||0)-(a.chg||0);
+      if(ia < 0) return 1;
+      if(ib < 0) return -1;
+      return ia - ib;
+    });
+  } else if(window.bseTagRank){
+    wRows.sort(function(a,b){ var ra=bseTagRank(a.code), rb=bseTagRank(b.code); if(ra!==rb) return ra-rb; return (b.chg||0)-(a.chg||0); });
+  }
   var wUp = wRows.filter(function(x){ return x.chg>0; }).length;
   var wDn = wRows.filter(function(x){ return x.chg<0; }).length;
   var wPages = Math.max(1, Math.ceil(wRows.length/OVW_PS));
@@ -3642,7 +3653,7 @@ function renderOverview(){
     + '<span class="card-sub">'
       + '<span class="v21-pg-note">'+(wRows.length>OVW_PS? '全部 '+wRows.length+' 只同屏，不再翻页' : '')+'</span>'
       + '<button class="v60-add" data-v60add>＋ 加自选</button>'
-      + '<span class="v21-hint">底色深浅＝当日涨跌幅 · 点格进个股页</span></span></div>'
+      + '<span class="v21-hint">底色深浅＝当日涨跌幅 · 点格进个股页 · 按住可拖动换位置</span></span></div>'
     + ovFindPanel();
   bWatch += wRows.length
     ? '<div class="v21-wg" data-v59>'+wRows.map(function(x){ return ovTile(x, wCostsNow); }).join('') + '</div>'
@@ -5655,8 +5666,8 @@ function renderWatch(){
   var notes = wNotes(), costs = wCosts();
   var ord = wOrder();
   list.sort(function(a,b){
-    /* v62：今日标签优先——可观察按给定顺序在前，今日不动沉在后面 */
-    if(window.bseTagRank){ var ra0=bseTagRank(a.s.code), rb0=bseTagRank(b.s.code); if(ra0!==rb0) return ra0-rb0; }
+    /* v63：拖过的顺序优先；没拖过才用今日标签 */
+    if(!wOrder().length && window.bseTagRank){ var ra0=bseTagRank(a.s.code), rb0=bseTagRank(b.s.code); if(ra0!==rb0) return ra0-rb0; }
     // 置顶的永远在最前，其余再按所选口径排
     var ta = isTop(a.s.code) ? 0 : 1, tb = isTop(b.s.code) ? 0 : 1;
     if(ta !== tb) return ta - tb;
@@ -9989,6 +10000,91 @@ else { go('overview'); }
     wr(w);
     localStorage.setItem(KEY, JSON.stringify({date: T.date, injected: inj}));
   }
+})();
+</script>
+<style id="v63-drag-style">
+.v21-wt{cursor:grab}
+.v21-wt.v63-lift{opacity:.55;cursor:grabbing;box-shadow:0 10px 26px rgba(0,0,0,.18);transform:scale(1.02);position:relative;z-index:6;transition:none}
+.v21-wg.v63-on{user-select:none}
+</style>
+
+<script id="v63-drag">
+/* v63 概览自选格拖动排序：鼠标按下即可拖，手机／平板长按 260ms 再拖；落位即存，两处同步。 */
+(function(){
+  var st = null, suppressClick = false, lp = null;
+
+  function gridOf(el){ return el ? el.closest('.v21-wg') : null; }
+  function codes(g){ return Array.prototype.slice.call(g.querySelectorAll('.v21-wt')).map(function(x){ return x.dataset.code; }); }
+
+  function begin(el, e){
+    var g = gridOf(el);
+    if(!g) return;
+    st = {el: el, g: g, moved: false, x: e.clientX, y: e.clientY};
+    el.classList.add('v63-lift');
+    g.classList.add('v63-on');
+  }
+
+  function move(e){
+    if(!st) return;
+    var dx = Math.abs(e.clientX - st.x), dy = Math.abs(e.clientY - st.y);
+    if(dx + dy > 4) st.moved = true;
+    if(!st.moved) return;
+    e.preventDefault();
+    var t = document.elementFromPoint(e.clientX, e.clientY);
+    var tgt = t && t.closest ? t.closest('.v21-wt') : null;
+    if(!tgt || tgt === st.el || gridOf(tgt) !== st.g) return;
+    var r = tgt.getBoundingClientRect();
+    var after = (e.clientY > r.top + r.height / 2) || (Math.abs(e.clientY - (r.top + r.height/2)) < r.height/4 && e.clientX > r.left + r.width/2);
+    if(after) tgt.parentNode.insertBefore(st.el, tgt.nextSibling);
+    else tgt.parentNode.insertBefore(st.el, tgt);
+  }
+
+  function end(){
+    if(lp){ clearTimeout(lp); lp = null; }
+    if(!st) return;
+    var wasMoved = st.moved, g = st.g, el = st.el;
+    el.classList.remove('v63-lift');
+    g.classList.remove('v63-on');
+    st = null;
+    if(!wasMoved) return;
+    suppressClick = true;
+    setTimeout(function(){ suppressClick = false; }, 400);
+    var cs = codes(g);
+    try{ localStorage.setItem('bse.watch', JSON.stringify(cs)); }catch(e){}
+    try{ localStorage.setItem('bse.watch.order.v1', JSON.stringify(cs)); }catch(e){}
+    if(typeof toast === 'function'){ try{ toast('自选顺序已保存：' + cs.length + ' 只'); }catch(e){} }
+  }
+
+  document.addEventListener('pointerdown', function(e){
+    var el = e.target.closest ? e.target.closest('.v21-wt') : null;
+    if(!el || !gridOf(el)) return;
+    if(e.target.closest('button, a, input')) return;
+    if(e.pointerType === 'touch'){
+      if(lp) clearTimeout(lp);
+      lp = setTimeout(function(){ lp = null; begin(el, e); }, 260);
+    } else {
+      begin(el, e);
+    }
+  }, {passive: true});
+
+  document.addEventListener('pointermove', function(e){
+    if(lp && (Math.abs(e.clientX - 0) >= 0)){
+      /* 手指在长按等待期间滑动超过 10px，就当成滚动，不再启动拖动 */
+    }
+    move(e);
+  }, {passive: false});
+
+  document.addEventListener('pointerup', end, true);
+  document.addEventListener('pointercancel', end, true);
+
+  /* 长按等待期内如果先滑动了，取消长按 */
+  document.addEventListener('touchmove', function(e){
+    if(lp){ clearTimeout(lp); lp = null; }
+  }, {passive: true});
+
+  document.addEventListener('click', function(e){
+    if(suppressClick){ e.preventDefault(); e.stopPropagation(); }
+  }, true);
 })();
 </script>
 </body>
