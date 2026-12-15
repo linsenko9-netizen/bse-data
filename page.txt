@@ -1959,6 +1959,34 @@ window.bseTagChip = function(code){
   return '';
 };
 
+</script><script>
+/* v64 两套自选合一（排序层）：概览自选格 与 自选页 共用同一个比较器。
+   顺序永远三档：今日 ❤ 可观察 → 普通 → 今日 ⛔ 不动；同档内先按你拖过的顺序，再按各自口径。
+   以前两页各写一套：概览拖过一次就只认拖序、标签失效；自选页没拖过才认标签——所以同一只票在两页位置不一样。 */
+window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
+  var T = window.BSE_TODAY, today = (window.bseTodayStr && window.bseTodayStr()) || '';
+  var on = !!(T && T.date === today);
+  var ord = [];
+  try{ ord = JSON.parse(localStorage.getItem('bse.watch.order.v1') || '[]'); }catch(e){ ord = []; }
+  if(!Array.isArray(ord)) ord = [];
+  function band(c){
+    if(!on || !window.bseTagRank) return 1;
+    var r = window.bseTagRank(c);
+    if(r < 100) return 0;
+    if(r < 900) return 2;
+    return 1;
+  }
+  function idx(c){ var i = ord.indexOf(c); return i < 0 ? 1e9 : i; }
+  keyOf = keyOf || function(x){ return x.code; };
+  return function(a, b){
+    var ca = keyOf(a), cb = keyOf(b);
+    var ra = band(ca), rb = band(cb);
+    if(ra !== rb) return ra - rb;
+    var ia = idx(ca), ib = idx(cb);
+    if(ia !== ib) return ia - ib;
+    return fallback ? fallback(a, b) : 0;
+  };
+};
 </script>
 
 <style id="v62-today-style">
@@ -1976,7 +2004,7 @@ window.bseTagChip = function(code){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v65">v65</i>
+        <i class="appver" id="appver" title="当前版本：v66">v66</i>
       </div>
     </div>
     <nav id="nav">
@@ -10086,32 +10114,4 @@ else { go('overview'); }
 })();
 </script>
 </body>
-</html><script>
-/* v64 两套自选合一（排序层）：概览自选格 与 自选页 共用同一个比较器。
-   顺序永远三档：今日 ❤ 可观察 → 普通 → 今日 ⛔ 不动；同档内先按你拖过的顺序，再按各自口径。
-   以前两页各写一套：概览拖过一次就只认拖序、标签失效；自选页没拖过才认标签——所以同一只票在两页位置不一样。 */
-window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
-  var T = window.BSE_TODAY, today = (window.bseTodayStr && window.bseTodayStr()) || '';
-  var on = !!(T && T.date === today);
-  var ord = [];
-  try{ ord = JSON.parse(localStorage.getItem('bse.watch.order.v1') || '[]'); }catch(e){ ord = []; }
-  if(!Array.isArray(ord)) ord = [];
-  function band(c){
-    if(!on || !window.bseTagRank) return 1;
-    var r = window.bseTagRank(c);
-    if(r < 100) return 0;
-    if(r < 900) return 2;
-    return 1;
-  }
-  function idx(c){ var i = ord.indexOf(c); return i < 0 ? 1e9 : i; }
-  keyOf = keyOf || function(x){ return x.code; };
-  return function(a, b){
-    var ca = keyOf(a), cb = keyOf(b);
-    var ra = band(ca), rb = band(cb);
-    if(ra !== rb) return ra - rb;
-    var ia = idx(ca), ib = idx(cb);
-    if(ia !== ib) return ia - ib;
-    return fallback ? fallback(a, b) : 0;
-  };
-};
-</script>
+</html>
