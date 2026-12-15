@@ -10065,7 +10065,7 @@ else { go('overview'); }
     var m=document.createElement('div'); m.id='sipMask';
     m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;padding:18px';
     m.innerHTML='<div style="width:min(520px,100%);background:var(--card,#fff);color:var(--txt,#111);border-radius:14px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.24)">'
-      +'<div style="font-weight:700;font-size:15px;margin-bottom:6px">粘贴自选分享码</div>'
+      +'<div style="font-weight:700;font-size:15px;margin-bottom:6px">粘贴同步码</div>'
       +'<div style="font-size:12px;color:var(--txt3,#888);line-height:1.6;margin-bottom:10px">把另一台「复制同步码」得到的那一整串（BSE1- 开头）粘进来，这台的自选就和它完全一样：多出的移出、缺的加上，顺序、置顶、成本、备注一并照它来。</div>'
       +'<textarea id="sipTA" rows="3" spellcheck="false" placeholder="BSE1-..." style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid var(--line,#ddd);border-radius:9px;background:var(--surface2,#f7f7f7);color:inherit;font-size:12.5px;font-family:var(--mono,monospace);resize:vertical"></textarea>'
       +'<div id="sipMsg" style="font-size:12px;color:var(--txt3,#888);min-height:18px;margin-top:6px"></div>'
@@ -10109,6 +10109,7 @@ else { go('overview'); }
 })();
 </script>
 <script id="v61-watch-seed14">window.BSE_WATCH_SYNC={repo:'linsenko9-netizen/bse-watch',token:''};
+window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
