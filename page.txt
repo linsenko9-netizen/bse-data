@@ -10229,7 +10229,7 @@ else { go('overview'); }
 @media (max-width:520px){ .bse-undo{bottom:14px;font-size:11.5px} }
 
 /* v75：发现线上有新网页时的更新条（顶在页面最上，不挡正文） */
-.bse-upd{position:fixed;left:50%;top:10px;transform:translate(-50%,-8px);z-index:400;
+.bse-upd{position:fixed;left:50%;top:calc(var(--hdr-h, 56px) + 8px);transform:translate(-50%,-8px);z-index:460;
   display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:10px;
   background:var(--panel);border:1px solid var(--gold);box-shadow:var(--shadow-pop);
   opacity:0;pointer-events:none;transition:.2s;font-size:12.5px;color:var(--txt);max-width:92vw}
@@ -10241,7 +10241,8 @@ else { go('overview'); }
   border-radius:7px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
 .bse-upd button[data-updgo]{border-color:var(--gold);color:var(--gold);font-weight:600}
 .bse-upd button:hover{border-color:var(--gold)}
-@media (max-width:520px){ .bse-upd{top:6px;font-size:11.5px;gap:6px;padding:6px 9px} .bse-upd span{display:none} }
+@media (max-width:520px){ .bse-upd{top:calc(var(--hdr-h, 52px) + 6px);font-size:11.5px;gap:5px;padding:5px 8px;flex-wrap:nowrap;max-width:96vw;white-space:nowrap}
+ .bse-upd button{padding:3px 8px;font-size:11px} .bse-upd span{display:none} }
 </style>
 <script id="v62-today-inject">
 /* 临时把今天的票补进自选（只是为了让它们有卡片可看），并记下来，过期自动清 */
