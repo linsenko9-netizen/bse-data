@@ -1642,7 +1642,12 @@ th .ar{font-size:var(--fs-min);color:var(--txt3)}
 }
 
 /* ============ 第三十版：盯价弹窗（统一 pdw 前缀，避免与既有类冲突） ============ */
-.pdw-mask{position:fixed;inset:0;background:rgba(10,12,16,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.pdw-mask{position:fixed;inset:0;background:rgba(10,12,16,.30);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;pointer-events:none}
+.pdw{pointer-events:auto}
+/* v72：自选格与自选卡片可拖：长按不弹系统菜单、不选中文字、手指拖动时不触发滚动 */
+.v21-wt,.wcard2{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.wcard2.v63-lift{opacity:.55;box-shadow:0 10px 26px rgba(0,0,0,.18);transform:scale(1.02);position:relative;z-index:6;transition:none}
+.wgrid2.v63-on{user-select:none}
 .pdw{position:relative;width:520px;max-width:94vw;max-height:80vh;overflow:auto;background:var(--panel);border:1px solid var(--line3);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:16px 20px 18px}
 .pdw-h{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt3)}
 .pdw-h b{font-size:13px;color:var(--txt)}
@@ -2011,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v71">v71</i>
+        <i class="appver" id="appver" title="当前版本：v72">v72</i>
       </div>
     </div>
     <nav id="nav">
@@ -3088,6 +3093,7 @@ function renderData(){
       + '<button class="btn" id="dCmdCopy" style="margin-top:6px">复制这段命令</button></div>'
       + '<h4 style="margin-top:18px">版本记录</h4><div class="sub">只记对外能看见的改动</div>'
       + '<div class="sub" style="line-height:1.85;margin-top:4px">'
+        + '<b>12-15 · 第七十二版</b>　<b>概览自选能拖了、删除键不再跳页、到价弹窗不再挡手</b>：① 拖动以前只有概览能拖，而且 5 秒刷新会在你按着的时候把整块格子重建——手下的卡被换掉，看起来就是「拖不动、松手弹回」。现在拖动期间挂锁、刷新等你松手，<b>概览自选格与自选页卡片两处都能拖</b>，主机按即拖、手机平板长按 0.22 秒再拖，顺序写进同一个真源，两页同顺；② 卡片右上角的 × 以前点下去会先跳个股页，现在只删不进页；③ 到价弹窗改成不吃鼠标的浮层（只有弹窗本体挡住那一小块），弹着的时候页面照样能点、能拖。<br>'
         + '<b>12-15 · 第七十一版</b>　<b>三源对账、公告补源、行业数据全线实时、自选名单单源</b>：① 东财 push2 在云主机并非恒 503，而是间歇性（同秒连发一半 200 一半 503），加五次重试后接成第三家独立源——横向对账变成腾讯／新浪／东财三家互比，盘中差 0.5% 只提示、14:50 后同刻仍差才算红；② 巨潮独有的公告真补进库（60 天 2919 条，补入 575 条），双源覆盖 89% → <b>100%</b>，自检里那条提醒消失；③ 板块涨跌改成一次刷到 industries 上，云图配色、板块条、行业资金地图、个股页板块指数一并跟着行情动，不再各写各的；④ 首装预置的自选名单改为构建时由 管道/清单.json 的 watch_seed 生成（21 只），新机器与清单同一份，老机器不动。<br>'
         + '<b>12-15 · 第七十版</b>　<b>卡片上的板块涨跌改成实时</b>：以前那个百分比读的是包里 industries 的收盘快照（上一交易日收盘算出来的），所以盘中无论怎么动它都不变。现在同一级行业的票按总市值加权现算，没有市值的退回等权，并算出中位涨幅与上涨家数；行情每落一次、卡片重绘一次就重算一次，鼠标停上去写明「市值加权/等权，随行情刷新」。自选页与概览两处同时生效。<br>'
         + '<b>12-15 · 第六十九版</b>　<b>自检不再误报、公告不再停在旧日期</b>：① 监控池在首屏那一刻就被缓存，而预置自选脚本排在主脚本之后，缓存里永远「自选 0 只」，自检因此天天报「自选 N 只没进监控中心」——改成每次自检重建池子、预置写入后置空缓存；② 懒加载公告包 data_notices.js 没有脚本产出，最后一次写是 12-09，体检天天报「公告偏旧 6 天」，其实 data.js 里的公告已是当天——改成构建时由 data.js 派生（近一年档案 + 当日窗口合并去重），22305 条、最新 12-14；③ 跨日拼接：接口已给新一天竞价价、包里最高最低还是上一天的，会算出「现价高于当日最高」假越界 85 只——新一天但接口没给高低就把高低记 0（未知），不拿两天数据比。<br>'
@@ -3544,6 +3550,7 @@ function bindSelfChk(){
 var OVW_PAGE = 0, OVW_PS = 8;
 var OVW_FIND = {open:false, q:''};   /* v60：概览页加自选面板的状态 */   /* 自选方块：每页 8 格，多了翻页，不压缩 */
 function renderOverview(){
+  if(window.__bseDragLock){ return; }   /* v72：拖动中先不重建，松手后补渲染 */
   var list = S.filter(function(s){return s.price>0 && !s.delisted});
   var n = list.length;
   var up = list.filter(function(s){return s.chg>0}).length;
@@ -3875,7 +3882,12 @@ function rankCard(title, arr, valFn){
 }
 function bindClick(root){
   root.querySelectorAll('[data-code]').forEach(function(el){
-    el.addEventListener('click', function(){ go('stock', el.dataset.code); });
+    /* v72：卡片右上角的 ×、「加自选」这类按钮不能算「点格子」——
+       以前点 × 会先跳个股页再删，看起来就是「删除键没用」 */
+    el.addEventListener('click', function(e){
+      if(e.target.closest && e.target.closest('button, a, input, [data-v60x], [data-del], [data-cost], [data-note], [data-top], [data-worder]')) return;
+      go('stock', el.dataset.code);
+    });
   });
 }
 
@@ -5744,6 +5756,7 @@ function indChgW(name){
   return null;
 }
 function renderWatch(){
+  if(window.__bseDragLock){ return; }   /* v72：同上 */
   var built = monBuild();
   var codes = monPins().slice();
   getWatch().forEach(function(c){ if(codes.indexOf(c)<0 && byCode[c]) codes.push(c); });
@@ -8941,6 +8954,7 @@ window.__bse = {
   setLiveAt: function(t){ if(t!==undefined) LIVE.at = String(t); return LIVE.at; },
   price: function(){ return {pool:pdPool(), plan:pdPlan(), logs:pdLogAll(), pend:pdPend(), recent:PD.recent}; },
   priceCheck: pdCheck,
+  rerender: function(){ try{ rerender(); }catch(e){} },
   nativeTick: pdNativeTick,
   pushTest: function(o){ pdPush(o||{title:'测试', name:'测试票', code:'920438', price:1, chg:0, why:'测试'}); },
   brdMap: function(n){ return pdBrdMap(n).slice(0,5).map(function(h){ return h.s.name+' '+h.s.code+' '+fN(h.s.chg)+' / '+h.via; }); },
@@ -10110,13 +10124,27 @@ else { go('overview'); }
 .v21-wg.v63-on{user-select:none}
 </style>
 
-<script id="v63-drag">
-/* v63 概览自选格拖动排序：鼠标按下即可拖，手机／平板长按 260ms 再拖；落位即存，两处同步。 */
+<script id="v63-drag">/* v63 自选拖动排序 → v72 重做：概览自选格（.v21-wt）和自选页卡片（.wcard2）都能拖。
+   以前只有概览能拖，而且拖动过程中 5 秒刷新会把整块格子重建，手指下的那张卡被换掉，
+   结果就是「拖了没反应、松手弹回原位」。现在拖动期间挂锁，刷新先记一笔等松手后再渲染。
+   鼠标按下即可拖；手机／平板长按 220ms 再拖，长按等待期内滑动超过 8px 就当滚动、不拖。 */
 (function(){
-  var st = null, suppressClick = false, lp = null;
+  var st = null, suppressClick = false, lp = null, lpX = 0, lpY = 0, pend = null;
 
-  function gridOf(el){ return el ? el.closest('.v21-wg') : null; }
-  function codes(g){ return Array.prototype.slice.call(g.querySelectorAll('.v21-wt')).map(function(x){ return x.dataset.code; }); }
+  /* 容器：概览格子 .v21-wg，自选页卡片 .wgrid2 */
+  function gridOf(el){ return el ? (el.closest('.v21-wg') || el.closest('.wgrid2')) : null; }
+  function items(g){ return Array.prototype.slice.call(g.querySelectorAll('.v21-wt, .wcard2')); }
+  function codes(g){ return items(g).map(function(x){ return x.dataset.code; }); }
+  /* 刷新锁：拖动时不重建，松手后补一次 */
+  function lock(on){
+    window.__bseDragLock = on;
+    if(!on){ var f = pend; pend = null; if(f){ try{ f(); }catch(e){} } }
+  }
+  /* 渲染入口在页面主脚本的闭包里，外面拿不到；统一走 __bse.rerender（v72 新暴露） */
+  function askRender(){
+    var f = function(){ try{ window.__bse.rerender(); }catch(e){} };
+    if(window.__bseDragLock){ pend = f; } else { f(); }
+  }
 
   function begin(el, e){
     var g = gridOf(el);
@@ -10124,6 +10152,7 @@ else { go('overview'); }
     st = {el: el, g: g, moved: false, x: e.clientX, y: e.clientY};
     el.classList.add('v63-lift');
     g.classList.add('v63-on');
+    lock(true);
   }
 
   function move(e){
@@ -10131,12 +10160,13 @@ else { go('overview'); }
     var dx = Math.abs(e.clientX - st.x), dy = Math.abs(e.clientY - st.y);
     if(dx + dy > 4) st.moved = true;
     if(!st.moved) return;
-    e.preventDefault();
+    if(e.cancelable) e.preventDefault();
     var t = document.elementFromPoint(e.clientX, e.clientY);
-    var tgt = t && t.closest ? t.closest('.v21-wt') : null;
+    var tgt = t && t.closest ? (t.closest('.v21-wt') || t.closest('.wcard2')) : null;
     if(!tgt || tgt === st.el || gridOf(tgt) !== st.g) return;
     var r = tgt.getBoundingClientRect();
-    var after = (e.clientY > r.top + r.height / 2) || (Math.abs(e.clientY - (r.top + r.height/2)) < r.height/4 && e.clientX > r.left + r.width/2);
+    var after = (e.clientY > r.top + r.height / 2)
+      || (Math.abs(e.clientY - (r.top + r.height/2)) < r.height/4 && e.clientX > r.left + r.width/2);
     if(after) tgt.parentNode.insertBefore(st.el, tgt.nextSibling);
     else tgt.parentNode.insertBefore(st.el, tgt);
   }
@@ -10148,41 +10178,54 @@ else { go('overview'); }
     el.classList.remove('v63-lift');
     g.classList.remove('v63-on');
     st = null;
-    if(!wasMoved) return;
+    lock(false);
+    if(!wasMoved){ return; }
     suppressClick = true;
-    setTimeout(function(){ suppressClick = false; }, 400);
+    setTimeout(function(){ suppressClick = false; }, 350);
     var cs = codes(g);
-    try{ localStorage.setItem('bse.watch', JSON.stringify(cs)); }catch(e){}
+    /* 手拖的顺序就是以后两页的顺序：写 order 真源，同时把自选名单本身也按这个顺序存（保持同一份） */
     try{ localStorage.setItem('bse.watch.order.v1', JSON.stringify(cs)); }catch(e){}
-    if(typeof toast === 'function'){ try{ toast('自选顺序已保存：' + cs.length + ' 只'); }catch(e){} }
+    try{
+      var w = window.__bse && window.__bse.watch ? window.__bse.watch().slice() : [];
+      var rest = w.filter(function(c){ return cs.indexOf(c) < 0; });
+      localStorage.setItem('bse.watch', JSON.stringify(cs.concat(rest)));
+      if(window.__bse && window.__bse.build){ try{ window.__bse.build(); }catch(e){} }
+    }catch(e){}
+    if(typeof toast === 'function'){ try{ toast('顺序已存：' + cs.length + ' 只，概览和自选页同一顺'); }catch(e){} }
+    askRender();
   }
 
   document.addEventListener('pointerdown', function(e){
-    var el = e.target.closest ? e.target.closest('.v21-wt') : null;
+    var el = e.target.closest ? (e.target.closest('.v21-wt') || e.target.closest('.wcard2')) : null;
     if(!el || !gridOf(el)) return;
-    if(e.target.closest('button, a, input')) return;
+    if(e.target.closest('button, a, input, select, textarea')) return;
+    if(e.button && e.button !== 0) return;
     if(e.pointerType === 'touch'){
       if(lp) clearTimeout(lp);
-      lp = setTimeout(function(){ lp = null; begin(el, e); }, 260);
+      lpX = e.clientX; lpY = e.clientY;
+      lp = setTimeout(function(){ lp = null; begin(el, {clientX: lpX, clientY: lpY}); }, 220);
     } else {
       begin(el, e);
     }
   }, {passive: true});
 
   document.addEventListener('pointermove', function(e){
-    if(lp && (Math.abs(e.clientX - 0) >= 0)){
-      /* 手指在长按等待期间滑动超过 10px，就当成滚动，不再启动拖动 */
-    }
+    if(lp && (Math.abs(e.clientX - lpX) + Math.abs(e.clientY - lpY) > 8)){ clearTimeout(lp); lp = null; }
     move(e);
+  }, {passive: false});
+
+  /* 手指已经开始拖了，就不让页面跟着滚 */
+  document.addEventListener('touchmove', function(e){
+    if(lp && (Math.abs((e.touches[0]||{}).clientX - lpX) + Math.abs((e.touches[0]||{}).clientY - lpY) > 8)){ clearTimeout(lp); lp = null; }
+    if(st && st.moved){ if(e.cancelable) e.preventDefault(); }
   }, {passive: false});
 
   document.addEventListener('pointerup', end, true);
   document.addEventListener('pointercancel', end, true);
-
-  /* 长按等待期内如果先滑动了，取消长按 */
-  document.addEventListener('touchmove', function(e){
-    if(lp){ clearTimeout(lp); lp = null; }
-  }, {passive: true});
+  /* 长按在安卓／平板会弹「复制/搜索」菜单，拖动时挡掉 */
+  document.addEventListener('contextmenu', function(e){
+    if((st && st.moved) || lp){ e.preventDefault(); }
+  }, true);
 
   document.addEventListener('click', function(e){
     if(suppressClick){ e.preventDefault(); e.stopPropagation(); }
