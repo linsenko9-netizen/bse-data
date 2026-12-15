@@ -76,7 +76,7 @@ def main():
         c = c.split('</article>')[0]
         tag = c.split('<span class="th">')[1].split('</span>')[0]
         name = c.split('<b>')[1].split('</b>')[0]
-        miss = [x for x in ('主营：', '<em>重点</em>', '催化拆解', '板块联动', '盘口与资金', '位置', '证据', '明日观察', '风险：') if x not in c]
+        miss = [x for x in ('主营：', '<em>重点</em>', '催化拆解', '板块联动', '盘口与资金', '位置', '距 20 日高', '证据', '明日观察', '风险：') if x not in c]
         if miss:
             print('失败：%s 缺层 %s' % (name, miss)); ok = False; nbad += 1
         if tag.strip() in ('未分类', ''):

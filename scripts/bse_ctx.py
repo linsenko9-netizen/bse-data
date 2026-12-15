@@ -4,7 +4,7 @@
 用法: python3 bse_ctx.py --date 2026-12-02 --bse /tmp/bse_1202x.json --out 复盘模板/cache/ctx_2026-12-02.json
 只取公开接口；取不到的字段留空，文案只用已有证据拼，不编数字。
 """
-import argparse, json, re, urllib.request, datetime, os
+import argparse, json, re, time, urllib.request, datetime, os
 from concurrent.futures import ThreadPoolExecutor
 
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120', 'Referer': 'https://finance.sina.com.cn/'}
@@ -77,9 +77,17 @@ def sina_main(code):
 def kline(code, n=45):
     u = ('https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData'
          '?symbol=bj%s&scale=240&ma=no&datalen=%d' % (code, n))
-    try:
-        js = json.loads(get(u, 'https://finance.sina.com.cn/'))
-    except Exception:
+    # 新浪日K偶发 503/断连：取到非空才算成功，最多重试 3 次（否则卡片位置层会空，断言会报）
+    js = None
+    for _ in range(3):
+        try:
+            js = json.loads(get(u, 'https://finance.sina.com.cn/'))
+            if js:
+                break
+        except Exception:
+            js = None
+        time.sleep(1.2)
+    if not js:
         return []
     return [dict(day=x['day'], close=fnum(x['close']), high=fnum(x.get('high')), low=fnum(x.get('low'))) for x in js]
 
