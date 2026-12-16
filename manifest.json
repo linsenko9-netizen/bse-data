@@ -1,11 +1,11 @@
 {
- "ver": "v84",
- "page_sha256": "9eda804b1f4aaae3edfe3c55059d7cd27e31421e9876effacdd7371c3dc9638c",
- "page_bytes": 723387,
- "page_md5": "e524208b4ca912d653c37e428eaadc41",
+ "ver": "v85",
+ "page_sha256": "63a84cd03d3e4525b8acd04e9a15585c44e4f19cd9c7245fd563d8d97fad5624",
+ "page_bytes": 726301,
+ "page_md5": "02bc46965f97349ab38a429d85493ff4",
  "data_updated": "2026-12-15 16:28",
  "data_md5": "02fa3d4b51ff39cf0eb2792a44353459",
  "stocks": 361,
- "built_at": "2026-12-15 22:04:21",
+ "built_at": "2026-12-16 08:58:39",
  "rollback_to": "v84"
 }

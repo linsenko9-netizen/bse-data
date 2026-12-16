@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v84">v84</i>
+        <i class="appver" id="appver" title="当前版本：v85">v85</i>
       </div>
     </div>
     <nav id="nav">
@@ -3098,6 +3098,7 @@ function renderData(){
         + '<b>12-15 · 第七十七版</b>　<b>自选三端同步</b>：网页、电脑、手机平板共用一份自选——任一端加、删、拖动、置顶、改成本备注，其他端刷新（或切回前台、开着页面每分钟）就一致；谁后改谁算数，带设备名与时间。真源是 GitHub 上只放一个 watch.json 的独立小仓库，令牌只能写这个仓库，碰不到行情与日报。第一次接入以「最先刷新的那台」为准。<br>'
         + '<b>12-15 · 第七十四版</b>　<b>加自选、移出自选都不再折腾</b>：① 加自选面板一打开就摆好候选——今日❤、今日⛔、成交额靠前但还没加的，点一下就加，不用先打字；加完面板不自动收起，可以连着加，点「完成」才收；② 自选页多了「＋ 加自选」，以前只有概览页能加、自选页只能删，这才是加删都别扭的根子；③ 移出后底部弹一条「撤销」，6 秒内点它原位恢复（连置顶一起回来），删错不用再搜一遍；④ 自选页的「移出」和概览卡片的 × 都走这一套；⑤ 按你点名把<b>奥迪威 920491、开特股份 920978</b>补进自选（名单记在 管道/清单.json 的 watch_must，只补缺的，你自己删掉的不会自己长回来）。<br>'
         + '<b>12-15 · 第七十三版</b>　<b>全站按键逐个点过一遍 ＋ 自检里清零</b>：① 新写了个点检器（工具/点检.py），7 个页签里的按钮、开关、页签、可点块逐个点，共 367 次，<b>脚本报错 0</b>；查下来两件事：自检面板里有一行把超出名额写成「另有 <b>-1 只</b>」，已改回从 0 算起，规则设置抽屉、提示音开关、加自选面板、卡片 ×、板块块都复测可用；② 自检面板现在要求「错误 0、告警 0、文案不许出现负数」，并把这几条做成断言，以后谁再写出负数或把抽屉写坏，回归会直接挂红。<br>'
+        + '<b>12-16 · 第八十五版</b>　<b>一档方块直接写买点</b>：概览里一档 / 二档 / 隔夜档的方块，原来只有一句「为什么」，买点、止损、目标、什么情况不碰要点进股票才看得到。现在每个方块下面直接一行：买 21.0–21.3 · 追 放量过 23.10 · 止损 20.9 · 22.23 减半 · 不碰 高开超 +4%，一眼知道什么条件下动手。<br>'
         + '<b>12-15 · 第七十二版</b>　<b>概览自选能拖了、删除键不再跳页、到价弹窗不再挡手</b>：① 拖动以前只有概览能拖，而且 5 秒刷新会在你按着的时候把整块格子重建——手下的卡被换掉，看起来就是「拖不动、松手弹回」。现在拖动期间挂锁、刷新等你松手，<b>概览自选格与自选页卡片两处都能拖</b>，主机按即拖、手机平板长按 0.22 秒再拖，顺序写进同一个真源，两页同顺；② 卡片右上角的 × 以前点下去会先跳个股页，现在只删不进页；③ 到价弹窗改成不吃鼠标的浮层（只有弹窗本体挡住那一小块），弹着的时候页面照样能点、能拖。<br>'
         + '<b>12-15 · 第七十一版</b>　<b>三源对账、公告补源、行业数据全线实时、自选名单单源</b>：① 东财 push2 在云主机并非恒 503，而是间歇性（同秒连发一半 200 一半 503），加五次重试后接成第三家独立源——横向对账变成腾讯／新浪／东财三家互比，盘中差 0.5% 只提示、14:50 后同刻仍差才算红；② 巨潮独有的公告真补进库（60 天 2919 条，补入 575 条），双源覆盖 89% → <b>100%</b>，自检里那条提醒消失；③ 板块涨跌改成一次刷到 industries 上，云图配色、板块条、行业资金地图、个股页板块指数一并跟着行情动，不再各写各的；④ 首装预置的自选名单改为构建时由 管道/清单.json 的 watch_seed 生成（21 只），新机器与清单同一份，老机器不动。<br>'
         + '<b>12-15 · 第七十版</b>　<b>卡片上的板块涨跌改成实时</b>：以前那个百分比读的是包里 industries 的收盘快照（上一交易日收盘算出来的），所以盘中无论怎么动它都不变。现在同一级行业的票按总市值加权现算，没有市值的退回等权，并算出中位涨幅与上涨家数；行情每落一次、卡片重绘一次就重算一次，鼠标停上去写明「市值加权/等权，随行情刷新」。自选页与概览两处同时生效。<br>'
@@ -10171,6 +10172,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10824,6 +10826,15 @@ window.BSE_WATCH_MUST=['920491','920978'];
 .v21-wt .bse-pin:hover{opacity:1;background:#ece4f7}
 .v21-wt .bse-pin.on{background:#ece4f7;opacity:.6}
 .v21-wt .bse-pin.on:hover{opacity:1}
+/* v85：方块上直接写买点 / 止损 / 目标 / 不碰 */
+.v21-wt .bse-act{font-size:var(--fs-xs,11px);line-height:1.6;color:var(--txt2,#5b6270);margin-top:4px}
+.v21-wt .bse-act i{font-style:normal;font-weight:700;margin-right:3px;padding:0 4px;border-radius:4px;border:1px solid #d9dde5;background:#fff;color:#4b5563}
+.v21-wt .bse-act i+i{margin-left:7px}
+.v21-wt .bse-act i.buy{background:#fde8e8;color:#b71c1c;border-color:#f3b7b7}
+.v21-wt .bse-act i.brk{background:#fff4d6;color:#8a6200;border-color:#f1d58a}
+.v21-wt .bse-act i.stop,.v21-wt .bse-act i.stop2{background:#ece4f7;color:#5e35b1;border-color:#cdbbe9}
+.v21-wt .bse-act i.tgt{background:#e6f4ea;color:#1b5e20;border-color:#b5d9bd}
+.v21-wt .bse-act i.note{background:#f3f4f6;color:#6b7280;border-color:#e5e7eb}
 </style><script id="v80-tiers">/* v80：市场概览按「置顶 · 持仓 / 一档 · 可买 / 二档 · 观察 / 隔夜档」分段。
    分档名单由云端 watch.json 的 tiers 下发（068 段写进 bse.tiers.v80），每个时段整体换新，置顶不动。
    这里不改 renderOverview 本身：渲染完以后按档位把方块重排、插小标题、加档位标和一句理由。
@@ -10844,12 +10855,12 @@ window.BSE_WATCH_MUST=['920491','920978'];
     if(!grid) return;
     /* 清掉上一次插的标题和标签，再按当前名单重做 */
     grid.querySelectorAll('.bse-th').forEach(function(e){ e.remove(); });
-    grid.querySelectorAll('.v21-wt').forEach(function(e){ e.classList.remove('tier-top','tier-t1','tier-t2','tier-t3'); var b = e.querySelector('.bse-tb'); if(b) b.parentNode.removeChild(b); var r = e.querySelector('.bse-why'); if(r) r.parentNode.removeChild(r); });
+    grid.querySelectorAll('.v21-wt').forEach(function(e){ e.classList.remove('tier-top','tier-t1','tier-t2','tier-t3'); var b = e.querySelector('.bse-tb'); if(b) b.parentNode.removeChild(b); ['bse-why','bse-act'].forEach(function(cl){ var r = e.querySelector('.' + cl); if(r) r.parentNode.removeChild(r); }); });
     if(!T) return;
-    var rank = {}, why = {}, tags = {};
+    var rank = {}, why = {}, tags = {}, act = {};
     topSet().forEach(function(c){ rank[c] = 'top'; });
     /* 你点「置顶」的票优先算置顶段（置顶＝持仓），哪怕它同时在一档/二档名单里，也归到置顶 */
-    ['t1','t2','t3'].forEach(function(k){ (T[k] || []).forEach(function(x){ if(rank[x.c] !== 'top') rank[x.c] = k; why[x.c] = x.why || ''; tags[x.c] = x.tags || []; }); });
+    ['t1','t2','t3'].forEach(function(k){ (T[k] || []).forEach(function(x){ if(rank[x.c] !== 'top') rank[x.c] = k; why[x.c] = x.why || ''; tags[x.c] = x.tags || []; act[x.c] = actText(x); }); });
     var tiles = Array.prototype.slice.call(grid.querySelectorAll('.v21-wt'));
     var groups = {top:[], t1:[], t2:[], t3:[], other:[]};
     /* v83：每个方块右上角加「置顶 / 已置顶」小按钮，点了就排到最前面（置顶段） */
@@ -10884,6 +10895,11 @@ window.BSE_WATCH_MUST=['920491','920978'];
           var r = document.createElement('div'); r.className = 'bse-why'; r.textContent = why[el.dataset.code];
           el.appendChild(r);
         }
+        /* v85：买点 / 止损 / 目标直接写在方块上，不用再点进股票看 */
+        if(act[el.dataset.code]){
+          var a = document.createElement('div'); a.className = 'bse-act'; a.innerHTML = act[el.dataset.code];
+          el.appendChild(a);
+        }
       }
     });
     /* 组内按名单给的顺序排（置顶按置顶顺序），不再按涨幅——你给的第几只就排第几 */
@@ -10911,6 +10927,28 @@ window.BSE_WATCH_MUST=['920491','920978'];
   }
   window.__bseApplyTiers = applyTiers;
 
+  /* v85：把分档里的 lines/note 压成一行「买 · 追 · 止损 · 目标 · 不碰」，文字只转义不改写 */
+  var LAB = {buy:'买', brk:'追', stop:'止损', stop2:'追高止损', tgt:'目标'};
+  function actText(x){
+    var out = [];
+    (x.lines || []).forEach(function(l){
+      var lb = LAB[l.k] || ''; if(!lb) return;
+      var t = String(l.t || '').replace(/[（(][^）)]*[）)]/g, '').trim();
+      var v = (l.v != null && isFinite(l.v)) ? String(l.v) : '';
+      if(l.k === 'buy') t = t.replace(/^回踩/, '').replace(/(买|再看)$/, '').trim() || v;
+      if(l.k === 'stop') t = t.replace(/^止损/, '').trim() || v;
+      /* 目标 / 追高止损：价位在前、动作在后（「22.23 减半」比「目标 减半」清楚） */
+      if((l.k === 'tgt' || l.k === 'stop2') && v && t.indexOf(v) < 0) t = v + ' ' + t;
+      if(!t) return;
+      if(out.some(function(o){ return o.k === l.k && o.t === t; })) return;
+      out.push({k: l.k, t: t});
+    });
+    var seen = {};
+    var parts = out.filter(function(o){ var key = o.k + o.t; if(seen[key]) return false; seen[key] = true; return true; }).map(function(o){ return '<i class="' + o.k + '">' + LAB[o.k] + '</i>' + esc(o.t); });
+    if(x.note) parts.push('<i class="note">不碰</i>' + esc(x.note));
+    return parts.join('');
+  }
+
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
   var mo = new MutationObserver(function(){ if(st.lastApply && Date.now() - st.lastApply < 300) return; clearTimeout(mo._t); mo._t = setTimeout(applyTiers, 120); });
@@ -10925,5 +10963,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   hook();
 })();
 </script>
-<script>window.BSE_BUILD="v84 构建 12-15 22:02";</script></body>
+<script>window.BSE_BUILD="v85 构建 12-16 08:56";</script></body>
 </html>
