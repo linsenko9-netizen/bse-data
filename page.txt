@@ -10201,6 +10201,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -11010,12 +11012,13 @@ window.BSE_WATCH_MUST=['920491','920978'];
 })();
 </script><style id="v87-kline">/* v87：方块 K 线蜡烛 ＋ 点开大图（方案 B） */
 .v21-wt{position:relative}
-#view-overview .v21-wsp{position:static;display:block;width:100%;margin-top:6px;opacity:1;pointer-events:auto}
+#view-overview .v21-wm{flex-wrap:wrap}
+#view-overview .v21-wsp{position:static;display:block;flex:0 0 100%;width:100%;margin-top:6px;opacity:1;pointer-events:auto}
 .v21-wk{cursor:zoom-in;border-radius:6px;background:linear-gradient(180deg,#fafbfd,#f3f5f9);padding:4px 6px 3px;border:1px solid #eceef3}
 .v21-wk:hover{border-color:#c9d4ea}
 .v21-wk .kcap{display:flex;justify-content:space-between;font-size:10px;color:#8a8f99;line-height:1.2;margin-bottom:2px}
 .v21-wk svg.kline{display:block;width:100%;height:58px}
-.kaxis{display:flex;justify-content:space-between;font-size:10px;color:#9aa0aa;line-height:1.2;margin-top:2px}
+.kaxis{display:flex;white-space:nowrap;gap:4px;justify-content:space-between;font-size:10px;color:#9aa0aa;line-height:1.2;margin-top:2px}
 .kaxis .now{color:#c62828;font-weight:700}
 .bse-kpop{position:absolute;left:0;right:0;top:0;z-index:6;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.24);padding:10px 12px 10px;min-height:100%;cursor:default}
 .v21-wt.kopen{overflow:visible;z-index:7}
@@ -11029,6 +11032,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
 .kma i{font-style:normal}
 .ktip{display:none;position:absolute;background:rgba(30,30,30,.92);color:#fff;font-size:11px;padding:5px 8px;border-radius:6px;line-height:1.4;pointer-events:none;z-index:8;white-space:nowrap}
 @media (max-width:760px){
+  .v21-wk .kaxis span:nth-child(2){display:none}
+  .v21-wk .kcap span:last-child{display:none}
   #view-overview .v21-wsp{display:block}
   .bse-kpop svg.kline.big{height:130px}
 }
@@ -11205,10 +11210,10 @@ window.BSE_WATCH_MUST=['920491','920978'];
       el.classList.add('kopen'); el.dataset.bseKopen = '1'; big(el, k.getAttribute('data-kcode'));
       return;
     }
-    var x = e.target.closest && e.target.closest('.bse-kpop .kx'); if(x){ e.stopPropagation(); e.preventDefault(); var el2 = x.closest('.v21-wt'); el2.classList.remove('kopen'); el2.dataset.bseKopen = ''; var p = el2.querySelector('.bse-kpop'); if(p) p.innerHTML = ''; return; }
+    var x = e.target.closest && e.target.closest('.bse-kpop .kx'); if(x){ e.stopPropagation(); e.preventDefault(); var el2 = x.closest('.v21-wt'); el2.classList.remove('kopen'); el2.dataset.bseKopen = ''; var p = el2.querySelector('.bse-kpop'); if(p && p.parentNode) p.parentNode.removeChild(p); return; }
     if(e.target.closest && e.target.closest('.bse-kpop')){ e.stopPropagation(); }
   }, true);
 })();
 </script>
-<script>window.BSE_BUILD="v87 构建 12-16 10:29";</script></body>
+<script>window.BSE_BUILD="v87 构建 12-16 10:33";</script></body>
 </html>
