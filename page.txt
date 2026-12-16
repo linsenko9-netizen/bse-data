@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v87">v87</i>
+        <i class="appver" id="appver" title="当前版本：v88">v88</i>
       </div>
     </div>
     <nav id="nav">
@@ -3099,6 +3099,7 @@ function renderData(){
         + '<b>12-15 · 第七十七版</b>　<b>自选三端同步</b>：网页、电脑、手机平板共用一份自选——任一端加、删、拖动、置顶、改成本备注，其他端刷新（或切回前台、开着页面每分钟）就一致；谁后改谁算数，带设备名与时间。真源是 GitHub 上只放一个 watch.json 的独立小仓库，令牌只能写这个仓库，碰不到行情与日报。第一次接入以「最先刷新的那台」为准。<br>'
         + '<b>12-15 · 第七十四版</b>　<b>加自选、移出自选都不再折腾</b>：① 加自选面板一打开就摆好候选——今日❤、今日⛔、成交额靠前但还没加的，点一下就加，不用先打字；加完面板不自动收起，可以连着加，点「完成」才收；② 自选页多了「＋ 加自选」，以前只有概览页能加、自选页只能删，这才是加删都别扭的根子；③ 移出后底部弹一条「撤销」，6 秒内点它原位恢复（连置顶一起回来），删错不用再搜一遍；④ 自选页的「移出」和概览卡片的 × 都走这一套；⑤ 按你点名把<b>奥迪威 920491、开特股份 920978</b>补进自选（名单记在 管道/清单.json 的 watch_must，只补缺的，你自己删掉的不会自己长回来）。<br>'
         + '<b>12-15 · 第七十三版</b>　<b>全站按键逐个点过一遍 ＋ 自检里清零</b>：① 新写了个点检器（工具/点检.py），7 个页签里的按钮、开关、页签、可点块逐个点，共 367 次，<b>脚本报错 0</b>；查下来两件事：自检面板里有一行把超出名额写成「另有 <b>-1 只</b>」，已改回从 0 算起，规则设置抽屉、提示音开关、加自选面板、卡片 ×、板块块都复测可用；② 自检面板现在要求「错误 0、告警 0、文案不许出现负数」，并把这几条做成断言，以后谁再写出负数或把抽屉写坏，回归会直接挂红。<br>'
+        + '<b>12-16 · 第八十八版</b>　<b>概览自选能自己搜任意一只北证股票</b>：「我的自选」标题下面多了一个常驻搜索框，输代码（920978）、名称（开特）、全拼或首字母（KT）都能搜到，北证 361 只都在内；搜出来每只右边直接有「＋ 加自选」或「移出」按钮，点一下立刻生效、可以连着加连着删，移出 6 秒内还能点撤销。重画后搜索词和光标自动保留，手机和平板同样能用。<br>'
         + '<b>12-16 · 第八十七版</b>　<b>方块换成 K 线蜡烛，点开有大图</b>：概览每个方块下面现在是最近 30 天的日 K 蜡烛（红涨绿跌），标清开始日期和今天，今天这根用 5 秒刷新的实时价现场画，蓝虚线是当前价、灰虚线是昨收；点一下小图弹出大图：蜡烛更大、带成交量和 MA5/10/20，手指或鼠标停在哪根上就显示那天的开高低收，点 × 关掉。历史日 K 一天只拉一次记在本机，拉不到时退回原来的收盘连线，方块不会空。<br>'
         + '<b>12-16 · 第八十六版</b>　<b>分档里的票一只都不漏 ＋ 方块小图改当日分时</b>：① 分档名单原来只给「本机自选里已有」的方块贴一档 / 二档标，电脑端本机自选比云端少两只，捷众、舜宇推了却没显示，一档看着只有海能。现在分档里有、本机自选里没有的票自动补进自选再重画（只增不减、上限 40 只）。② 概览方块右上角的小图原来是最近 60 天的收盘连线，盘中不会动；现在改成<b>当日分时线</b>，带一条昨收虚线，一眼看出今天是强是弱、在昨收上还是下，每分钟刷新一次；没有分时数据时退回原来的 60 日连线。<br>'
         + '<b>12-16 · 第八十五版</b>　<b>一档方块直接写买点</b>：概览里一档 / 二档 / 隔夜档的方块，原来只有一句「为什么」，买点、止损、目标、什么情况不碰要点进股票才看得到。现在每个方块下面直接一行：买 21.0–21.3 · 追 放量过 23.10 · 止损 20.9 · 22.23 减半 · 不碰 高开超 +4%，一眼知道什么条件下动手。<br>'
@@ -10203,6 +10204,10 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -11214,6 +11219,184 @@ window.BSE_WATCH_MUST=['920491','920978'];
     if(e.target.closest && e.target.closest('.bse-kpop')){ e.stopPropagation(); }
   }, true);
 })();
-</script>
-<script>window.BSE_BUILD="v87 构建 12-16 10:33";</script></body>
+</script><style id="v88-search">/* v88：概览「我的自选」常驻搜索框——自己搜北证任意一只，直接加自选或移出 */
+.v88-bar{margin:6px 0 10px}
+.v88-row{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:5px 10px;transition:border-color .15s,box-shadow .15s}
+.v88-row:focus-within{border-color:var(--gold);box-shadow:0 0 0 2px rgba(210,160,20,.12)}
+.v88-ico{font-size:14px;color:var(--txt3);line-height:1}
+.v88-q{flex:1;min-width:0;border:0;background:transparent;color:var(--txt);font-size:13px;font-family:inherit;outline:none;padding:4px 0;-webkit-appearance:none}
+.v88-q::placeholder{color:var(--txt3);opacity:.9}
+.v88-clr{border:1px solid var(--line);background:var(--panel);color:var(--txt3);border-radius:6px;padding:2px 8px;font-size:11.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.v88-clr:hover{border-color:var(--gold);color:var(--gold)}
+.v88-res{display:none;margin-top:6px}
+.v88-bar:focus-within .v88-res,.v88-bar.has .v88-res{display:block}
+.v88-hint{font-size:11.5px;color:var(--txt3);padding:2px 2px 0;line-height:1.6}
+.v88-cnt{font-size:11px;color:var(--txt3);margin:0 0 5px 2px}
+.v88-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px;max-height:310px;overflow:auto;padding:1px}
+.v88-it{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface2);border-radius:9px;padding:6px 9px;min-width:0}
+.v88-it.on{border-color:rgba(210,160,20,.55);background:rgba(210,160,20,.07)}
+.v88-i1{display:flex;align-items:baseline;gap:5px;min-width:0;flex-wrap:wrap}
+.v88-i1 b{font-size:13px;font-weight:600;color:var(--txt);white-space:nowrap}
+.v88-i1 em{font-style:normal;font-size:11px;color:var(--txt3);font-family:var(--mono)}
+.v88-it em.v88-tag{font-style:normal;font-size:10px;color:var(--down);border:1px solid currentColor;border-radius:4px;padding:0 3px}
+.v88-i2{font-family:var(--mono);font-size:12px;white-space:nowrap;margin-left:auto}
+.v88-i2.up{color:var(--up)} .v88-i2.down{color:var(--down)}
+.v88-b{border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap;background:var(--panel);color:var(--txt2)}
+.v88-b.add{border-color:var(--gold);color:var(--gold);font-weight:600}
+.v88-b.add:hover{background:var(--gold);color:#111}
+.v88-b.del{color:var(--down);border-color:rgba(198,40,40,.45)}
+.v88-b.del:hover{background:var(--down);color:#fff;border-color:var(--down)}
+@media (max-width:700px){
+  .v88-grid{grid-template-columns:1fr;max-height:46vh}
+  .v88-it{padding:8px 9px}
+  .v88-b{padding:6px 11px;font-size:12.5px}
+  .v88-q{font-size:13.5px}
+  /* 手机上「我的自选」标题那行原来被挤成一字一行：让标题和工具行分开换行，搜索条下面才不乱 */
+  #view-overview .v21-wcard .card-h{flex-wrap:wrap;row-gap:4px}
+  #view-overview .v21-wcard .card-h .card-t{white-space:nowrap}
+  #view-overview .v21-wcard .card-h .card-sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+  #view-overview .v21-wcard .card-h .v21-tag{white-space:nowrap}
+  #view-overview .v21-wcard .card-h #bse-sync-diag{white-space:normal!important;margin-left:0!important}
+}</style><script id="v88-search">/* v88：概览「我的自选」常驻搜索框——自己搜北证任意一只（代码 / 名称 / 拼音首字母），
+   搜到后点「＋ 加自选」或「移出」直接生效，不用先点「＋ 加自选」展开面板。
+   独立模块：不改 renderOverview 本身，用观察器在每次重画后把搜索条挂回「我的自选」标题下面；
+   搜索词、焦点在重画后自动保留，可以连着加连着删。 */
+(function(){
+  var V88 = {q: '', focus: false};
+  function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function arr(){ try{ if(window.__bse && window.__bse.data){ var d = window.__bse.data(); return (d && d.stocks) || []; } }catch(e){} return []; }
+  function pyOf(code){ var t = (window.BSE_PY || {})[code] || ''; var a = String(t).split('|'); return {full: a[0] || '', ini: a[1] || ''}; }
+  function isOn(code){
+    try{
+      if(typeof isWatched === 'function') return isWatched(code);
+      var w = window.__bse ? window.__bse.watch() : [];
+      var p = (window.__bse && window.__bse.pins) ? window.__bse.pins() : [];
+      return w.indexOf(code) >= 0 || p.indexOf(code) >= 0;
+    }catch(e){ return false; }
+  }
+  function nameOf(code){
+    var a = arr(); for(var i = 0; i < a.length; i++){ if(a[i].code === code) return a[i].name || code; } return code;
+  }
+
+  /* 搜索：代码（整串或开头/包含）、名称（整名/开头/包含）、拼音全拼、首字母，同一只只出一次 */
+  function find(q){
+    var Q = String(q || '').trim(); if(!Q) return [];
+    var QU = Q.toUpperCase(), QL = Q.toLowerCase(), a = arr(), out = [];
+    for(var i = 0; i < a.length; i++){
+      var s = a[i], py = pyOf(s.code), name = String(s.name || ''), sc = 0;
+      if(s.code === Q) sc = 100;
+      else if(name === Q) sc = 95;
+      else if(py.ini && py.ini.toUpperCase() === QU) sc = 90;
+      else if(String(s.code).indexOf(Q) === 0) sc = 80;
+      else if(name.indexOf(Q) === 0) sc = 75;
+      else if(QL.length >= 2 && py.full && py.full.indexOf(QL) === 0) sc = 70;
+      else if(name.indexOf(Q) >= 0) sc = 60;
+      else if(py.ini && py.ini.toUpperCase().indexOf(QU) >= 0) sc = 55;
+      else if(QL.length >= 2 && py.full && py.full.indexOf(QL) >= 0) sc = 50;
+      else if(String(s.code).indexOf(Q) >= 0) sc = 40;
+      if(sc) out.push({s: s, sc: sc});
+    }
+    out.sort(function(x, y){
+      if(x.sc !== y.sc) return y.sc - x.sc;
+      return (y.s.amount || 0) - (x.s.amount || 0);
+    });
+    return out;
+  }
+
+  function resHTML(){
+    var q = String(V88.q || '').trim(), a = arr();
+    if(!q) return '<div class="v88-hint">北证 ' + a.length + ' 只股票都能搜：输代码、名称或首字母（例如 920978 / 开特 / KT），点右边按钮直接加自选；已经在自选里的，点「移出」就删掉（6 秒内还能撤销）。</div>';
+    var rs = find(q);
+    if(!rs.length) return '<div class="v88-hint">没找到「' + esc(q) + '」，换个写法试试：6 位代码 / 名称里的字 / 拼音首字母。</div>';
+    var lim = rs.slice(0, 30);
+    var head = '<div class="v88-cnt">找到 ' + rs.length + ' 只' + (rs.length > lim.length ? '，先显示前 30 只，多输几个字缩小范围' : '') + ' · 点按钮加自选或移出</div>';
+    return head + '<div class="v88-grid">' + lim.map(function(x){
+      var s = x.s, on = isOn(s.code);
+      var px = (typeof s.price === 'number' && s.price > 0) ? s.price.toFixed(2) : '—';
+      var cg = (typeof s.chg === 'number') ? ((s.chg > 0 ? '+' : '') + s.chg.toFixed(2) + '%') : '';
+      var up = (typeof s.chg === 'number' && s.chg > 0), dn = (typeof s.chg === 'number' && s.chg < 0);
+      return '<div class="v88-it' + (on ? ' on' : '') + '" data-v88it="' + s.code + '">'
+        + '<span class="v88-i1"><b>' + esc(s.name) + '</b><em>' + s.code + '</em>' + (s.delisted ? '<em class="v88-tag">退市整理</em>' : '') + '</span>'
+        + '<span class="v88-i2' + (up ? ' up' : (dn ? ' down' : '')) + '">' + px + (cg ? ' ' + cg : '') + '</span>'
+        + (on ? '<button type="button" class="v88-b del" data-v88op="del" data-v88code="' + s.code + '">移出</button>'
+              : '<button type="button" class="v88-b add" data-v88op="add" data-v88code="' + s.code + '">＋ 加自选</button>')
+        + '</div>';
+    }).join('') + '</div>';
+  }
+
+  function fill(bar){
+    if(!bar) return;
+    var box = bar.querySelector('#v88res'); if(box) box.innerHTML = resHTML();
+    var clr = bar.querySelector('[data-v88clr]'); if(clr) clr.style.display = V88.q ? '' : 'none';
+    if(V88.q) bar.classList.add('has'); else bar.classList.remove('has');
+  }
+
+  function build(){
+    var card = document.querySelector('#view-overview .v21-wcard'); if(!card) return;
+    if(card.querySelector('.v88-bar')) return;
+    var h = card.querySelector('.card-h'); if(!h) return;
+    var bar = document.createElement('div');
+    bar.className = 'v88-bar';
+    bar.innerHTML = '<div class="v88-row"><span class="v88-ico" aria-hidden="true">🔍</span>'
+      + '<input id="v88q" class="v88-q" type="text" autocomplete="off" spellcheck="false" aria-label="搜索北证股票，可加自选或移出" placeholder="搜北证任意一只：代码 / 名称 / 首字母（920978 · 开特 · KT），直接加自选或移出">'
+      + '<button type="button" class="v88-clr" data-v88clr style="display:none">清空</button></div>'
+      + '<div class="v88-res" id="v88res"></div>';
+    if(h.nextSibling) card.insertBefore(bar, h.nextSibling); else card.appendChild(bar);
+    var inp = bar.querySelector('#v88q'); if(inp) inp.value = V88.q || '';
+    fill(bar);
+    if(V88.focus && inp){
+      V88.focus = false;
+      try{ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){}
+    }
+    bar.addEventListener('click', function(e){
+      var t = e.target;
+      if(t.closest('[data-v88clr]')){
+        e.preventDefault(); e.stopPropagation();
+        V88.q = ''; var i = bar.querySelector('#v88q'); if(i){ i.value = ''; i.focus(); }
+        fill(bar); return;
+      }
+      var b = t.closest('[data-v88op]');
+      if(b){ e.preventDefault(); e.stopPropagation(); doAct(b.getAttribute('data-v88code')); return; }
+      e.stopPropagation();   /* 搜索条里的点击不冒泡到方块 / 自选卡片的点击逻辑 */
+    });
+    bar.addEventListener('input', function(e){
+      if(!e.target || e.target.id !== 'v88q') return;
+      e.stopPropagation();
+      V88.q = e.target.value; fill(bar);
+    });
+    bar.addEventListener('keydown', function(e){
+      if(!e.target || e.target.id !== 'v88q') return;
+      if(e.key === 'Escape'){ e.stopPropagation(); V88.q = ''; e.target.value = ''; fill(bar); return; }
+      if(e.key === 'Enter'){
+        e.stopPropagation(); e.preventDefault();
+        var rs = find(V88.q);
+        if(rs.length === 1) doAct(rs[0].s.code);   /* 只搜到一只才回车直接加/删；多只不替用户猜，点按钮 */
+      }
+    });
+  }
+
+  function doAct(code){
+    if(!code) return;
+    var on = isOn(code);
+    V88.focus = true;
+    try{
+      /* 加 / 删都走页面现有的同一套入口（__bseAddOne：没在自选就加并提示，已在自选就移出并给撤销条），
+         不另写一套存储逻辑，自选页、概览方块、云端同步看到的是同一份 bse.watch */
+      if(window.__bse && typeof window.__bseAddOne === 'function') window.__bseAddOne(code);
+      else if(window.__bse && typeof window.__bse.toggleWatch === 'function') window.__bse.toggleWatch(code);
+      if(window.__bse && typeof window.__bse.rerender === 'function') window.__bse.rerender();
+    }catch(e){ try{ console.error('v88 搜索加删失败', e && e.message); }catch(_){} }
+  }
+
+  var mo = new MutationObserver(function(){ clearTimeout(mo._t); mo._t = setTimeout(build, 60); });
+  function hook(){
+    var ov = document.getElementById('view-overview');
+    if(!ov){ setTimeout(hook, 600); return; }
+    mo.observe(ov, {childList: true, subtree: true});
+    build();
+  }
+  hook();
+  window.__bseV88 = {state: V88, find: function(q){ return find(q).map(function(x){ return x.s.code + ':' + x.s.name; }); }};
+})();</script>
+<script>window.BSE_BUILD="v88 构建 12-16 11:44";</script></body>
 </html>
