@@ -2785,6 +2785,7 @@ function doRefresh(manual, only){
       } else {
         monEvaluate();
         if(curView==='mon'){ keepScroll(renderMon); }
+        if(curView==='overview'){ monLoadMinute(); }   /* v86：概览方块要画当日分时，也要拉分时（内部 60 秒节流、非交易时段不拉） */
       }
       if(manual) toastMsg('已刷新 '+r.hit+' 只 · 行情 '+ (r.t?qTime(r.t):'—') + (fail? '（'+fail+' 批失败已跳过）':''));
       return;
@@ -3098,7 +3099,7 @@ function renderData(){
         + '<b>12-15 · 第七十七版</b>　<b>自选三端同步</b>：网页、电脑、手机平板共用一份自选——任一端加、删、拖动、置顶、改成本备注，其他端刷新（或切回前台、开着页面每分钟）就一致；谁后改谁算数，带设备名与时间。真源是 GitHub 上只放一个 watch.json 的独立小仓库，令牌只能写这个仓库，碰不到行情与日报。第一次接入以「最先刷新的那台」为准。<br>'
         + '<b>12-15 · 第七十四版</b>　<b>加自选、移出自选都不再折腾</b>：① 加自选面板一打开就摆好候选——今日❤、今日⛔、成交额靠前但还没加的，点一下就加，不用先打字；加完面板不自动收起，可以连着加，点「完成」才收；② 自选页多了「＋ 加自选」，以前只有概览页能加、自选页只能删，这才是加删都别扭的根子；③ 移出后底部弹一条「撤销」，6 秒内点它原位恢复（连置顶一起回来），删错不用再搜一遍；④ 自选页的「移出」和概览卡片的 × 都走这一套；⑤ 按你点名把<b>奥迪威 920491、开特股份 920978</b>补进自选（名单记在 管道/清单.json 的 watch_must，只补缺的，你自己删掉的不会自己长回来）。<br>'
         + '<b>12-15 · 第七十三版</b>　<b>全站按键逐个点过一遍 ＋ 自检里清零</b>：① 新写了个点检器（工具/点检.py），7 个页签里的按钮、开关、页签、可点块逐个点，共 367 次，<b>脚本报错 0</b>；查下来两件事：自检面板里有一行把超出名额写成「另有 <b>-1 只</b>」，已改回从 0 算起，规则设置抽屉、提示音开关、加自选面板、卡片 ×、板块块都复测可用；② 自检面板现在要求「错误 0、告警 0、文案不许出现负数」，并把这几条做成断言，以后谁再写出负数或把抽屉写坏，回归会直接挂红。<br>'
-        + '<b>12-16 · 第八十六版</b>　<b>分档里的票一只都不漏</b>：分档名单原来只给「本机自选里已有」的方块贴一档 / 二档标，电脑端本机自选比云端少两只，捷众、舜宇推了却没显示，一档看着只有海能。现在分档里有、本机自选里没有的票自动补进自选再重画（只增不减、上限 40 只），并加了一条回归断言。<br>'
+        + '<b>12-16 · 第八十六版</b>　<b>分档里的票一只都不漏 ＋ 方块小图改当日分时</b>：① 分档名单原来只给「本机自选里已有」的方块贴一档 / 二档标，电脑端本机自选比云端少两只，捷众、舜宇推了却没显示，一档看着只有海能。现在分档里有、本机自选里没有的票自动补进自选再重画（只增不减、上限 40 只）。② 概览方块右上角的小图原来是最近 60 天的收盘连线，盘中不会动；现在改成<b>当日分时线</b>，带一条昨收虚线，一眼看出今天是强是弱、在昨收上还是下，每分钟刷新一次；没有分时数据时退回原来的 60 日连线。<br>'
         + '<b>12-16 · 第八十五版</b>　<b>一档方块直接写买点</b>：概览里一档 / 二档 / 隔夜档的方块，原来只有一句「为什么」，买点、止损、目标、什么情况不碰要点进股票才看得到。现在每个方块下面直接一行：买 21.0–21.3 · 追 放量过 23.10 · 止损 20.9 · 22.23 减半 · 不碰 高开超 +4%，一眼知道什么条件下动手。<br>'
         + '<b>12-15 · 第七十二版</b>　<b>概览自选能拖了、删除键不再跳页、到价弹窗不再挡手</b>：① 拖动以前只有概览能拖，而且 5 秒刷新会在你按着的时候把整块格子重建——手下的卡被换掉，看起来就是「拖不动、松手弹回」。现在拖动期间挂锁、刷新等你松手，<b>概览自选格与自选页卡片两处都能拖</b>，主机按即拖、手机平板长按 0.22 秒再拖，顺序写进同一个真源，两页同顺；② 卡片右上角的 × 以前点下去会先跳个股页，现在只删不进页；③ 到价弹窗改成不吃鼠标的浮层（只有弹窗本体挡住那一小块），弹着的时候页面照样能点、能拖。<br>'
         + '<b>12-15 · 第七十一版</b>　<b>三源对账、公告补源、行业数据全线实时、自选名单单源</b>：① 东财 push2 在云主机并非恒 503，而是间歇性（同秒连发一半 200 一半 503），加五次重试后接成第三家独立源——横向对账变成腾讯／新浪／东财三家互比，盘中差 0.5% 只提示、14:50 后同刻仍差才算红；② 巨潮独有的公告真补进库（60 天 2919 条，补入 575 条），双源覆盖 89% → <b>100%</b>，自检里那条提醒消失；③ 板块涨跌改成一次刷到 industries 上，云图配色、板块条、行业资金地图、个股页板块指数一并跟着行情动，不再各写各的；④ 首装预置的自选名单改为构建时由 管道/清单.json 的 watch_seed 生成（21 只），新机器与清单同一份，老机器不动。<br>'
@@ -3755,12 +3756,25 @@ function renderOverview(){
   function ovBg(v){ var c=ovCol(v); var k=parseInt(c.slice(1),16);
     return 'rgba('+(k>>16)+','+((k>>8)&255)+','+(k&255)+',.09)'; }
   function amtYi(s){ return s.amountYi!=null? s.amountYi : (s.amount||0)/10000; }
-  function ovSpark(arr, col){
+  /* v86：方块小图改成当日分时线（用户 12-16 选的）：有今天的分时就画分时＋昨收虚线，没有才退回 60 日收盘连线 */
+  function ovSpark(code, arr, col, prev){
+    var m = null; try{ m = PMIN[code]; }catch(e){}
+    var d = new Date(), ds = '' + d.getFullYear() + (d.getMonth()+1 < 10 ? '0' : '') + (d.getMonth()+1) + (d.getDate() < 10 ? '0' : '') + d.getDate();
+    if(m && m.p && m.p.length >= 10 && String(m.date || '') === ds) return ovSparkMin(m, col, prev);
     if(!arr || arr.length<10) return '';
     var w=92, h=28, mn=Math.min.apply(null,arr), mx=Math.max.apply(null,arr), sp=(mx-mn)||1, pts=[];
     for(var i=0;i<arr.length;i++){ pts.push(((i/(arr.length-1))*w).toFixed(1)+','+(h-((arr[i]-mn)/sp)*h).toFixed(1)); }
     return '<svg class="v21-wsvg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'
       + '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="1.4" stroke-linejoin="round" opacity=".9"/></svg>';
+  }
+  function ovSparkMin(m, col, prev){
+    var p = m.p, n = p.length, w=92, h=28, mn=Math.min.apply(null,p), mx=Math.max.apply(null,p);
+    if(prev > 0){ mn = Math.min(mn, prev); mx = Math.max(mx, prev); }
+    var sp=(mx-mn)||1, pts=[];
+    for(var i=0;i<n;i++){ pts.push(((i/(n-1))*w).toFixed(1)+','+(h-((p[i]-mn)/sp)*h).toFixed(1)); }
+    var base = (prev > 0) ? '<line x1="0" x2="'+w+'" y1="'+(h-((prev-mn)/sp)*h).toFixed(1)+'" y2="'+(h-((prev-mn)/sp)*h).toFixed(1)+'" stroke="#999" stroke-width=".8" stroke-dasharray="2 2"/>' : '';
+    return '<svg class="v21-wsvg v21-wsvg-min" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" title="当日分时 · 虚线是昨收">'+base
+      + '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="1.3" stroke-linejoin="round" opacity=".95"/></svg>';
   }
   function ovTile(s, costs){
     var col = ovCol(s.chg), cost = parseFloat((costs||{})[s.code]), pnl = (cost>0 && s.price>0)? (s.price-cost)/cost*100 : null;
@@ -3779,7 +3793,7 @@ function renderOverview(){
       + '</div>'
       + '<div class="v21-wm"><span class="v21-wp" style="color:'+col+'">'+fN(s.price)+'</span>'
       + '<span class="v21-wg2" style="color:'+col+'">'+signTxt(s.chg)+'%</span>'
-      + '<span class="v21-wsp">'+ovSpark(s.tech&&s.tech.spark, col)+'</span></div>'
+      + '<span class="v21-wsp">'+ovSpark(s.code, s.tech&&s.tech.spark, col, s.prev)+'</span></div>'
       + '<div class="v21-wsec">'+esc(secName)+(indChg!=null? ' <b style="color:'+ovCol(indChg)+'">'+signTxt(indChg,1)+'%</b>':'')+'</div>'
       + '<div class="v21-wf"><span>额 <b>'+fN(amtYi(s),2)+'亿</b></span><span>换 <b>'+fN(s.turnover,1)+'%</b></span>'
       + (pnl!=null? '<span style="color:'+ovCol(pnl)+';font-weight:600">浮盈 '+signTxt(pnl,1)+'%</span>'
@@ -6763,9 +6777,12 @@ function monLoadMinute(){
   if(!isTrading()) return;
   if(Date.now() - PMIN_AT < 60000) return;   // 分时 60 秒最多一轮：33 个请求串着打，10 秒一次会把浏览器和接口都拖住
   var codes = monBuild().pool.map(function(x){ return x.s.code; });   // 就这 30 只，自选另有自选页
+  /* v86：概览自选的票也拉分时（方块小图画当日分时线），去重后一轮不超过 60 只，仍是 60 秒一次 */
+  getWatch().forEach(function(c){ if(codes.indexOf(c) < 0) codes.push(c); });
   PMIN_AT = Date.now();
   pullMinute(codes, function(ok){
     if(curView === 'mon'){ monBrd(true); monEvaluate(); renderMon(); }
+    if(curView === 'overview' && ok){ try{ renderOverview(); }catch(e){} }   /* 分时到了就把方块小图换成当日分时 */
   });
 }
 
@@ -10175,6 +10192,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10983,5 +11001,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   hook();
 })();
 </script>
-<script>window.BSE_BUILD="v86 构建 12-16 09:51";</script></body>
+<script>window.BSE_BUILD="v86 构建 12-16 10:01";</script></body>
 </html>
