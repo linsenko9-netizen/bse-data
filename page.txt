@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v86">v86</i>
+        <i class="appver" id="appver" title="当前版本：v87">v87</i>
       </div>
     </div>
     <nav id="nav">
@@ -3099,6 +3099,7 @@ function renderData(){
         + '<b>12-15 · 第七十七版</b>　<b>自选三端同步</b>：网页、电脑、手机平板共用一份自选——任一端加、删、拖动、置顶、改成本备注，其他端刷新（或切回前台、开着页面每分钟）就一致；谁后改谁算数，带设备名与时间。真源是 GitHub 上只放一个 watch.json 的独立小仓库，令牌只能写这个仓库，碰不到行情与日报。第一次接入以「最先刷新的那台」为准。<br>'
         + '<b>12-15 · 第七十四版</b>　<b>加自选、移出自选都不再折腾</b>：① 加自选面板一打开就摆好候选——今日❤、今日⛔、成交额靠前但还没加的，点一下就加，不用先打字；加完面板不自动收起，可以连着加，点「完成」才收；② 自选页多了「＋ 加自选」，以前只有概览页能加、自选页只能删，这才是加删都别扭的根子；③ 移出后底部弹一条「撤销」，6 秒内点它原位恢复（连置顶一起回来），删错不用再搜一遍；④ 自选页的「移出」和概览卡片的 × 都走这一套；⑤ 按你点名把<b>奥迪威 920491、开特股份 920978</b>补进自选（名单记在 管道/清单.json 的 watch_must，只补缺的，你自己删掉的不会自己长回来）。<br>'
         + '<b>12-15 · 第七十三版</b>　<b>全站按键逐个点过一遍 ＋ 自检里清零</b>：① 新写了个点检器（工具/点检.py），7 个页签里的按钮、开关、页签、可点块逐个点，共 367 次，<b>脚本报错 0</b>；查下来两件事：自检面板里有一行把超出名额写成「另有 <b>-1 只</b>」，已改回从 0 算起，规则设置抽屉、提示音开关、加自选面板、卡片 ×、板块块都复测可用；② 自检面板现在要求「错误 0、告警 0、文案不许出现负数」，并把这几条做成断言，以后谁再写出负数或把抽屉写坏，回归会直接挂红。<br>'
+        + '<b>12-16 · 第八十七版</b>　<b>方块换成 K 线蜡烛，点开有大图</b>：概览每个方块下面现在是最近 30 天的日 K 蜡烛（红涨绿跌），标清开始日期和今天，今天这根用 5 秒刷新的实时价现场画，蓝虚线是当前价、灰虚线是昨收；点一下小图弹出大图：蜡烛更大、带成交量和 MA5/10/20，手指或鼠标停在哪根上就显示那天的开高低收，点 × 关掉。历史日 K 一天只拉一次记在本机，拉不到时退回原来的收盘连线，方块不会空。<br>'
         + '<b>12-16 · 第八十六版</b>　<b>分档里的票一只都不漏 ＋ 方块小图改当日分时</b>：① 分档名单原来只给「本机自选里已有」的方块贴一档 / 二档标，电脑端本机自选比云端少两只，捷众、舜宇推了却没显示，一档看着只有海能。现在分档里有、本机自选里没有的票自动补进自选再重画（只增不减、上限 40 只）。② 概览方块右上角的小图原来是最近 60 天的收盘连线，盘中不会动；现在改成<b>当日分时线</b>，带一条昨收虚线，一眼看出今天是强是弱、在昨收上还是下，每分钟刷新一次；没有分时数据时退回原来的 60 日连线。<br>'
         + '<b>12-16 · 第八十五版</b>　<b>一档方块直接写买点</b>：概览里一档 / 二档 / 隔夜档的方块，原来只有一句「为什么」，买点、止损、目标、什么情况不碰要点进股票才看得到。现在每个方块下面直接一行：买 21.0–21.3 · 追 放量过 23.10 · 止损 20.9 · 22.23 减半 · 不碰 高开超 +4%，一眼知道什么条件下动手。<br>'
         + '<b>12-15 · 第七十二版</b>　<b>概览自选能拖了、删除键不再跳页、到价弹窗不再挡手</b>：① 拖动以前只有概览能拖，而且 5 秒刷新会在你按着的时候把整块格子重建——手下的卡被换掉，看起来就是「拖不动、松手弹回」。现在拖动期间挂锁、刷新等你松手，<b>概览自选格与自选页卡片两处都能拖</b>，主机按即拖、手机平板长按 0.22 秒再拖，顺序写进同一个真源，两页同顺；② 卡片右上角的 × 以前点下去会先跳个股页，现在只删不进页；③ 到价弹窗改成不吃鼠标的浮层（只有弹窗本体挡住那一小块），弹着的时候页面照样能点、能拖。<br>'
@@ -10193,6 +10194,13 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -11000,6 +11008,207 @@ window.BSE_WATCH_MUST=['920491','920978'];
   }
   hook();
 })();
+</script><style id="v87-kline">/* v87：方块 K 线蜡烛 ＋ 点开大图（方案 B） */
+.v21-wt{position:relative}
+#view-overview .v21-wsp{position:static;display:block;width:100%;margin-top:6px;opacity:1;pointer-events:auto}
+.v21-wk{cursor:zoom-in;border-radius:6px;background:linear-gradient(180deg,#fafbfd,#f3f5f9);padding:4px 6px 3px;border:1px solid #eceef3}
+.v21-wk:hover{border-color:#c9d4ea}
+.v21-wk .kcap{display:flex;justify-content:space-between;font-size:10px;color:#8a8f99;line-height:1.2;margin-bottom:2px}
+.v21-wk svg.kline{display:block;width:100%;height:58px}
+.kaxis{display:flex;justify-content:space-between;font-size:10px;color:#9aa0aa;line-height:1.2;margin-top:2px}
+.kaxis .now{color:#c62828;font-weight:700}
+.bse-kpop{position:absolute;left:0;right:0;top:0;z-index:6;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.24);padding:10px 12px 10px;min-height:100%;cursor:default}
+.v21-wt.kopen{overflow:visible;z-index:7}
+.kph{display:flex;align-items:baseline;gap:8px;font-size:14px;margin-bottom:4px}
+.kph b{font-weight:700}
+.kph span{font-weight:400;color:#8a8f99;font-size:11px}
+.kph .kx{margin-left:auto;font-size:20px;line-height:1;color:#9aa0aa;cursor:pointer;padding:0 4px}
+.bse-kpop svg.kline.big{display:block;width:100%;height:150px}
+.bse-kpop svg.kvol{display:block;width:100%;height:30px;margin-top:4px}
+.kma{display:flex;gap:10px;font-size:11px;color:#8a8f99;margin-top:3px;flex-wrap:wrap}
+.kma i{font-style:normal}
+.ktip{display:none;position:absolute;background:rgba(30,30,30,.92);color:#fff;font-size:11px;padding:5px 8px;border-radius:6px;line-height:1.4;pointer-events:none;z-index:8;white-space:nowrap}
+@media (max-width:760px){
+  #view-overview .v21-wsp{display:block}
+  .bse-kpop svg.kline.big{height:130px}
+}
+</style><script id="v87-kline">/* v87：概览方块上的 K 线蜡烛 ＋ 点开大图（用户 12-16 选的方案 B）。
+   数据：历史日K 用腾讯日K接口（30 根、前复权），按「代码＋日期」记在本机，一天只拉一次；
+        今天这根用页面 5 秒刷新的实时价（开盘 / 最高 / 最低 / 现价）现场画，所以是实时的。
+        接口拉不到时退回原来的 60 日收盘连线，方块不会空着。
+   不改 renderOverview 本身：方块画完后，用观察器把 .v21-wsp 里的连线换成蜡烛。 */
+(function(){
+  var KEY = 'bse.kline.v1';
+  var UP = '#c62828', DN = '#1b7f3b';      /* A股：红涨绿跌 */
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function cache(){ try{ var c = JSON.parse(localStorage.getItem(KEY) || '{}'); return (c && typeof c === 'object') ? c : {}; }catch(e){ return {}; } }
+  var IDX = null;
+  function stock(code){
+    try{
+      if(!window.__bse || !window.__bse.data) return null;
+      var D = window.__bse.data(), arr = (D && D.stocks) || [];
+      if(!IDX || IDX.n !== arr.length){ IDX = {n: arr.length, m: {}}; arr.forEach(function(s){ IDX.m[s.code] = s; }); }
+      return IDX.m[code] || null;
+    }catch(e){ return null; }
+  }
+
+  /* 历史日K：优先本机缓存（当天有效），没有再拉接口；拉完回调重画 */
+  var pending = {};
+  function hist(code, done){
+    var c = cache(), d = todayStr(), e = c[code];
+    if(e && e.d === d && e.b && e.b.length >= 10){ done(e.b); return; }
+    if(pending[code]){ pending[code].push(done); return; }
+    pending[code] = [done];
+    var vn = '__k_' + code, sc = document.createElement('script');
+    var ok = false;
+    function fin(){
+      var raw = window[vn], bars = [];
+      try{
+        var td = todayStr();
+        /* 新浪日K：[{day, open, high, low, close, volume}]，原始价（不复权），和 data.js 的日K同源 */
+        (Array.isArray(raw) ? raw : []).forEach(function(r){
+          if(!r || !r.day) return;
+          var dt = String(r.day).slice(0, 10); if(dt >= td) return;          /* 今天这根由实时价画 */
+          var o = parseFloat(r.open), cl = parseFloat(r.close), h = parseFloat(r.high), l = parseFloat(r.low), v = parseFloat(r.volume);
+          if(!(o > 0 && cl > 0 && h > 0 && l > 0)) return;
+          bars.push({d: dt.slice(5), o: o, c: cl, h: h, l: l, v: v});
+        });
+      }catch(e){}
+      try{ delete window[vn]; }catch(e){ window[vn] = undefined; }
+      if(sc.parentNode) sc.parentNode.removeChild(sc);
+      var q = pending[code] || []; delete pending[code];
+      if(bars.length >= 10){
+        var cc = cache(); cc[code] = {d: d, b: bars};
+        try{ localStorage.setItem(KEY, JSON.stringify(cc)); }catch(e){}
+        ok = true;
+      }
+      q.forEach(function(f){ done(ok ? bars : null); });
+    }
+    sc.onload = fin; sc.onerror = fin;
+    sc.src = 'https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20' + vn + '=/CN_MarketDataService.getKLineData?symbol=bj' + code + '&scale=240&ma=no&datalen=31';
+    document.head.appendChild(sc);
+    setTimeout(function(){ if(sc.parentNode){ if(!ok){ var q = pending[code] || []; delete pending[code]; q.forEach(function(f){ f(null); }); } sc.parentNode.removeChild(sc); } }, 9000);
+  }
+
+  /* 今天这根：用实时行情的开 / 高 / 低 / 现价 */
+  function liveBar(s){
+    if(!s || !(s.price > 0)) return null;
+    var o = s.open > 0 ? s.open : s.price, h = Math.max(s.high || 0, s.price, o), l = (s.low > 0) ? Math.min(s.low, s.price, o) : Math.min(s.price, o);
+    return {d: '今天', o: o, c: s.price, h: h, l: l, v: (s.amount || 0) * 100, live: true};
+  }
+
+  function ma(bars, n, i){ var s = 0, k = 0; for(var j = i; j >= 0 && k < n; j--, k++){ s += bars[j].c; } return k === n ? s / n : null; }
+
+  /* 画蜡烛：bars=[{o,c,h,l,v}]，w/h 像素；big=true 时带 MA5/10/20 与成交量 */
+  function draw(bars, w, h, big){
+    if(!bars || bars.length < 2) return '';
+    var mn = 1e9, mx = -1e9, i;
+    for(i = 0; i < bars.length; i++){ mn = Math.min(mn, bars[i].l); mx = Math.max(mx, bars[i].h); }
+    var sp = (mx - mn) || 1, y = function(v){ return (h - (v - mn) / sp * h).toFixed(1); };
+    var n = bars.length, cw = w / n, bw = Math.max(big ? 3 : 2, cw * 0.62), s = '';
+    var prev = bars[n-2].c;                                                   /* 昨收虚线 */
+    s += '<line x1="0" x2="' + w + '" y1="' + y(prev) + '" y2="' + y(prev) + '" stroke="#b0b0b0" stroke-width=".7" stroke-dasharray="3 2"/>';
+    if(big){ ['5','10','20'].forEach(function(k, ix){ var col = ['#e6a23c','#409eff','#9c27b0'][ix], pts = []; for(var j = 0; j < n; j++){ var m = ma(bars, parseInt(k, 10), j); if(m != null) pts.push((j * cw + cw/2).toFixed(1) + ',' + y(m)); } if(pts.length > 1) s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + col + '" stroke-width=".9" opacity=".85"/>'; }); }
+    for(i = 0; i < n; i++){
+      var b = bars[i], col = (b.c >= b.o) ? UP : DN, x = (i * cw + cw/2).toFixed(1), last = i === n - 1;
+      s += '<line x1="' + x + '" x2="' + x + '" y1="' + y(b.h) + '" y2="' + y(b.l) + '" stroke="' + col + '" stroke-width="' + (last ? 1.5 : 1) + '"/>';
+      var t = parseFloat(y(Math.max(b.o, b.c))), bt = parseFloat(y(Math.min(b.o, b.c))); if(bt - t < 1) bt = t + 1;
+      s += '<rect class="kbar" data-i="' + i + '" x="' + (x - bw/2).toFixed(1) + '" y="' + t + '" width="' + bw.toFixed(1) + '" height="' + (bt - t).toFixed(1) + '" fill="' + col + '"' + (last ? ' stroke="#333" stroke-width=".9"' : '') + '><title>' + b.d + (b.live ? '（实时）' : '') + ' 开 ' + b.o.toFixed(2) + ' 高 ' + b.h.toFixed(2) + ' 低 ' + b.l.toFixed(2) + ' 收 ' + b.c.toFixed(2) + '</title></rect>';
+    }
+    var cp = bars[n-1].c;                                                     /* 当前价 */
+    s += '<line x1="0" x2="' + w + '" y1="' + y(cp) + '" y2="' + y(cp) + '" stroke="#1f58b5" stroke-width=".8" stroke-dasharray="2 2"/>';
+    s += '<text x="' + (w - 2) + '" y="' + Math.max(9, parseFloat(y(cp)) - 3) + '" font-size="' + (big ? 10 : 9) + '" text-anchor="end" fill="#1f58b5">' + cp.toFixed(2) + '</text>';
+    return '<svg class="kline' + (big ? ' big' : '') + '" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' + s + '</svg>';
+  }
+  function volSvg(bars, w, h){
+    var mx = 0, i; for(i = 0; i < bars.length; i++) mx = Math.max(mx, bars[i].v || 0);
+    var s = '', n = bars.length, cw = w / n;
+    for(i = 0; i < n; i++){ var b = bars[i]; s += '<rect x="' + (i * cw + 0.5).toFixed(1) + '" y="' + (h - (b.v || 0) / (mx || 1) * (h - 2)).toFixed(1) + '" width="' + Math.max(1, cw - 1).toFixed(1) + '" height="' + Math.max(1, (b.v || 0) / (mx || 1) * (h - 2)).toFixed(1) + '" fill="' + ((b.c >= b.o) ? '#f3b4b4' : '#b7dcc2') + '"/>'; }
+    return '<svg class="kvol" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' + s + '</svg>';
+  }
+  function axis(bars, cls){
+    var n = bars.length; if(n < 2) return ''; var f = bars[0].d, l = bars[n-1].d;
+    var a = bars[Math.max(0, Math.round(n * 0.33))].d, b = bars[Math.max(0, Math.round(n * 0.66))].d;
+    return '<div class="' + cls + '"><span>' + f + '</span><span>' + a + '</span><span>' + b + '</span><span class="now">' + (l === '今天' ? '今天(实时)' : l + (bars[n-1].live ? ' 今天' : '')) + '</span></div>';
+  }
+
+  function tileEl(code){ return document.querySelector('#view-overview .v21-wt[data-code="' + code + '"]'); }
+
+  /* 方块小蜡烛：历史 ＋ 今天实时一根 */
+  function paint(code){
+    var el = tileEl(code); if(!el) return;
+    var sp = el.querySelector('.v21-wsp'); if(!sp) return;
+    var s = stock(code); if(!s) return;
+    var w = Math.max(120, Math.min(300, (el.clientWidth || 300) - 24));
+    function put(bars){
+      var lb = liveBar(s); if(!lb){ lb = {d: '今天', o: s.price, c: s.price, h: s.price, l: s.price, v: 0, live: true}; } var all = (bars || []).slice(-29).concat([lb]);
+      if(!bars){                                                    /* 没有日K：用 60 日收盘画「假蜡烛」（开=昨收、高低调用相邻价），仍能看方向 */
+        var c = (s.tech && s.tech.spark) || []; if(c.length < 10){ sp.innerHTML = ''; return; }
+        var ps = []; for(var i = 1; i < c.length; i++){ ps.push({d: '', o: c[i-1], c: c[i], h: Math.max(c[i-1], c[i]), l: Math.min(c[i-1], c[i]), v: 0}); }
+        all = ps.slice(-29).concat([lb]);
+      }
+      if(el.dataset.bseK === '1' && el.dataset.bseKd === String(all.length) + ':' + lb.c + ':' + lb.h + ':' + lb.l) return;
+      el.dataset.bseK = '1'; el.dataset.bseKd = String(all.length) + ':' + lb.c + ':' + lb.h + ':' + lb.l;
+      var hm = new Date(); var up = pad(hm.getHours()) + ':' + pad(hm.getMinutes());
+      sp.innerHTML = '<div class="v21-wk" data-kcode="' + code + '" title="日K 蜡烛 · 最近 30 天 · 今天这根实时 · 点开看大图">'
+        + '<div class="kcap"><span>日K · 30 天</span><span>' + (bars ? '' : '收盘连线 · ') + up + ' 更新</span></div>'
+        + draw(all, w, 58, false) + axis(all, 'kaxis') + '</div>';
+      sp.style.pointerEvents = '';
+      sp.style.position = 'static';
+      var open = el.dataset.bseKopen === '1'; el.dataset.bseKopen = '';
+      if(open) big(el, code);
+    }
+    try{ hist(code, put); }catch(e){ try{ console.error('K线画失败', code, e && e.message); }catch(_){} }
+  }
+
+  /* 大图：蜡烛 ＋ 成交量 ＋ 均线，悬停看每天开高低收 */
+  function big(el, code){
+    var s = stock(code), pop = el.querySelector('.bse-kpop'); if(!pop) return;
+    var w = Math.max(220, (el.clientWidth || 300) - 28);
+    hist(code, function(bars){
+      var lb = liveBar(s); if(!lb){ lb = {d: '今天', o: s.price, c: s.price, h: s.price, l: s.price, v: 0, live: true}; } var all = (bars || []).slice(-39).concat([lb]);
+      pop.innerHTML = '<div class="kph"><b>' + esc(s.name) + '</b><span>' + code + ' · 日K ' + (bars ? all[0].d + ' → ' : '') + all[all.length-1].d + '</span><span class="kx" data-kx="1">×</span></div>'
+        + draw(all, w, 150, true)
+        + '<div class="kma"><i style="color:#e6a23c">MA5 ' + (ma(all, 5, all.length-1) || 0).toFixed(2) + '</i><i style="color:#409eff">MA10 ' + (ma(all, 10, all.length-1) || 0).toFixed(2) + '</i><i style="color:#9c27b0">MA20 ' + (ma(all, 20, all.length-1) || 0).toFixed(2) + '</i><span>悬停看每天开高低收 · 今天这根实时</span></div>'
+        + volSvg(all, w, 30) + axis(all, 'kaxis big') + '<div class="ktip"></div>';
+      var svg = pop.querySelector('svg.kline'), tip = pop.querySelector('.ktip');
+      function pick(ev){
+        var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * w, i = Math.max(0, Math.min(all.length - 1, Math.floor(x / (w / all.length)))), b = all[i];
+        tip.style.display = 'block'; tip.innerHTML = b.d + (b.live ? '（实时）' : '') + '<br>开 ' + b.o.toFixed(2) + '&nbsp;高 ' + b.h.toFixed(2) + '<br>低 ' + b.l.toFixed(2) + '&nbsp;收 ' + b.c.toFixed(2);
+        var px = ev.clientX - pop.getBoundingClientRect().left; tip.style.left = Math.min(pop.clientWidth - 110, Math.max(0, px - 50)) + 'px'; tip.style.top = (ev.clientY - pop.getBoundingClientRect().top - 54) + 'px';
+        svg.querySelectorAll('.kbar').forEach(function(rc){ var bi = parseInt(rc.getAttribute('data-i'), 10), on = (bi === i); rc.setAttribute('stroke', on ? '#000' : 'none'); rc.setAttribute('stroke-width', on ? '1.3' : '0'); });
+      }
+      svg.onmousemove = pick; svg.ontouchmove = function(e){ if(e.touches && e.touches[0]) pick(e.touches[0]); };
+      svg.onmouseleave = function(){ tip.style.display = 'none'; };
+    });
+  }
+
+  function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  var lastPaint = 0;
+  function paintAll(){
+    var codes = []; document.querySelectorAll('#view-overview .v21-wt').forEach(function(el){ if(!el.dataset.bseK || el.dataset.bseKopen !== '1') codes.push(el.dataset.code); });
+    codes.slice(0, 40).forEach(paint);
+  }
+  var ov = document.getElementById('view-overview');
+  var mo = new MutationObserver(function(){ clearTimeout(mo._t); mo._t = setTimeout(paintAll, 150); });
+  function hook(){ if(!ov){ ov = document.getElementById('view-overview'); if(!ov){ setTimeout(hook, 800); return; } } mo.observe(ov, {childList: true, subtree: true}); setTimeout(paintAll, 900); }
+  hook();
+
+  /* 点小图开大图；点 × 关；大图不触发方块本身的点击（方块点击仍进个股页） */
+  document.addEventListener('click', function(e){
+    var k = e.target.closest && e.target.closest('.v21-wk'); if(k){
+      e.stopPropagation(); e.preventDefault();
+      var el = tileEl(k.getAttribute('data-kcode')); if(!el) return;
+      var pop = el.querySelector('.bse-kpop'); if(!pop){ pop = document.createElement('div'); pop.className = 'bse-kpop'; el.appendChild(pop); }
+      el.classList.add('kopen'); el.dataset.bseKopen = '1'; big(el, k.getAttribute('data-kcode'));
+      return;
+    }
+    var x = e.target.closest && e.target.closest('.bse-kpop .kx'); if(x){ e.stopPropagation(); e.preventDefault(); var el2 = x.closest('.v21-wt'); el2.classList.remove('kopen'); el2.dataset.bseKopen = ''; var p = el2.querySelector('.bse-kpop'); if(p) p.innerHTML = ''; return; }
+    if(e.target.closest && e.target.closest('.bse-kpop')){ e.stopPropagation(); }
+  }, true);
+})();
 </script>
-<script>window.BSE_BUILD="v86 构建 12-16 10:01";</script></body>
+<script>window.BSE_BUILD="v87 构建 12-16 10:29";</script></body>
 </html>
