@@ -428,7 +428,8 @@ def main():
                       src='行情', kind='大涨')
                  for x in q if a.minpct <= (x['chg'] or 0) < 29.0]
         surge.sort(key=lambda z: -z['chg'])
-        NOTE.append('大涨名单（涨幅≥%.0f%%）由全量行情自算，共 %d 只' % (a.minpct, len(surge)))
+        NOTE.append('10%%~30%% 大涨名单由全量行情自算，共 %d 只（30%% 涨停另计 %d 只，来自东财涨停池）'
+                    % (len(surge), len(zt)))
     elif a.scan_history and q:
         surge = scan_surge(q, date, a.minpct)
         surge.sort(key=lambda z: -z['chg'])

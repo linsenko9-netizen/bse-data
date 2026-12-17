@@ -331,10 +331,10 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
             for z in zt:
                 g[z.get('hybk') or '未分类'] = g.get(z.get('hybk') or '未分类', 0) + 1
             top = sorted(g.items(), key=lambda x: -x[1])[:3]
-            hl.append('涨停行业分布：%s；其余 %d 个行业各 %d 只。'
+            hl.append('涨停行业分布：%s%s。'
                       % ('、'.join('<b>%s %d 只</b>' % (esc(k), v) if i == 0 else '%s %d 只' % (esc(k), v)
                                   for i, (k, v) in enumerate(top)),
-                         max(len(g) - 3, 0), min(g.values())))
+                         ('；其余 %d 个行业各 %d 只' % (len(g) - len(top), min(g.values()))) if len(g) > len(top) else ''))
         else:
             hl.append('今日全场 <b>0 只</b> 30%% 涨停，行业高度为 0；%d 只大涨全部是 10~30%% 区间，'
                       '不构成板块接力。' % len(sg))
@@ -476,7 +476,7 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
               '<div><i class="ib">B</i>一家媒体点名，或仅有公司公告</div>'
               '<div><i class="ic">C</i>无任何个股催化，只能归为板块带动与低位弹性，必须带风险提示</div></div>')
     notes = d.get('notes') or []
-    okcard = ('<div class="card"><div class="wl">数据核验：北证50 收盘与新浪日线一致；%d 只全量来自新浪行情；'
+    okcard = ('<div class="card"><div class="wl">数据核验：北证50 收盘与腾讯/新浪日线双源一致；%d 只全量行情逐只抓取（今日主用腾讯批量，新浪 hs_bjs 分页接口失效，见抓取备注）；'
               '成交额按全量逐只加总 %.2f 亿；涨跌家数 %d 涨／%d 平／%d 跌（合计 %d）；'
               '涨停以全量行情自算并逐只复核收盘与涨幅。东财北证板块的家数与资金流接口本机被拒，未作对比。</div>'
               '<div class="note">口径：本报告只覆盖北证A股（92／83 开头），不含沪深；主力净流入取东财板块口径；'
@@ -497,7 +497,7 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
             '<h2>六、明日观察位</h2>%s'
             '<h2>七、复核与口径</h2>%s'
             '<div class="foot"><span>北交所日报 v1 · 生成 %s</span>'
-            '<span>数据：新浪行情 / 腾讯北证50 / 东财涨停池与公告 ｜ 仅北证A股，非交易所口径</span></div>'
+            '<span>数据：全量行情（腾讯批量＋新浪日线交叉）/ 腾讯北证50 / 东财涨停池与公告 ｜ 仅北证A股，非交易所口径</span></div>'
             % (d['date'], d.get('fetched_at', ''), n, lead, top3, k, mf, macard, bar, sp, lists, watch,
                attr, rhythm, lw, lv, okcard, datetime.datetime.now().strftime('%Y-%m-%d %H:%M')))
     return ('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
