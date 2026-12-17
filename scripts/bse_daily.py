@@ -66,6 +66,39 @@ def sina_quotes():
     return out
 
 
+def tencent_quotes():
+    """新浪 hs_bjs 分页接口失效时的主用兜底：腾讯批量（每批 40 只），代码清单读 cache/bj_list.json"""
+    import os, time
+    lst = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cache', 'bj_list.json')
+    try:
+        codes = [x['c'] for x in json.load(open(lst, encoding='utf-8'))]
+    except Exception as e:
+        NOTE.append('腾讯兜底读代码清单失败:%s' % e)
+        return []
+    out = []
+    for i in range(0, len(codes), 40):
+        batch = codes[i:i + 40]
+        u = 'https://qt.gtimg.cn/q=' + ','.join('bj' + c for c in batch)
+        try:
+            raw = get(u, 'https://gu.qq.com/').decode('gbk', 'ignore')
+        except Exception as e:
+            NOTE.append('腾讯批量第%d批失败:%s' % (i // 40 + 1, e))
+            time.sleep(0.3)
+            continue
+        for line in raw.split(';'):
+            if '"' not in line:
+                continue
+            f = line.split('"')[1].split('~')
+            if len(f) < 39 or not f[3]:
+                continue
+            out.append(dict(code=f[2], name=f[1].replace('*', '＊'), close=fnum(f[3]), prev=fnum(f[4]),
+                            open=fnum(f[5]), high=fnum(f[33]), low=fnum(f[34]), pct=fnum(f[32]),
+                            chg=fnum(f[32]), amount=(fnum(f[37], 0.0) or 0.0) * 10000, turn=fnum(f[38])))
+        time.sleep(0.25)
+    NOTE.append('行情源:腾讯批量兜底（新浪 hs_bjs 已失效），%d 只' % len(out))
+    return out
+
+
 def tencent_index():
     try:
         raw = get('https://qt.gtimg.cn/q=bj899050', 'https://gu.qq.com/').decode('gbk', 'ignore')
@@ -341,6 +374,10 @@ def main():
     date, today = a.date, datetime.date.today().isoformat()
     live = (date == today)
     q = sina_quotes()
+    if len(q) < 300:            # 固化（2026-12-17）：新浪 hs_bjs 分页失效，不足 300 只即切腾讯批量兜底
+        q2 = tencent_quotes()
+        if len(q2) > len(q):
+            q = q2
     idx = tencent_index() if live else {}
     k = sina_index_kline() if live else []
     pool = zt_pool(date)
