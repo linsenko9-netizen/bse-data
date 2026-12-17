@@ -2016,7 +2016,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v88">v88</i>
+        <i class="appver" id="appver" title="当前版本：v89">v89</i>
       </div>
     </div>
     <nav id="nav">
@@ -10208,6 +10208,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10642,6 +10643,10 @@ window.BSE_WATCH_MUST=['920491','920978'];
   var RAW = 'https://raw.githubusercontent.com/' + S.repo + '/main/watch.json';
   var API = 'https://api.github.com/repos/' + S.repo + '/contents/watch.json';
   var CDN = 'https://cdn.jsdelivr.net/gh/' + S.repo + '@main/watch.json';
+  /* v89：国内可达镜像（豆包托管同域静态文件）。GitHub 三个源在国内手机网络常被墙或卡死，
+     以前 Promise.all 里只要有一个一直不返回，整轮同步就永远不落地——APK 同步垃圾的根子。
+     镜像用 <script> 加载（不受 CORS 限制），6 秒超时，谁回来最快用谁，版本高的优先。 */
+  var DOM = 'https://wcn68hbmy91c.doubao.link/app/app_17kk8pmy1bf/watch.js';
   var KEYS = { list:'bse.watch', order:'bse.watch.order.v1', top:'bse.top.v1', cost:'bse.watch.cost', note:'bse.watch.note' };
   var VK = 'bse.watch.cloudv', DEVK = 'bse.watch.dev';
   var MAX = 40, isCode = function(c){ return typeof c === 'string' && /^92\d{4}$/.test(c); };
@@ -10686,7 +10691,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
       if(!el){ el = document.createElement('span'); el.id = 'bse-sync-diag'; el.style.cssText = 'margin-left:8px;color:#8a6200;white-space:nowrap'; sub.appendChild(el); }
       var T = null; try{ T = JSON.parse(localStorage.getItem('bse.tiers.v80') || 'null'); }catch(e){}
       var w = []; try{ w = JSON.parse(localStorage.getItem(KEYS.list) || '[]'); }catch(e){}
-      el.textContent = '页面 ' + (window.BSE_BUILD || '旧构建') + ' · 云端 v' + (localStorage.getItem(VK) || '?') + ' · 分档 ' + (T ? ((T.t1||[]).length + '/' + (T.t2||[]).length + '/' + (T.t3||[]).length) : '无') + ' · 名单 ' + w.length + ' 只' + (st.lastErr ? ' · ' + st.lastErr : '');
+      el.textContent = '页面 ' + (window.BSE_BUILD || '旧构建') + ' · 云端 v' + (localStorage.getItem(VK) || '?') + ' · 分档 ' + (T ? ((T.t1||[]).length + '/' + (T.t2||[]).length + '/' + (T.t3||[]).length) : '无') + ' · 名单 ' + w.length + ' 只' + (st.lastErr ? ' · ' + st.lastErr : (S.token ? '' : ' · 只读'));
     }catch(e){}
   }
   setInterval(diag, 3000);
@@ -10695,6 +10700,28 @@ window.BSE_WATCH_MUST=['920491','920978'];
   }
   function toastMsg(s){ try{ if(typeof toast === 'function') toast(s); }catch(e){} }
   function nowStr(){ var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+  /* v89：给每个源加 6 秒硬超时，任何源卡住都不会拖死整轮同步 */
+  function timedJson(u, opt, ms){
+    return new Promise(function(res){
+      var done = false, t = setTimeout(function(){ if(!done){ done = true; res(null); } }, ms || 6000);
+      var ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var o = {}; for(var k in (opt || {})) o[k] = opt[k];
+      if(ac){ o.signal = ac.signal; setTimeout(function(){ try{ ac.abort(); }catch(e){} }, ms || 6000); }
+      fetch(u, o).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if(!done){ done = true; clearTimeout(t); res(j); } })
+        .catch(function(){ if(!done){ done = true; clearTimeout(t); res(null); } });
+    });
+  }
+  function loadDom(ms){
+    return new Promise(function(res){
+      var done = false, s = document.createElement('script');
+      function fin(v){ if(done) return; done = true; clearTimeout(t); try{ delete window.__BSE_WATCH_MIRROR; }catch(e){} try{ if(s.parentNode) s.parentNode.removeChild(s); }catch(e){} res(v); }
+      var t = setTimeout(function(){ fin(null); }, ms || 6000);
+      s.onload = function(){ var d = null; try{ d = window.__BSE_WATCH_MIRROR || null; }catch(e){} fin(d); };
+      s.onerror = function(){ fin(null); };
+      s.src = DOM + '?ts=' + Date.now();
+      document.head.appendChild(s);
+    });
+  }
 
   /* 把云端那份写进本机五只键，再记版本号 */
   function apply(d){
@@ -10729,19 +10756,20 @@ window.BSE_WATCH_MUST=['920491','920978'];
        平板之前就是被 raw 的旧缓存挡住了分档 */
     var hdr = { 'Accept': 'application/vnd.github+json' };
     if(S.token) hdr['Authorization'] = 'Bearer ' + S.token;
-    var viaApi = fetch(API + '?ts=' + Date.now(), { cache: 'no-store', headers: hdr }).then(function(r){
-      if(!r.ok) throw new Error('http ' + r.status);
-      return r.json();
-    }).then(function(m){
-      if(!m.content) throw new Error('无内容');
-      var d = JSON.parse(decodeURIComponent(escape(atob(m.content.replace(/\n/g, '')))));
-      d._sha = m.sha; return d;
-    }).catch(function(){ return null; });
-    var viaRaw = fetch(RAW + '?ts=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
-    var viaCdn = fetch(CDN + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
-    Promise.all([viaApi, viaRaw, viaCdn]).then(function(arr){
+    var viaApi = timedJson(API + '?ts=' + Date.now(), { cache: 'no-store', headers: hdr }, 6000).then(function(m){
+      if(!m || !m.content) return null;
+      try{
+        var d = JSON.parse(decodeURIComponent(escape(atob(m.content.replace(/\n/g, '')))));
+        d._sha = m.sha; return d;
+      }catch(e){ return null; }
+    });
+    var viaRaw = timedJson(RAW + '?ts=' + Date.now(), { cache: 'no-store' }, 6000);
+    var viaCdn = timedJson(CDN + '?t=' + Date.now(), { cache: 'no-store' }, 6000);
+    var viaDom = loadDom(6000);
+    Promise.all([viaDom, viaRaw, viaCdn, viaApi]).then(function(arr){
       var ok = arr.filter(function(d){ return valid(d); }).sort(function(a, b){ return b.v - a.v; });
-      if(!ok.length){ st.lastErr = '三个源都没取到云端名单'; L('拉取：三个源都没取到'); return null; }
+      if(!ok.length){ st.lastErr = '云端名单暂未取到，稍后重试'; L('拉取：四个源都没取到'); clearTimeout(st.retryT); st.retryT = setTimeout(function(){ if(!document.hidden) pull(true); }, 12000); return null; }
+      st.lastErr = '';
       return ok[0];
     }).then(function(d){
       if(!d) return;
@@ -10773,7 +10801,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
   }
 
   function push(seedOver){
-    if(!S.token){ st.lastErr = '未配置同步令牌，只能拉不能推'; return; }
+    if(!S.token){ st.lastErr = ''; L('未配置同步令牌，跳过推写（只读拉取）'); return; }
     if(busy){ setTimeout(function(){ push(seedOver); }, 1500); return; }
     busy = true;
     var loc = snap();
@@ -11398,5 +11426,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   hook();
   window.__bseV88 = {state: V88, find: function(q){ return find(q).map(function(x){ return x.s.code + ':' + x.s.name; }); }};
 })();</script>
-<script>window.BSE_BUILD="v88 构建 12-16 11:44";</script></body>
+<script>window.BSE_BUILD="v89 构建 12-17 09:56";</script></body>
 </html>
