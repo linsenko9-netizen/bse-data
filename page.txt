@@ -10756,19 +10756,19 @@ window.BSE_WATCH_MUST=['920491','920978'];
        平板之前就是被 raw 的旧缓存挡住了分档 */
     var hdr = { 'Accept': 'application/vnd.github+json' };
     if(S.token) hdr['Authorization'] = 'Bearer ' + S.token;
-    var viaApi = timedJson(API + '?ts=' + Date.now(), { cache: 'no-store', headers: hdr }, 6000).then(function(m){
+    var viaApi = timedJson(API + '?ts=' + Date.now(), { cache: 'no-store', headers: hdr }, 4000).then(function(m){
       if(!m || !m.content) return null;
       try{
         var d = JSON.parse(decodeURIComponent(escape(atob(m.content.replace(/\n/g, '')))));
         d._sha = m.sha; return d;
       }catch(e){ return null; }
     });
-    var viaRaw = timedJson(RAW + '?ts=' + Date.now(), { cache: 'no-store' }, 6000);
-    var viaCdn = timedJson(CDN + '?t=' + Date.now(), { cache: 'no-store' }, 6000);
-    var viaDom = loadDom(6000);
+    var viaRaw = timedJson(RAW + '?ts=' + Date.now(), { cache: 'no-store' }, 4000);
+    var viaCdn = timedJson(CDN + '?t=' + Date.now(), { cache: 'no-store' }, 4000);
+    var viaDom = loadDom(12000);
     Promise.all([viaDom, viaRaw, viaCdn, viaApi]).then(function(arr){
       var ok = arr.filter(function(d){ return valid(d); }).sort(function(a, b){ return b.v - a.v; });
-      if(!ok.length){ st.lastErr = '云端名单暂未取到，稍后重试'; L('拉取：四个源都没取到'); clearTimeout(st.retryT); st.retryT = setTimeout(function(){ if(!document.hidden) pull(true); }, 12000); return null; }
+      if(!ok.length){ st.lastErr = '云端名单暂未取到，稍后重试'; L('拉取：四个源都没取到'); clearTimeout(st.retryT); st.retryT = setTimeout(function(){ if(!document.hidden) pull(true); }, 8000); return null; }
       st.lastErr = '';
       return ok[0];
     }).then(function(d){
@@ -10848,7 +10848,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
     if(cur !== lastLocal){ lastLocal = cur; clearTimeout(timer); timer = setTimeout(function(){ push(); }, 600); }
   }, 1000);
   /* 拉取：打开、切回前台、每 60 秒 */
-  setTimeout(function(){ pull(true); }, 2500);
+  setTimeout(function(){ pull(true); }, 800);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) pull(false); });
   setInterval(function(){ if(!document.hidden) pull(false); }, 60000);
 })();
@@ -11426,5 +11426,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   hook();
   window.__bseV88 = {state: V88, find: function(q){ return find(q).map(function(x){ return x.s.code + ':' + x.s.name; }); }};
 })();</script>
-<script>window.BSE_BUILD="v89 构建 12-17 09:56";</script></body>
+<script>window.BSE_BUILD="v89 构建 12-17 10:00";</script></body>
 </html>
