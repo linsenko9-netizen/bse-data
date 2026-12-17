@@ -10711,16 +10711,25 @@ window.BSE_WATCH_MUST=['920491','920978'];
         .catch(function(){ if(!done){ done = true; clearTimeout(t); res(null); } });
     });
   }
-  function loadDom(ms){
+  function loadDomOnce(ms){
     return new Promise(function(res){
       var done = false, s = document.createElement('script');
       function fin(v){ if(done) return; done = true; clearTimeout(t); try{ delete window.__BSE_WATCH_MIRROR; }catch(e){} try{ if(s.parentNode) s.parentNode.removeChild(s); }catch(e){} res(v); }
       var t = setTimeout(function(){ fin(null); }, ms || 6000);
       s.onload = function(){ var d = null; try{ d = window.__BSE_WATCH_MIRROR || null; }catch(e){} fin(d); };
       s.onerror = function(){ fin(null); };
-      s.src = DOM + '?ts=' + Date.now();
+      s.src = DOM + '?ts=' + Date.now() + '&n=' + Math.floor(Math.random()*1e6);
       document.head.appendChild(s);
     });
+  }
+  /* v89：豆包托管偶尔会卡冷启动（实测偶发 10 秒以上），一次超时就换下一次，最多 3 次、每次 6 秒 */
+  function loadDom(ms){
+    var n = 0;
+    function next(){
+      n++;
+      return loadDomOnce(ms || 6000).then(function(d){ return d || (n < 3 ? next() : null); });
+    }
+    return next();
   }
 
   /* 把云端那份写进本机五只键，再记版本号 */
@@ -10765,10 +10774,10 @@ window.BSE_WATCH_MUST=['920491','920978'];
     });
     var viaRaw = timedJson(RAW + '?ts=' + Date.now(), { cache: 'no-store' }, 4000);
     var viaCdn = timedJson(CDN + '?t=' + Date.now(), { cache: 'no-store' }, 4000);
-    var viaDom = loadDom(12000);
+    var viaDom = loadDom(6000);
     Promise.all([viaDom, viaRaw, viaCdn, viaApi]).then(function(arr){
       var ok = arr.filter(function(d){ return valid(d); }).sort(function(a, b){ return b.v - a.v; });
-      if(!ok.length){ st.lastErr = '云端名单暂未取到，稍后重试'; L('拉取：四个源都没取到'); clearTimeout(st.retryT); st.retryT = setTimeout(function(){ if(!document.hidden) pull(true); }, 8000); return null; }
+      if(!ok.length){ st.lastErr = '云端名单暂未取到，稍后重试'; L('拉取：四个源都没取到'); clearTimeout(st.retryT); st.retryT = setTimeout(function(){ if(!document.hidden) pull(true); }, 5000); return null; }
       st.lastErr = '';
       return ok[0];
     }).then(function(d){
@@ -11426,5 +11435,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   hook();
   window.__bseV88 = {state: V88, find: function(q){ return find(q).map(function(x){ return x.s.code + ':' + x.s.name; }); }};
 })();</script>
-<script>window.BSE_BUILD="v89 构建 12-17 10:04";</script></body>
+<script>window.BSE_BUILD="v89 构建 12-17 10:07";</script></body>
 </html>
