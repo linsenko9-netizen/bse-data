@@ -426,7 +426,8 @@ def main():
         surge = [dict(code=x['code'], name=x['name'], close=x['close'], chg=round(x['chg'], 2), lbc=0,
                       fbt='', lbt='', fund=0.0, zbc=0, hybk='', turn=x['turn'], amount=x['amount'],
                       src='行情', kind='大涨')
-                 for x in q if a.minpct <= (x['chg'] or 0) < 29.0]
+                 for x in q if a.minpct <= (x['chg'] or 0) < 29.0
+                 and not (x['name'] or '').startswith('N')]
         surge.sort(key=lambda z: -z['chg'])
         NOTE.append('10%%~30%% 大涨名单由全量行情自算，共 %d 只（30%% 涨停另计 %d 只，来自东财涨停池）'
                     % (len(surge), len(zt)))
