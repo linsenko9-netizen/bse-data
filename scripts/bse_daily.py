@@ -100,14 +100,25 @@ def tencent_quotes():
 
 
 def tencent_index():
-    try:
-        raw = get('https://qt.gtimg.cn/q=bj899050', 'https://gu.qq.com/').decode('gbk', 'ignore')
-        f = raw.split('"')[1].split('~')
-        return dict(close=fnum(f[3]), prev=fnum(f[4]), open=fnum(f[5]), high=fnum(f[33]),
-                    low=fnum(f[34]), pct=fnum(f[32]), time=f[30])
-    except Exception as e:
-        NOTE.append('腾讯北证50失败:%s' % e)
-        return {}
+    err = None
+    for _ in range(3):
+        try:
+            raw = get('https://qt.gtimg.cn/q=bj899050', 'https://gu.qq.com/').decode('gbk', 'ignore')
+            f = raw.split('"')[1].split('~')
+            if fnum(f[3]):
+                return dict(close=fnum(f[3]), prev=fnum(f[4]), open=fnum(f[5]), high=fnum(f[33]),
+                            low=fnum(f[34]), pct=fnum(f[32]), time=f[30])
+        except Exception as e:
+            err = e
+            time.sleep(1)
+    NOTE.append('腾讯北证50失败:%s，改用新浪日K兜底' % err)
+    k = sina_index_kline(3)  # 兜底：新浪日K给出当日开高低收
+    if len(k) >= 2:
+        c, p = k[-1], k[-2]
+        return dict(close=c['close'], prev=p['close'], open=c['open'], high=c['high'], low=c['low'],
+                    pct=round((c['close'] / p['close'] - 1) * 100, 2), time='新浪日K')
+    NOTE.append('新浪北证50日K兜底也失败，指数卡留空')
+    return {}
 
 
 def sina_index_kline(n=60):
