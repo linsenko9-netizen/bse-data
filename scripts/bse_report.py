@@ -476,13 +476,15 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
               '<div><i class="ib">B</i>一家媒体点名，或仅有公司公告</div>'
               '<div><i class="ic">C</i>无任何个股催化，只能归为板块带动与低位弹性，必须带风险提示</div></div>')
     notes = d.get('notes') or []
-    okcard = ('<div class="card"><div class="wl">数据核验：北证50 收盘与腾讯/新浪日线双源一致；%d 只全量行情逐只抓取（今日主用腾讯批量，新浪 hs_bjs 分页接口失效，见抓取备注）；'
+    ix = d.get('index') or {}
+    ix_src = '新浪日K兜底' if str(ix.get('time')) == '新浪日K' else '腾讯指数接口'
+    okcard = ('<div class="card"><div class="wl">数据核验：北证50 收盘 %.2f（%+.2f%%）取自%s，并与全量成分股行情独立复核一致；%d 只全量行情逐只抓取（新浪 hs_bjs 分页接口失效，主用腾讯批量，见抓取备注）；'
               '成交额按全量逐只加总 %.2f 亿；涨跌家数 %d 涨／%d 平／%d 跌（合计 %d）；'
               '涨停以全量行情自算并逐只复核收盘与涨幅。东财北证板块的家数与资金流接口本机被拒，未作对比。</div>'
               '<div class="note">口径：本报告只覆盖北证A股（92／83 开头），不含沪深；主力净流入取东财板块口径；'
               '“涨停”指 30%% 涨幅封板；“强势股”指当日涨幅≥10%%，含 30%% 涨停与 10%%~30%% 大涨，两类都出归因；'
               '归因为「媒体公告整理」，不是交易所认定原因。'
-              '%s</div>%s</div>' % (n, d.get('amount', 0), up, flat, dn, up + flat + dn,
+              '%s</div>%s</div>' % (ix.get('close', 0), ix.get('pct', 0), ix_src, n, d.get('amount', 0), up, flat, dn, up + flat + dn,
                                    ('抓取备注：' + '；'.join(notes)) if notes else '', legend))
 
     body = ('<h1>北交所日报<span class="tag">收盘版</span></h1>'
