@@ -2011,7 +2011,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v91">v91</i>
+        <i class="appver" id="appver" title="当前版本：v92">v92</i>
       </div>
     </div>
     <nav id="nav">
@@ -3826,6 +3826,56 @@ function renderOverview(){
     : '<div class="mempty">还没有自选。在扫描页选中一只、点右侧抽屉里的「加入自选」，或者进个股页点星标，这里就会显示你最关心的几只。</div>';
   bWatch += '</div>';
 
+  /* v92：市场概览直接读取推荐引擎 data_rec.js，推荐票不再只躲在研究台子页里。
+     列表数据（自选块）由 077_script_v92-rec-link.js 同步成「置顶 + 核心 + 观察」，这里先给一张完整推荐横带。 */
+  function ovRecBlock(){
+    var R = window.BSE_REC;
+    if(!R || !R.today) return '';
+    var t = R.today, picks = t.picks || [], s = t.summary || {}, stats = R.stats || {}, rg = t.regime || {};
+    var latest = ''; try{ latest = String((window.__bse && window.__bse.data && window.__bse.data().updated) || '').slice(0, 10); }catch(e){}
+    if(t.date && latest && t.date !== latest){
+      return '<div class="card v92-rec-card"><div class="card-h"><span class="card-t">今日推荐</span><span class="card-sub">数据时效检查</span></div>'
+        + '<div class="v92-rec-stale">推荐快照日期 ' + esc(t.date) + '，行情包日期 ' + esc(latest) + '；快照未跟上最新行情，今天不推荐。请先更新推荐引擎。<a href="#/lab">进入研究台 →</a></div></div>';
+    }
+    var core = picks.filter(function(p){ return p.tier === 'core'; });
+    var watch = picks.filter(function(p){ return p.tier === 'watch'; });
+    var avoid = t.avoid_list || [];
+    function stockCard(p, tier){
+      var buy = p.buy || [];
+      var buyTxt = (buy.length === 2) ? fN(buy[0], 2) + '–' + fN(buy[1], 2) : '—';
+      var exp = p.exp5, expCls = (exp > 0 ? 'up' : (exp < 0 ? 'down' : ''));
+      var models = p.models || {};
+      return '<div class="v92-rs ' + (tier === 'core' ? 'core' : 'watch') + '" data-code="' + esc(p.code) + '">'
+        + '<div class="v92-rs-h"><b>' + esc(p.name) + '</b><span class="v92-code">' + esc(p.code) + '</span>'
+        + '<span class="v92-ind">' + esc(p.industry || '—') + '</span>'
+        + (tier === 'core' ? '<span class="v92-badge core">重点推荐</span>' : '<span class="v92-badge watch">观察仓</span>')
+        + '</div>'
+        + '<div class="v92-rs-p"><span class="v92-close">' + fN(p.close, 2) + '</span>'
+        + '<span class="v92-exp ' + expCls + '">5日预期 ' + signTxt(exp, 2) + '%</span>'
+        + '<span class="v92-prob">概率 ' + fN(p.prob, 0) + '%</span></div>'
+        + '<div class="v92-rs-l"><span>买 <b>' + buyTxt + '</b></span><span>止损 <b>' + fN(p.stop, 2) + '</b></span><span>目标 <b>' + fN(p.target, 2) + '</b></span></div>'
+        + '<div class="v92-rs-f"><span>模型 ' + esc(String(models.agree == null ? '—' : models.agree) + '/' + String(models.total == null ? '—' : models.total)) + ' 同向</span>'
+        + '<span>置信 ' + esc(p.confidence || '—') + ' · 风险 ' + esc(p.risk_level || '—') + '</span>'
+        + (tier === 'watch' && p.watch_reason ? '<span class="v92-why">' + esc(p.watch_reason) + '</span>' : '')
+        + '</div></div>';
+    }
+    var html = '<div class="card v92-rec-card">'
+      + '<div class="card-h"><span class="card-t">今日推荐 <span class="v92-rec-tag">推荐引擎</span>'
+      + '<span class="v92-rec-date">' + esc(t.date || '') + ' 收盘 · ' + esc(rg.label || '—') + '</span></span>'
+      + '<span class="card-sub"><span class="v92-sum">核心 ' + core.length + ' · 观察 ' + watch.length + ' · 回避 ' + avoid.length + '</span>'
+      + '<span class="v92-hint">样本 ' + esc(String(stats.sample_days || 0)) + '/' + esc(String(stats.sample_target || 60)) + ' ' + esc(stats.sample_status || '') + ' · 胜率 ' + esc(String(stats.win_rate == null ? '—' : stats.win_rate)) + '% · 均超额 ' + signTxt(stats.avg_excess, 2) + '%</span>'
+      + '<a class="v92-link" href="#/lab">进入研究台 →</a></span></div>';
+    html += '<div class="v92-groups"><div class="v92-grp core"><div class="v92-gh"><b>核心 · 重点推荐</b><span>' + core.length + ' 只</span><em>模型共识强 + 风控通过</em></div>'
+      + '<div class="v92-grid">' + (core.map(function(p){ return stockCard(p, 'core'); }).join('') || '<div class="v92-empty">今日无核心推荐</div>') + '</div></div>';
+    if(watch.length) html += '<div class="v92-grp watch"><div class="v92-gh"><b>观察仓</b><span>' + watch.length + ' 只</span><em>条件未完全齐 · 不追高</em></div><div class="v92-grid watch">'
+      + watch.map(function(p){ return stockCard(p, 'watch'); }).join('') + '</div></div>';
+    if(avoid.length) html += '<div class="v92-avoid"><b>今日回避</b>' + avoid.map(function(p){
+        return '<span data-code="' + esc(p.code) + '" title="' + esc(p.why || '') + '"><b>' + esc(p.name) + '</b> ' + esc(p.code) + ' <em>' + esc(p.why || '') + '</em></span>';
+      }).join('') + '</div>';
+    html += '<div class="v92-rec-foot">数据截至 ' + esc(t.date || '') + ' 收盘 · 生成于 ' + esc(t.generated_at || '—') + ' · 研究参考，不构成投资建议 · 单票上限 ' + esc(String(rg.single_cap || '—')) + '% / 总仓 ≤ ' + esc(String(rg.total_pos_cap || '—')) + '%</div></div>';
+    return html;
+  }
+  var bRec = ovRecBlock();
   var bKpi = '<div class="v21-kpi">'
     + '<div class="card"><div class="v21-kl">北证 50</div>'
       + '<div class="v21-kv" style="color:'+(idx? ovCol(idx.chg) : 'var(--txt)')+'">' + (idx? fN(idx.price,2):'—')
@@ -3921,7 +3971,7 @@ function renderOverview(){
       + (S.filter(function(x){return x.delisted}).length? '，已剔除 '+S.filter(function(x){return x.delisted}).length+' 只退市整理股' : '')+'</span>'
     + '</div>';
 
-  var html = '<div class="v21">' + bKpi + bWatch + bRanks
+  var html = '<div class="v21">' + bKpi + bRec + bWatch + bRanks
     + '<div class="v21-mid">' + bStruct + bImap + bThm + '</div>'
     + bNews + bFoot + '</div>';
   $('view-overview').innerHTML = html;
@@ -10211,6 +10261,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -12041,6 +12093,158 @@ window.BSE_WATCH_MUST=['920491','920978'];
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);
   else hook();
   setTimeout(hook, 300);
-})();</script>
-<script>window.BSE_BUILD="v91 构建 12-19 19:16";</script></body>
+})();</script><style id="v92-rec-link-css">/* v92 · 市场概览「今日推荐」横带：推荐引擎结果直接上概览，不再只藏在研究台子页 */
+.v92-rec-card{margin-bottom:12px;border-left:4px solid var(--gold);padding:12px 14px}
+.v92-rec-card .card-h{align-items:center;gap:8px;flex-wrap:wrap}
+.v92-rec-tag{display:inline-flex;align-items:center;height:19px;padding:0 7px;margin-left:5px;border-radius:6px;background:rgba(var(--gold-rgb),.12);color:var(--gold);font-size:var(--fs-min);font-weight:600;vertical-align:middle}
+.v92-rec-date{font-size:var(--fs-min);color:var(--txt3);margin-left:8px;font-weight:400;font-family:var(--mono)}
+.v92-sum{color:var(--txt2);font-size:var(--fs-xs)}
+.v92-hint{color:var(--txt3);font-size:var(--fs-min);margin-left:8px}
+.v92-link{margin-left:10px;font-size:var(--fs-xs);color:var(--gold);text-decoration:none;font-weight:600;white-space:nowrap}
+.v92-link:hover{text-decoration:underline}
+.v92-groups{display:grid;gap:10px}
+.v92-grp{border:1px solid var(--line2);border-radius:11px;padding:9px 10px;background:var(--panel2)}
+.v92-grp.core{border-left:3px solid var(--up)}
+.v92-grp.watch{border-left:3px solid var(--gold)}
+.v92-gh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:var(--fs-xs)}
+.v92-gh b{font-size:var(--fs-sm);font-weight:650;color:var(--txt)}
+.v92-gh span{background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:1px 8px;color:var(--txt2);font-size:var(--fs-min);font-weight:600}
+.v92-gh em{font-style:normal;color:var(--txt3);font-size:var(--fs-min)}
+.v92-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.v92-grid.watch{grid-template-columns:repeat(4,minmax(0,1fr))}
+.v92-rs{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;transition:border-color .15s,box-shadow .15s;min-width:0}
+.v92-rs:hover{border-color:var(--gold);box-shadow:var(--card-shadow)}
+.v92-rs.core{border-top:2px solid var(--up)}
+.v92-rs.watch{border-top:2px solid var(--gold)}
+.v92-rs-h{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.v92-rs-h b{font-size:var(--fs-md);font-weight:650;color:var(--txt);white-space:nowrap}
+.v92-code{font-size:var(--fs-min);color:var(--txt3);font-family:var(--mono)}
+.v92-ind{font-size:var(--fs-min);color:var(--txt3);background:var(--surface2);border-radius:5px;padding:1px 5px;white-space:nowrap}
+.v92-badge{margin-left:auto;font-size:var(--fs-min);font-weight:600;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.v92-badge.core{background:rgba(var(--up-rgb),.10);color:var(--up-strong)}
+.v92-badge.watch{background:rgba(var(--gold-rgb),.12);color:var(--gold)}
+.v92-rs-p{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:6px;font-variant-numeric:tabular-nums}
+.v92-close{font-size:17px;font-weight:650;color:var(--txt);line-height:1.1}
+.v92-exp{font-size:var(--fs-xs);font-weight:600}
+.v92-exp.up,.v92-rs-l b.up{color:var(--up-strong)}
+.v92-exp.down{color:var(--down-strong)}
+.v92-prob{font-size:var(--fs-min);color:var(--txt2);margin-left:auto}
+.v92-rs-l{display:flex;flex-wrap:wrap;gap:4px 9px;margin-top:6px;font-size:var(--fs-min);color:var(--txt3);font-variant-numeric:tabular-nums}
+.v92-rs-l b{color:var(--txt);font-weight:600}
+.v92-rs-f{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:var(--fs-min);color:var(--txt3);line-height:1.5}
+.v92-why{color:#8a6200}
+.v92-avoid{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:7px 10px;border:1px dashed var(--line3);border-radius:9px;background:var(--surface2);font-size:var(--fs-min);color:var(--txt2);line-height:1.55}
+.v92-avoid > b{color:var(--down-strong);font-size:var(--fs-xs);margin-right:2px}
+.v92-avoid span{cursor:pointer}
+.v92-avoid span b{color:var(--txt);font-weight:600}
+.v92-avoid span em{font-style:normal;color:var(--txt2)}
+.v92-avoid span:hover b{color:var(--gold)}
+.v92-rec-foot{font-size:var(--fs-min);color:var(--txt3);margin-top:8px;line-height:1.55}
+.v92-rec-stale{font-size:var(--fs-xs);color:var(--txt2);background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18);border-radius:9px;padding:10px 12px;line-height:1.7}
+.v92-rec-stale a{color:var(--gold);margin-left:6px;text-decoration:none;font-weight:600}
+.v92-empty{color:var(--txt3);font-size:var(--fs-xs);padding:8px}
+@media(max-width:1100px){
+  .v92-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .v92-grid.watch{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .v92-rec-card{padding:10px 10px}
+  .v92-grid,.v92-grid.watch{grid-template-columns:1fr}
+  .v92-hint{display:block;margin-left:0;margin-top:2px}
+  .v92-link{margin-left:0}
+}
+</style><script id="v92-rec-link">/* v92：推荐中枢 ↔ 市场概览/自选 真正联动。
+   1) localStorage 里的自选名单改成「置顶（bse.top.v1，原样不动） + 今日核心 + 今日观察」，
+      非置顶的旧票从概览清出；同一天同一置顶只自动同步一次，用户手动改过不再强拉。
+   2) bse.tiers.v80 写入与云端 rec 命令同构的分档：核心→一档·可买、观察→二档·观察，
+      沿用 v80/v85 的分档渲染与买点/止损/目标显示。
+   3) 概览推荐横带由 026 的 ovRecBlock() 读取 window.BSE_REC 直接渲染；这里只负责名单/分档落盘。
+   页面仍以云端 watch.json 为三端真源：自选同步.py rec 会写入同样的 v+1 名单，桌面/手机/网页最终一致。 */
+(function(){
+  'use strict';
+  var REC_KEY = 'bse.rec.link.v1';
+  var st = window.__bseRecLink = window.__bseRecLink || {last: '', runs: 0, applied: 0, errors: []};
+  function rd(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return (v === null || v === undefined) ? d : v; }catch(e){ return d; } }
+  function wr(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function code(c){ return String(c || '').replace('bj', ''); }
+  function log(s){
+    try{ if(window.__bseWatchSync && window.__bseWatchSync.log){ window.__bseWatchSync.log.push(new Date().toTimeString().slice(0, 8) + ' ' + s); if(window.__bseWatchSync.log.length > 60) window.__bseWatchSync.log.shift(); } }catch(e){}
+  }
+  function fresh(R){
+    var latest = ''; try{ latest = String((window.__bse && window.__bse.data && window.__bse.data().updated) || '').slice(0, 10); }catch(e){}
+    return !!(R && R.today && R.today.picks && (!latest || !R.today.date || R.today.date === latest));
+  }
+  function makeTiers(R){
+    var t = R.today || {}, picks = t.picks || [];
+    function lines(p){
+      var out = [], buy = p.buy || [];
+      if(buy.length === 2 && buy[0] != null && buy[1] != null) out.push({k:'buy', v:buy[0], t:'回踩 ' + buy[0] + '–' + buy[1] + ' 试'});
+      if(p.stop != null) out.push({k:'stop', v:p.stop, t:'跌破 ' + p.stop + ' 止损'});
+      if(p.target != null) out.push({k:'tgt', v:p.target, t:'涨到 ' + p.target + ' 先减半'});
+      return out;
+    }
+    var t1 = [], t2 = [];
+    picks.forEach(function(p){
+      var c = code(p.code); if(!/^92\d{4}$/.test(c)) return;
+      if(p.tier === 'core'){
+        var rs = p.reasons || [];
+        t1.push({c:c, n:p.name || '', why:(rs.slice(0,2).join('；') || p.watch_reason || ''),
+                 tags:['重点推荐', '5日预期 ' + (p.exp5 == null ? '—' : p.exp5) + '%', '胜率 ' + (p.prob == null ? '—' : p.prob) + '%'],
+                 lines:lines(p), note:p.counter || p.invalidation || ''});
+      } else if(p.tier === 'watch'){
+        t2.push({c:c, n:p.name || '', why:p.watch_reason || ((p.reasons || [''])[0] || ''),
+                 tags:['观察仓', '5日预期 ' + (p.exp5 == null ? '—' : p.exp5) + '%'],
+                 lines:lines(p), note:''});
+      }
+    });
+    return {session:'推荐引擎 · ' + (t.date || R.latest_k || '') + ' 收盘快照', seq:'1', at:String(R.updated || t.generated_at || ''),
+            next:'下一交易日盘前按新推荐刷新', src:'data_rec.js · 三模型集成（规则+LightGBM+Logistic；Kronos MC 替代不计权）',
+            rec_date:t.date || '', rec_updated:R.updated || '', t1:t1, t2:t2, t3:[]};
+  }
+  function canon(x){ if(Array.isArray(x)) return '[' + x.map(canon).join(',') + ']'; if(x && typeof x === 'object') return '{' + Object.keys(x).sort().map(function(k){ return JSON.stringify(k) + ':' + canon(x[k]); }).join(',') + '}'; return JSON.stringify(x); }
+  function jget(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+  function sync(force){
+    var R = window.BSE_REC; if(!fresh(R)) return false;
+    var t = R.today || {}, picks = t.picks || [];
+    var top = rd('bse.top.v1', []); if(!Array.isArray(top)) top = [];
+    top = top.map(code).filter(Boolean);
+    var pickCodes = picks.filter(function(p){ return p.tier === 'core' || p.tier === 'watch'; }).map(function(p){ return code(p.code); }).filter(function(c){ return /^92\d{4}$/.test(c); });
+    var order = [];
+    top.concat(pickCodes).forEach(function(c){ if(c && order.indexOf(c) < 0) order.push(c); });
+    if(!order.length) return false;
+    order = order.slice(0, 40);
+    var T = makeTiers(R);
+    var key = [R.latest_k || t.date || '', t.date || '', top.join(',')].join('|');
+    var oldW = rd('bse.watch', []), oldO = rd('bse.watch.order.v1', []);
+    var oldT = jget('bse.tiers.v80');
+    var tStr = JSON.stringify(T);
+    var marker = rd(REC_KEY, null);
+    var sameList = JSON.stringify(oldW) === JSON.stringify(order) && JSON.stringify(oldO) === JSON.stringify(order);
+    var sameTier = false; try{ sameTier = canon(JSON.parse(oldT || 'null')) === canon(T); }catch(e){}
+    if(!force && marker && marker.key === key && sameList && sameTier){
+      st.last = key; return false;
+    }
+    if(!sameList){ wr('bse.watch', order); wr('bse.watch.order.v1', order); }
+    if(!sameTier){ try{ localStorage.setItem('bse.tiers.v80', tStr); }catch(e){} }
+    /* 也把顶上的今日标签改成推荐日期，❤/⛔ 标签在周末也能对上最近交易日 */
+    wr(REC_KEY, {key:key, at:new Date().toISOString(), top:top, picks:pickCodes});
+    st.last = key; st.runs++; if(!sameList || !sameTier) st.applied++;
+    log('v92 推荐联动：置顶 ' + top.length + ' + 推荐 ' + pickCodes.length + ' 只，分档 ' + T.t1.length + '/' + T.t2.length + '/' + T.t3.length);
+    try{ if(window.__bse && typeof window.__bse.rerender === 'function'){ window.__bse.rerender(); } }catch(e){}
+    setTimeout(function(){ try{ if(typeof window.__bseApplyTiers === 'function') window.__bseApplyTiers(); }catch(e){} }, 80);
+    return true;
+  }
+  st.sync = sync;
+  st.tiers = function(){ try{ return JSON.parse(localStorage.getItem('bse.tiers.v80') || 'null'); }catch(e){ return null; } };
+  function boot(){
+    sync(false);
+    setTimeout(function(){ sync(false); }, 600);
+    setTimeout(function(){ sync(false); }, 1800);
+    setInterval(function(){ if(!document.hidden) sync(false); }, 4000);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+<script>window.BSE_BUILD="v92 构建 12-19 19:45";</script></body>
 </html>
