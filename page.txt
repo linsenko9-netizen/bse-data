@@ -2011,7 +2011,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v90">v90</i>
+        <i class="appver" id="appver" title="当前版本：v91">v91</i>
       </div>
     </div>
     <nav id="nav">
@@ -10206,6 +10206,10 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -11431,6 +11435,611 @@ window.BSE_WATCH_MUST=['920491','920978'];
   }
   hook();
   window.__bseV88 = {state: V88, find: function(q){ return find(q).map(function(x){ return x.s.code + ':' + x.s.name; }); }};
+})();</script><script src="data_rec.js">/* data_rec.js 由 rec_engine.py 生成，前端从这里读取推荐快照与验证台账 */
+</script><style id="v91-rec-style">/* v91 · 研究台：今日推荐 / 每日验证台账 / 模型擂台 / 我的判断 */
+.rec-shell{max-width:1480px;margin:0 auto;padding:2px 0 24px}
+.rec-tabs{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto;padding-bottom:0}
+.rec-tab{position:relative;border:0;background:transparent;color:var(--txt2);font-size:var(--fs-md);padding:9px 12px 10px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;font-family:inherit}
+.rec-tab:hover{color:var(--txt)}
+.rec-tab.on{color:var(--gold);border-bottom-color:var(--gold);font-weight:600}
+.rec-tab .n{display:inline-block;margin-left:4px;font-size:var(--fs-min);color:var(--txt3);font-weight:400}
+.rec-pane[hidden]{display:none}
+.rec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rec-head h3{font-size:var(--fs-xxl);font-weight:650;letter-spacing:.2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rec-head p{font-size:var(--fs-xs);color:var(--txt2);margin-top:4px;line-height:1.6;max-width:820px}
+.rec-head .rec-date{font-size:var(--fs-min);color:var(--txt3);white-space:nowrap;font-family:var(--mono);padding-top:4px}
+.rec-disc{font-size:var(--fs-min);color:var(--txt2);background:var(--surface2);border:1px solid var(--line2);border-radius:8px;padding:4px 8px;white-space:nowrap}
+.rec-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:10px 0 12px}
+.rec-kpis.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rec-kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-width:0}
+.rec-kpi .k{font-size:var(--fs-min);color:var(--txt3);display:block;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-kpi .v{font-size:20px;font-weight:650;line-height:1.15;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.rec-kpi .v small{font-size:var(--fs-xs);font-weight:400;color:var(--txt2);margin-left:2px}
+.rec-kpi .s{font-size:var(--fs-min);color:var(--txt2);margin-top:4px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-up{color:var(--up-strong)} .rec-down{color:var(--down-strong)} .rec-flat{color:var(--txt2)} .rec-gold{color:var(--gold)}
+.rec-banner{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line2);border-left:3px solid var(--gold);border-radius:10px;padding:9px 11px;font-size:var(--fs-xs);color:var(--txt2);line-height:1.65;margin-bottom:12px}
+.rec-banner b{color:var(--txt)}
+.rec-grid{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(275px,.85fr);gap:14px;align-items:start}
+.rec-col{min-width:0}
+.rec-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--card-shadow)}
+.rec-card.core{border-left:4px solid var(--up)}
+.rec-card.watch{border-left:4px solid var(--gold)}
+.rec-card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rec-card-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.rec-card-title b{font-size:var(--fs-xl);font-weight:650}
+.rec-card-title .code{font-size:var(--fs-xs);color:var(--txt3);font-family:var(--mono)}
+.rec-badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:var(--fs-min);font-weight:600;white-space:nowrap}
+.rec-badge.core{background:rgba(var(--up-rgb),.10);color:var(--up-strong)}
+.rec-badge.watch{background:rgba(var(--gold-rgb),.10);color:var(--gold)}
+.rec-badge.gray{background:var(--surface2);color:var(--txt2);font-weight:400}
+.rec-badge.ok{background:rgba(var(--down-rgb),.10);color:var(--down-strong);font-weight:400}
+.rec-badge.warn{background:rgba(245,158,11,.12);color:#b45309}
+.rec-card-quote{text-align:right;flex-shrink:0}
+.rec-card-quote .p{font-size:20px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}
+.rec-card-quote .s{font-size:var(--fs-min);color:var(--txt2);margin-top:3px}
+.rec-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:9px 10px;margin:10px 0}
+.rec-metric{min-width:0}
+.rec-metric .k{font-size:var(--fs-min);color:var(--txt3);display:block;margin-bottom:3px}
+.rec-metric .v{font-size:var(--fs-md);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.4;word-break:break-word}
+.rec-metric .v small{font-weight:400;color:var(--txt3);font-size:var(--fs-min)}
+.rec-sec{font-size:var(--fs-xs);color:var(--txt2);margin-top:8px;line-height:1.65}
+.rec-sec b{color:var(--txt);font-weight:600}
+.rec-sec ul{margin:4px 0 0 16px;padding:0}
+.rec-sec li{margin:2px 0}
+.rec-counter{font-size:var(--fs-xs);color:var(--txt2);background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18);border-radius:8px;padding:7px 9px;margin-top:9px;line-height:1.65}
+.rec-counter b{color:#b45309}
+.rec-models{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.rec-mchip{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-min);border:1px solid var(--line2);background:var(--panel2);color:var(--txt2);border-radius:6px;padding:3px 6px;white-space:nowrap}
+.rec-mchip b{color:var(--txt);font-weight:600}
+.rec-mchip.on{border-color:rgba(var(--gold-rgb),.25);background:rgba(var(--gold-rgb),.06)}
+.rec-mchip.off{opacity:.62;text-decoration:none}
+.rec-evidence{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.rec-ev{font-size:var(--fs-min);color:var(--txt2);background:var(--surface2);border-radius:6px;padding:3px 6px;white-space:nowrap}
+.rec-ev.ok::before{content:"✓ ";color:var(--down-strong)}
+.rec-ev.warn::before{content:"! ";color:#b45309;font-weight:700}
+.rec-foot{font-size:var(--fs-min);color:var(--txt3);margin-top:9px;line-height:1.55}
+.rec-side{display:flex;flex-direction:column;gap:12px}
+.rec-sidecard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 13px;box-shadow:var(--card-shadow)}
+.rec-sidecard h4{font-size:var(--fs-md);font-weight:650;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.rec-sidecard h4 span{font-size:var(--fs-min);color:var(--txt3);font-weight:400}
+.rec-mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line2);font-size:var(--fs-xs)}
+.rec-mrow:last-child{border-bottom:0;padding-bottom:0}
+.rec-mrow .l{min-width:0}
+.rec-mrow .l b{display:block;font-size:var(--fs-xs);font-weight:600;color:var(--txt)}
+.rec-mrow .l em{font-style:normal;font-size:var(--fs-min);color:var(--txt3);display:block;margin-top:1px;line-height:1.45}
+.rec-mrow .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:var(--fs-xs);font-weight:600}
+.rec-rej{padding:5px 0;border-bottom:1px dashed var(--line2);font-size:var(--fs-xs);line-height:1.5}
+.rec-rej:last-child{border-bottom:0;padding-bottom:0}
+.rec-rej b{font-weight:600}
+.rec-rej span{color:var(--txt2)}
+.rec-curve{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.rec-curve h4{font-size:var(--fs-md);font-weight:650;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.rec-curve h4 span{font-size:var(--fs-min);color:var(--txt3);font-weight:400}
+.rec-curve svg{width:100%;height:132px;display:block;overflow:visible}
+.rec-curve .axis{stroke:var(--line3);stroke-width:1}
+.rec-curve .line{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.rec-curve .area{fill:rgba(var(--gold-rgb),.08)}
+.rec-curve .zero{stroke:var(--line3);stroke-width:1;stroke-dasharray:3 3}
+.rec-curve .lbl{font-size:9px;fill:var(--txt3);font-family:var(--mono)}
+.rec-attr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.rec-attr div{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:8px 9px}
+.rec-attr .k{font-size:var(--fs-min);color:var(--txt3);display:block;margin-bottom:3px}
+.rec-attr .v{font-size:var(--fs-md);font-weight:600;font-variant-numeric:tabular-nums}
+.rec-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 9px}
+.rec-fbtn{border:1px solid var(--line);background:var(--panel);color:var(--txt2);font-size:var(--fs-xs);border-radius:7px;padding:4px 9px;cursor:pointer;font-family:inherit}
+.rec-fbtn:hover{border-color:var(--gold);color:var(--gold)}
+.rec-fbtn.on{background:rgba(var(--gold-rgb),.09);border-color:rgba(var(--gold-rgb),.35);color:var(--gold);font-weight:600}
+.rec-toolbar .tip{margin-left:auto;font-size:var(--fs-min);color:var(--txt3)}
+.rec-tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto;box-shadow:var(--card-shadow)}
+.rec-table{width:100%;border-collapse:collapse;min-width:940px;font-size:var(--fs-xs)}
+.rec-table th{position:sticky;top:0;background:var(--panel2);color:var(--txt3);font-weight:500;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+.rec-table td{padding:8px 10px;border-bottom:1px solid var(--line2);vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rec-table tr:last-child td{border-bottom:0}
+.rec-table tr:hover td{background:var(--panel2)}
+.rec-table .stock b{font-weight:600;color:var(--txt)}
+.rec-table .stock span{color:var(--txt3);font-size:var(--fs-min);margin-left:4px;font-family:var(--mono)}
+.rec-table .muted{color:var(--txt3)}
+.rec-modelgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.rec-modelcard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 13px;display:flex;flex-direction:column;gap:7px;min-width:0;box-shadow:var(--card-shadow)}
+.rec-modelcard.off{background:var(--panel2)}
+.rec-modelcard .mt{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.rec-modelcard .mt b{font-size:var(--fs-md);font-weight:650}
+.rec-modelcard .desc{font-size:var(--fs-min);color:var(--txt2);line-height:1.6;min-height:44px}
+.rec-modelcard .stat{display:flex;align-items:baseline;gap:6px}
+.rec-modelcard .stat strong{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}
+.rec-modelcard .stat span{font-size:var(--fs-min);color:var(--txt3)}
+.rec-modelcard .sub{font-size:var(--fs-min);color:var(--txt2);line-height:1.55}
+.rec-weightbar{height:5px;border-radius:4px;background:var(--surface2);overflow:hidden}
+.rec-weightbar i{display:block;height:100%;background:var(--gold);border-radius:4px}
+.rec-notelist{margin:0;padding-left:17px;font-size:var(--fs-xs);color:var(--txt2);line-height:1.8}
+.rec-notelist b{color:var(--txt)}
+.rec-empty{background:var(--panel);border:1px dashed var(--line3);border-radius:12px;padding:22px;text-align:center;color:var(--txt2);font-size:var(--fs-sm);line-height:1.7}
+.rec-two{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;align-items:start;margin-bottom:12px}
+@media(max-width:1100px){
+  .rec-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rec-modelgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+  .rec-grid{grid-template-columns:1fr}
+  .rec-side{display:grid;grid-template-columns:1fr 1fr}
+  .rec-two{grid-template-columns:1fr}
+  .rec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rec-head h3{font-size:15px}
+}
+@media(max-width:540px){
+  .rec-side{grid-template-columns:1fr}
+  .rec-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rec-modelgrid{grid-template-columns:1fr}
+  .rec-kpi .v{font-size:18px}
+  .rec-attr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rec-tab{padding:8px 9px;font-size:var(--fs-sm)}
+  .rec-card{padding:12px}
+  .rec-card-quote .p{font-size:18px}
+}</style><script id="v91-rec">/* v91 · 研究台推荐中枢：今日推荐 / 每日验证台账 / 模型擂台 / 我的判断
+   独立模块：不改原 renderLab 的内部逻辑，渲染完后把原「我的判断」整块搬进第 4 个子页，
+   保留原节点和事件绑定；前三页读取 rec_engine.py 生成的 data_rec.js。
+   研究工具，不构成投资建议；Kronos 未加载权重时诚实显示 MC 替代且不计正式权重。 */
+(function(){
+  'use strict';
+  var R = window.BSE_REC || null;
+  var state = window.__bseRecState || (window.__bseRecState = {tab: 'today', ledger: 'all', ledgerAll: false});
+  var mounted = false;
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function num(x){ return (x == null || !isFinite(Number(x))) ? null : Number(x); }
+  function fmt(x, d){
+    var v = num(x); if(v == null) return '—';
+    return v.toFixed(d == null ? 2 : d);
+  }
+  function signed(x, d, unit){
+    var v = num(x); if(v == null) return '—';
+    return (v > 0 ? '+' : '') + v.toFixed(d == null ? 2 : d) + (unit || '');
+  }
+  function cls(x){ var v = num(x); return v == null ? 'rec-flat' : (v > 0 ? 'rec-up' : (v < 0 ? 'rec-down' : 'rec-flat')); }
+  function pct(x, d){ var v = num(x); return v == null ? '—' : v.toFixed(d == null ? 1 : d) + '%'; }
+  function arrow(x){ var v = num(x); if(v == null) return ''; return v > 0.15 ? '↑' : (v < -0.15 ? '↓' : '→'); }
+
+  function headHtml(title, sub, dateTxt){
+    return '<div class="rec-head"><div><h3>' + esc(title) + '</h3><p>' + (sub || '') + '</p></div>'
+      + '<div class="rec-date">' + esc(dateTxt || '') + '</div></div>';
+  }
+
+  function tabbar(){
+    var nToday = R && R.today && R.today.picks ? R.today.picks.length : 0;
+    var nLedger = R && R.ledger ? R.ledger.length : 0;
+    var nModels = R && R.models && R.models.leaderboard ? R.models.leaderboard.length : 0;
+    return '<div class="rec-tabs" role="tablist">'
+      + '<button type="button" class="rec-tab on" data-rectab="today" role="tab">今日推荐<span class="n">' + nToday + '</span></button>'
+      + '<button type="button" class="rec-tab" data-rectab="ledger" role="tab">每日验证台账<span class="n">' + nLedger + '</span></button>'
+      + '<button type="button" class="rec-tab" data-rectab="models" role="tab">模型擂台<span class="n">' + nModels + '</span></button>'
+      + '<button type="button" class="rec-tab" data-rectab="my" role="tab">我的判断</button>'
+      + '</div>';
+  }
+
+  /* ---------------- 今日推荐 ---------------- */
+  function chip(name, val, active, sub){
+    var v = num(val);
+    var cl = v == null ? 'off' : (v > 0 ? 'on' : '');
+    return '<span class="rec-mchip ' + cl + (active === false ? ' off' : '') + '">'
+      + '<b>' + esc(name) + '</b> ' + (v == null ? '—' : ((v > 0 ? '+' : '') + v.toFixed(2)))
+      + (sub ? ' <em style="font-style:normal;color:var(--txt3)">' + esc(sub) + '</em>' : '') + '</span>';
+  }
+
+  function pickCard(p, idx){
+    var tier = p.tier === 'core' ? 'core' : 'watch';
+    var m = p.models || {};
+    var buy = p.buy || [];
+    var reasons = p.reasons || [];
+    var ev = p.evidence || {};
+    var flags = p.flags || [];
+    var modelActive = (p.tier === 'core' || p.tier === 'watch');
+    var mHtml = ''
+      + chip('规则/因子', m.rule, true)
+      + chip('LightGBM', m.lgb, true)
+      + chip(m.kronos_active ? 'Kronos' : 'Kronos · MC替代', m.kronos, !!m.kronos_active, m.kronos_active ? '' : '不计权')
+      + chip('Logistic', m.logistic, true);
+    var evHtml = ''
+      + '<span class="rec-ev ' + (ev.data_guard ? 'ok' : 'warn') + '">数据门禁 ' + (ev.data_guard ? '通过' : '告警') + '</span>'
+      + '<span class="rec-ev ' + (ev.fin ? 'ok' : 'warn') + '">财务 ' + (ev.fin ? '有' : '缺失') + '</span>'
+      + '<span class="rec-ev">流动性 ' + esc(ev.liquidity || '—') + '</span>'
+      + '<span class="rec-ev">公告 ' + esc(ev.notices || '—') + '</span>'
+      + '<span class="rec-ev ' + (String(ev.lockup || '').indexOf('无') >= 0 ? 'ok' : 'warn') + '">' + esc(ev.lockup || '—') + '</span>'
+      + (flags.length ? '<span class="rec-ev warn">' + esc(flags.join('；')) + '</span>' : '');
+    return '<div class="rec-card ' + tier + '" data-recpick="' + esc(p.code) + '">'
+      + '<div class="rec-card-h"><div class="rec-card-title">'
+        + '<span class="rec-badge ' + tier + '">' + (tier === 'core' ? '重点推荐' : '观察仓') + '</span>'
+        + '<b>' + esc(p.name) + '</b><span class="code">' + esc(p.code) + '</span>'
+        + '<span class="rec-badge gray">' + esc(p.industry || '—') + '</span>'
+        + '<span class="rec-badge ' + (p.confidence === '高' ? 'ok' : 'gray') + '">置信 ' + esc(p.confidence || '—') + '</span>'
+        + '<span class="rec-badge ' + (p.risk_level === '低' ? 'ok' : 'warn') + '">风险 ' + esc(p.risk_level || '—') + '</span>'
+      + '</div>'
+      + '<div class="rec-card-quote"><div class="p">' + fmt(p.close, 2) + '</div>'
+        + '<div class="s">5日预期 <b class="' + cls(p.exp5) + '">' + signed(p.exp5, 2, '%') + '</b> · 概率 ' + pct(p.prob, 0) + '</div></div>'
+      + '</div>'
+      + '<div class="rec-metrics">'
+        + '<div class="rec-metric"><span class="k">买入区间</span><span class="v">' + fmt(buy[0], 2) + '–' + fmt(buy[1], 2) + '</span></div>'
+        + '<div class="rec-metric"><span class="k">止损位</span><span class="v">' + fmt(p.stop, 2) + ' <small>收盘跌破</small></span></div>'
+        + '<div class="rec-metric"><span class="k">目标位</span><span class="v">' + fmt(p.target, 2) + '</span></div>'
+        + '<div class="rec-metric"><span class="k">持有窗口</span><span class="v">' + esc(p.horizon || '5 个交易日') + '</span></div>'
+      + '</div>'
+      + '<div class="rec-sec"><b>核心逻辑</b><ul>' + reasons.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
+      + (tier === 'watch' && p.watch_reason ? '<div class="rec-counter" style="background:rgba(var(--gold-rgb),.06);border-color:rgba(var(--gold-rgb),.2)"><b style="color:var(--gold)">观察原因：</b>' + esc(p.watch_reason) + '</div>' : '')
+      + '<div class="rec-counter"><b>反证 / 风险：</b>' + esc(p.counter || '—') + '</div>'
+      + '<div class="rec-models">' + mHtml + '<span class="rec-mchip">模型共识 <b>' + (m.agree == null ? '—' : m.agree) + '/' + (m.total == null ? '—' : m.total) + '</b> 同向</span></div>'
+      + '<div class="rec-evidence">' + evHtml + '</div>'
+      + '<div class="rec-foot"><b>失效条件：</b>' + esc(p.invalidation || '—') + '　·　单票仓位上限 ' + (p.max_pos || 0) + '%　·　研究参考，不构成投资建议</div>'
+      + '</div>';
+  }
+
+  function renderToday(){
+    var el = document.querySelector('.rec-shell [data-pane="today"]');
+    if(!el) return;
+    if(!R || !R.today){
+      el.innerHTML = '<div class="rec-empty"><b>暂无推荐数据</b><br>先运行 <code>python3 rec_engine.py --daily</code> 生成 data_rec.js；数据未通过门禁时页面不会给出推荐。</div>';
+      return;
+    }
+    var t = R.today, s = t.summary || {}, g = t.gate || {}, rg = t.regime || {};
+    var latestK = '';
+    try{ latestK = String((window.__bse && window.__bse.data && window.__bse.data().updated) || '').slice(0, 10); }catch(e){}
+    if(t.date && latestK && t.date !== latestK){
+      el.innerHTML = headHtml('今日推荐', '数据时效检查', '研究台 · 模型层 ' + esc(R.rec_version || ''))
+        + '<div class="rec-empty"><b>推荐快照未跟上最新行情，今天不推荐</b><br>推荐快照日期 ' + esc(t.date) + '，行情包日期 ' + esc(latestK) + '。请先运行 <code>python3 rec_engine.py --daily</code> 重新冻结快照；页面不会用过期数据硬推。</div>';
+      return;
+    }
+    var picks = t.picks || [];
+    var core = picks.filter(function(p){ return p.tier === 'core'; });
+    var watch = picks.filter(function(p){ return p.tier === 'watch'; });
+    var html = headHtml('今日推荐',
+      '数据截至 <b>' + esc(t.date) + '</b> 收盘 · 生成于 ' + esc(t.generated_at || '—') + ' · 研究参考，不构成投资建议',
+      '研究台 · 模型层 ' + esc(R.rec_version || ''));
+    html += '<div class="rec-kpis four">'
+      + '<div class="rec-kpi"><span class="k">重点推荐</span><span class="v rec-up">' + (s.core || 0) + '<small>只</small></span><span class="s">模型共识强 + 风控通过</span></div>'
+      + '<div class="rec-kpi"><span class="k">观察仓</span><span class="v rec-gold">' + (s.watch || 0) + '<small>只</small></span><span class="s">条件未完全齐，不追高</span></div>'
+      + '<div class="rec-kpi"><span class="k">回避 / 剔除</span><span class="v">' + (s.avoid || 0) + '<small>只</small></span><span class="s">通过门禁 ' + (g.eligible || 0) + '/' + (g.universe || 0) + '</span></div>'
+      + '<div class="rec-kpi"><span class="k">市场状态</span><span class="v">' + esc(rg.label || '—') + '</span><span class="s">建议总仓位 ≤ ' + (rg.total_pos_cap || 0) + '%，单票 ≤ ' + (rg.single_cap || 0) + '%</span></div>'
+      + '</div>';
+    var noPush = (s.no_push || []).length ? '　<b>今日不推：</b>' + esc((s.no_push || []).join('；')) : '';
+    html += '<div class="rec-banner"><b>今日结论：</b>重点 ' + (s.core || 0) + ' 只、观察 ' + (s.watch || 0) + ' 只、回避 ' + (s.avoid || 0) + ' 只；'
+      + '单票上限 ' + (rg.single_cap || 0) + '%，单行业上限 ' + (rg.sector_cap || 0) + '%。'
+      + (t.weights_note ? '<br><span>' + esc(t.weights_note) + '</span>' : '') + noPush + '</div>';
+    html += '<div class="rec-grid"><div class="rec-col">';
+    if(!picks.length){
+      html += '<div class="rec-empty"><b>今天不推</b><br>' + esc((s.no_push || ['没有通过数据门禁与模型共识的标的']).join('；')) + '</div>';
+    } else {
+      if(core.length) picks.filter(function(p){ return p.tier === 'core'; }).forEach(function(p, i){ html += pickCard(p, i); });
+      if(watch.length){
+        html += '<div class="rec-sec" style="margin:6px 2px 8px;color:var(--txt3)">观察仓 · 条件未完全齐，只跟踪不追高</div>';
+        watch.forEach(function(p, i){ html += pickCard(p, i); });
+      }
+    }
+    html += '</div><div class="rec-side">';
+    /* 模型共识 */
+    var ml = (R.models && R.models.leaderboard) || [];
+    html += '<div class="rec-sidecard"><h4>模型共识 <span>正式 ' + ((R.models && R.models.active) || []).length + ' 个模型</span></h4>';
+    ml.forEach(function(x){
+      var on = x.key !== 'kronos' || (R.models && R.models.kronos_engine === 'kronos');
+      html += '<div class="rec-mrow"><div class="l"><b>' + esc(x.name) + (on ? '' : ' · MC替代') + '</b>'
+        + '<em>' + (on ? '权重 ' + (x.weight_pct == null ? Math.round((x.weight || 0) * 100) : x.weight_pct) + '%' : '未加载 Kronos 权重，不计正式权重') + '</em></div>'
+        + '<div class="r ' + (num(x.excess5) > 0 ? 'rec-up' : (num(x.excess5) < 0 ? 'rec-down' : '')) + '">' + (on ? signed(x.excess5, 2, '%') : '—') + '<br><span style="font-weight:400;color:var(--txt3)">5D超额</span></div></div>';
+    });
+    html += '<div class="rec-sec" style="margin-top:8px">' + esc((R.models && R.models.weight_rule) || '') + '</div></div>';
+    /* 风控门禁 */
+    html += '<div class="rec-sidecard"><h4>风控门禁 <span>' + (g.data_ok ? '数据灯 通过' : '数据灯 告警') + '</span></h4>';
+    html += '<div class="rec-mrow"><div class="l"><b>数据日期</b><em>最新日K / 快照</em></div><div class="r">' + esc(g.latest_k || '—') + '</div></div>';
+    html += '<div class="rec-mrow"><div class="l"><b>股票池</b><em>剔除后 / 全部</em></div><div class="r">' + (g.eligible || 0) + ' / ' + (g.universe || 0) + '</div></div>';
+    var rsn = g.reasons || {};
+    Object.keys(rsn).forEach(function(k){
+      html += '<div class="rec-mrow"><div class="l"><b>' + esc(k) + '</b></div><div class="r rec-flat">' + esc(rsn[k]) + '</div></div>';
+    });
+    html += '</div>';
+    /* 被剔除 */
+    var rej = s.rejected_list || [];
+    if(rej.length){
+      html += '<div class="rec-sidecard"><h4>今日被剔除 <span>门禁拦截示例</span></h4>';
+      rej.forEach(function(x){ html += '<div class="rec-rej"><b>' + esc(x.name) + ' ' + esc(x.code) + '</b><br><span>' + esc(x.why) + '</span></div>'; });
+      html += '</div>';
+    }
+    /* 回避 */
+    var avoid = t.avoid_list || [];
+    if(avoid.length){
+      html += '<div class="rec-sidecard"><h4>回避清单 <span>不做推荐</span></h4>';
+      avoid.forEach(function(x){ html += '<div class="rec-rej"><b>' + esc(x.name) + ' ' + esc(x.code) + '</b><br><span>' + esc(x.why) + '</span></div>'; });
+      html += '</div>';
+    }
+    html += '<div class="rec-sidecard"><h4>数据与免责声明</h4><div class="rec-sec">'
+      + '本地行情包日期 ' + esc(g.latest_k || '—') + '；行情、财务、公告来自页面现有数据层，公告只回看到推荐日（防未来函数）。'
+      + '<br>页面只做研究验证，不构成任何投资建议；数据缺失、双源不一致、流动性不足或模型分歧过大时自动不推荐。</div></div>';
+    html += '</div></div>';
+    el.innerHTML = html;
+  }
+
+  /* ---------------- 每日验证台账 ---------------- */
+  function curveSvg(curve){
+    if(!curve || curve.length < 2) return '<div class="rec-empty">回放样本不足，累计超额曲线将在有 T+1 数据后出现。</div>';
+    var W = 600, H = 120, pad = 16;
+    var vals = curve.map(function(x){ return num(x.excess) || 0; });
+    var mn = Math.min.apply(null, vals.concat([0])), mx = Math.max.apply(null, vals.concat([0]));
+    var span = Math.max(1, mx - mn);
+    var pts = vals.map(function(v, i){
+      var x = pad + i / (vals.length - 1) * (W - pad * 2);
+      var y = H - pad - (v - mn) / span * (H - pad * 2);
+      return [x, y];
+    });
+    var line = pts.map(function(p, i){ return (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    var zeroY = H - pad - (0 - mn) / span * (H - pad * 2);
+    var area = line + ' L' + pts[pts.length - 1][0].toFixed(1) + ',' + (H - pad) + ' L' + pts[0][0].toFixed(1) + ',' + (H - pad) + ' Z';
+    var first = curve[0].d, last = curve[curve.length - 1].d;
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-label="累计超额曲线">'
+      + '<line class="zero" x1="' + pad + '" y1="' + zeroY.toFixed(1) + '" x2="' + (W - pad) + '" y2="' + zeroY.toFixed(1) + '"/>'
+      + '<path class="area" d="' + area + '"/>'
+      + '<path class="line" d="' + line + '"/>'
+      + '<text class="lbl" x="' + pad + '" y="' + (H - 3) + '">' + esc(first.slice(5)) + '</text>'
+      + '<text class="lbl" x="' + (W - pad) + '" y="' + (H - 3) + '" text-anchor="end">' + esc(last.slice(5)) + '</text>'
+      + '</svg>';
+  }
+
+  function ledgerFiltered(){
+    var rows = (R && R.ledger) || [];
+    var f = state.ledger || 'all';
+    if(f === 'core') rows = rows.filter(function(x){ return x.tier === 'core'; });
+    else if(f === 'watch') rows = rows.filter(function(x){ return x.tier === 'watch'; });
+    else if(f === 'closed') rows = rows.filter(function(x){ return x.state === 'closed'; });
+    else if(f === 'open') rows = rows.filter(function(x){ return x.state !== 'closed'; });
+    else if(f === 'forward') rows = rows.filter(function(x){ return x.kind === '前向'; });
+    return rows;
+  }
+
+  function ledgerRow(x){
+    var tier = x.tier === 'core' ? '<span class="rec-badge core">重点</span>' : '<span class="rec-badge watch">观察</span>';
+    var status = x.state === 'closed' ? '<span class="rec-badge ok">' + esc(x.status) + '</span>' : '<span class="rec-badge gray">' + esc(x.status || '跟踪中') + '</span>';
+    function v(xx, d){
+      var n = num(xx); return n == null ? '<span class="muted">—</span>' : '<span class="' + cls(n) + '">' + signed(n, d == null ? 2 : d) + '%</span>';
+    }
+    return '<tr>'
+      + '<td>' + esc(x.date) + '<br><span class="muted" style="font-size:11px">' + esc(x.kind || '') + '</span></td>'
+      + '<td>' + tier + '</td>'
+      + '<td class="stock"><b>' + esc(x.name) + '</b><span>' + esc(x.code) + '</span></td>'
+      + '<td>' + fmt(x.close, 2) + '</td>'
+      + '<td class="' + cls(x.exp5) + '">' + signed(x.exp5, 2, '%') + '</td>'
+      + '<td>' + v(x.r1, 1) + '</td>'
+      + '<td>' + v(x.r5, 1) + '</td>'
+      + '<td>' + v(x.r20, 1) + '</td>'
+      + '<td>' + v(x.ex5, 2) + '</td>'
+      + '<td>' + status + '</td>'
+      + '</tr>';
+  }
+
+  function renderLedgerTable(){
+    var box = document.querySelector('.rec-shell [data-ledgertable]');
+    if(!box) return;
+    var rows = ledgerFiltered();
+    var total = (R && R.ledger) ? R.ledger.length : 0;
+    var shown = state.ledgerAll ? rows : rows.slice(0, 30);
+    var tip = '显示 ' + shown.length + ' / ' + rows.length + ' 条（总 ' + total + '）；按日期倒序 · 历史回放用于检验模型，前向台账每日冻结';
+    var html = '<div class="rec-toolbar">'
+      + [['all','全部'],['core','重点'],['watch','观察'],['closed','已到期'],['open','跟踪中'],['forward','前向台账']].map(function(a){
+          return '<button type="button" class="rec-fbtn ' + (state.ledger === a[0] ? 'on' : '') + '" data-recledger="' + a[0] + '">' + a[1] + '</button>';
+        }).join('')
+      + '<span class="tip">' + esc(tip) + '</span></div>';
+    html += '<div class="rec-tablewrap"><table class="rec-table"><thead><tr>'
+      + '<th>日期 / 来源</th><th>档位</th><th>股票</th><th>参考价</th><th>5D预期</th><th>T+1</th><th>T+5</th><th>T+20</th><th>超额 T+5</th><th>状态</th>'
+      + '</tr></thead><tbody>'
+      + (shown.length ? shown.map(ledgerRow).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--txt3);padding:24px">没有符合筛选条件的记录</td></tr>')
+      + '</tbody></table></div>';
+    if(rows.length > 30){
+      html += '<div style="text-align:center;margin-top:10px"><button type="button" class="rec-fbtn" data-recledgerall="1">' + (state.ledgerAll ? '收起，只看最近 30 条' : '展开全部 ' + rows.length + ' 条') + '</button></div>';
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('[data-recledger]').forEach(function(b){
+      b.addEventListener('click', function(){ state.ledger = b.getAttribute('data-recledger'); state.ledgerAll = false; renderLedgerTable(); });
+    });
+    var more = box.querySelector('[data-recledgerall]');
+    if(more) more.addEventListener('click', function(){ state.ledgerAll = !state.ledgerAll; renderLedgerTable(); });
+  }
+
+  function renderLedger(){
+    var el = document.querySelector('.rec-shell [data-pane="ledger"]');
+    if(!el) return;
+    if(!R || !R.stats){
+      el.innerHTML = '<div class="rec-empty"><b>暂无验证台账</b><br>先运行 <code>python3 rec_engine.py --all</code> 生成历史回放与 data_rec.js。</div>';
+      return;
+    }
+    var st = R.stats, at = R.attribution || {};
+    var html = headHtml('每日验证台账',
+      '统计口径：仅重点推荐 · T+5 已到期 · 扣 0.30% 双边成本 · 基准为全市场等权。历史回放用于检验模型，前向台账从 ' + esc((R.meta && R.meta.live_dates && R.meta.live_dates[0]) || R.latest_k || '—') + ' 起逐日冻结，写入后不可修改。',
+      '更新 ' + esc(R.updated || ''));
+    html += '<div class="rec-kpis">'
+      + '<div class="rec-kpi"><span class="k">累计推荐</span><span class="v">' + (st.total || 0) + '<small>条</small></span><span class="s">核心 ' + (st.core_total || 0) + ' · 观察 ' + (st.watch_total || 0) + '</span></div>'
+      + '<div class="rec-kpi"><span class="k">核心 T+5 已到期</span><span class="v">' + (st.core_closed || 0) + '<small>条</small></span><span class="s">跟踪中 ' + (st.core_open || 0) + ' 条</span></div>'
+      + '<div class="rec-kpi"><span class="k">T+5 胜率</span><span class="v ' + (num(st.win_rate) >= 50 ? 'rec-up' : '') + '">' + (st.win_rate == null ? '—' : fmt(st.win_rate, 1) + '<small>%</small>') + '</span><span class="s">' + (st.closed_win || 0) + ' 胜 / ' + (st.closed_loss || 0) + ' 负</span></div>'
+      + '<div class="rec-kpi"><span class="k">平均超额</span><span class="v ' + cls(st.avg_excess) + '">' + signed(st.avg_excess, 2, '%') + '</span><span class="s">扣成本后 · 相对全市场等权</span></div>'
+      + '<div class="rec-kpi"><span class="k">最大回撤</span><span class="v rec-down">' + (st.max_drawdown == null ? '—' : fmt(st.max_drawdown, 2) + '<small>%</small>') + '</span><span class="s">回放组合日频</span></div>'
+      + '<div class="rec-kpi"><span class="k">盈亏比</span><span class="v">' + (st.payoff == null ? '—' : fmt(st.payoff, 2)) + '</span><span class="s">平均盈利 / 平均亏损</span></div>'
+      + '</div>';
+    html += '<div class="rec-banner"><b>样本状态：' + esc(st.sample_status || '观察期') + '</b>　' + (st.sample_days || 0) + ' / ' + (st.sample_target || 60) + ' 个交易日'
+      + '（历史回放 ' + (st.replay_days || 0) + ' 日 + 前向 ' + (st.forward_days || 0) + ' 日）'
+      + '　·　未满 60 个交易日不对外发布胜率结论，只做内部观察。'
+      + '<br>回放 ' + (st.replay_records || 0) + ' 条、前向 ' + (st.forward_records || 0) + ' 条；MC 替代不计入正式模型权重。</div>';
+    html += '<div class="rec-two"><div>'
+      + '<div class="rec-curve"><h4>回放组合累计超额 <span>日频等权核心票 / 全市场等权基准（未计交易成本）</span></h4>'
+      + curveSvg(R.curve || [])
+      + '<div class="rec-sec">回放组合按每日收盘等权持有核心票、次日收盘计算收益；最大回撤 ' + (st.max_drawdown == null ? '—' : fmt(st.max_drawdown, 2) + '%') + '。曲线只用于检查稳定性，不代表未来。</div></div>'
+      + '</div><div class="rec-sidecard"><h4>最近 5 日归因 <span>' + esc(at.period || '') + '</span></h4>'
+      + '<div class="rec-attr">'
+      + '<div><span class="k">选股</span><span class="v ' + cls(at.selection) + '">' + signed(at.selection, 2, '%') + '</span></div>'
+      + '<div><span class="k">行业</span><span class="v ' + cls(at.industry) + '">' + signed(at.industry, 2, '%') + '</span></div>'
+      + '<div><span class="k">大盘</span><span class="v ' + cls(at.market) + '">' + signed(at.market, 2, '%') + '</span></div>'
+      + '<div><span class="k">交易成本</span><span class="v rec-down">' + signed(at.cost, 2, '%') + '</span></div>'
+      + '</div><div class="rec-sec">净超额：<b class="' + cls(at.net) + '">' + signed(at.net, 2, '%') + '</b>（' + (at.n || 0) + ' 条已到期核心样本）。</div>'
+      + '<div class="rec-sec" style="margin-top:8px"><b>冻结与验收规则</b><ul>'
+      + '<li>盘后 18:40 自动生成推荐快照并冻结，写入后不覆盖。</li>'
+      + '<li>自动跟踪 T+1 / T+5 / T+20，基准为当日全市场等权。</li>'
+      + '<li>交易成本按双边 0.30% 扣减；样本不足 60 个交易日只标「观察期」。</li>'
+      + '</ul></div></div></div>';
+    html += '<div data-ledgertable></div>';
+    el.innerHTML = html;
+    renderLedgerTable();
+  }
+
+  /* ---------------- 模型擂台 ---------------- */
+  function renderModels(){
+    var el = document.querySelector('.rec-shell [data-pane="models"]');
+    if(!el) return;
+    if(!R || !R.models){
+      el.innerHTML = '<div class="rec-empty"><b>暂无模型层数据</b><br>先运行 <code>python3 rec_engine.py --all</code>。</div>';
+      return;
+    }
+    var m = R.models, lb = m.leaderboard || [];
+    var desc = {
+      rule: '横截面因子打分：中期反转、量能、流动性、波动与位置。只用历史日K可回算特征，可解释、作为所有复杂模型的基准线。',
+      lgb: 'LightGBM 回归排序：预测未来 5 日相对全市场等权的超额收益，按横截面排名进入集成。',
+      kronos: 'Kronos 时序模型推荐路径；当前未加载 torch + 本地权重，运行时诚实回落 MC 替代，不计正式权重。',
+      logistic: 'Logistic 基线：预测未来 5 日跑赢等权基准的概率，作为概率校准的对照模型。'
+    };
+    var html = headHtml('模型擂台',
+      '每个模型独立出分、独立回放；集成评分只认通过验证的正式模型。单模型权重 ≤ 35%，跑输基线（超额 ≤ 0）权重归零。',
+      '引擎 ' + esc(m.kronos_engine === 'kronos' ? 'Kronos 真模型' : 'MC 替代') + ' · ' + esc(R.rec_version || ''));
+    html += '<div class="rec-banner"><b>集成权重：</b>'
+      + (m.active || []).map(function(k){
+          var row = lb.filter(function(x){ return x.key === k; })[0];
+          return esc((row && row.name) || k) + ' ' + Math.round(((m.weights || {})[k] || 0) * 100) + '%';
+        }).join(' + ')
+      + '。<br>' + esc(m.weight_rule || '') + '</div>';
+    html += '<div class="rec-modelgrid">';
+    lb.forEach(function(x){
+      var on = x.key !== 'kronos' || m.kronos_engine === 'kronos';
+      var w = Math.round((x.weight || 0) * 100);
+      html += '<div class="rec-modelcard ' + (on ? '' : 'off') + '">'
+        + '<div class="mt"><b>' + esc(x.name) + '</b>'
+        + (on ? '<span class="rec-badge ok">正式 · ' + w + '%</span>' : '<span class="rec-badge warn">MC替代 · 不计权</span>') + '</div>'
+        + '<div class="desc">' + esc(x.key === 'kronos' && !on ? (x.note || desc.kronos) : desc[x.key] || '') + '</div>'
+        + '<div class="stat"><strong class="' + (num(x.excess5) > 0 ? 'rec-up' : (num(x.excess5) < 0 ? 'rec-down' : '')) + '">' + signed(x.excess5, 2, '%') + '</strong><span>回放 Top10 · T+5 超额</span></div>'
+        + '<div class="sub">胜率 ' + (x.win == null ? '—' : fmt(x.win, 1) + '%') + ' · RankIC ' + (x.ic == null ? '—' : fmt(x.ic, 3)) + ' · 样本 ' + (x.n_obs || 0) + '</div>'
+        + '<div class="rec-weightbar"><i style="width:' + Math.max(0, Math.min(100, on ? w : 0)) + '%"></i></div>'
+        + '<div class="sub">' + (on ? '正式权重 ' + w + '%' : '权重 0%：Kronos 权重未加载，不冒充真模型') + '</div>'
+        + '</div>';
+    });
+    html += '</div>';
+    html += '<div class="rec-two"><div class="rec-sidecard"><h4>验证纪律 <span>防未来函数</span></h4>'
+      + '<ul class="rec-notelist">'
+      + '<li><b>PIT 训练：</b>每个回放日只用该日之前最多 160 个交易日的数据训练，特征只用当日及以前行情。</li>'
+      + '<li><b>公告回看：</b>只读取推荐日之前 30 天的公告，不使用推荐日之后的标题。</li>'
+      + '<li><b>成本与基准：</b>T+5/T+20 扣双边 0.30%，基准为全市场等权，不用北证50替代。</li>'
+      + '<li><b>权重上限：</b>单模型 ≤ 35%，防止某个模型独大；跑输基线归零。</li>'
+      + '<li><b>样本门槛：</b>回放少于 60 个交易日只标「观察期」，不宣称稳定有效。</li>'
+      + '<li><b>冻结：</b>每日快照写入文件后不覆盖；次日开始按真实行情标记，不允许回改。</li>'
+      + '</ul></div>'
+      + '<div class="rec-sidecard"><h4>模型输入与真 Kronos <span>' + esc(R.latest_k || '') + '</span></h4>'
+      + '<div class="rec-sec"><b>15 个特征：</b>' + esc((m.features || []).join(' · ')) + '</div>'
+      + '<div class="rec-sec" style="margin-top:8px"><b>Kronos 当前状态：</b>' + esc(m.kronos_note || 'MC 替代') + '</div>'
+      + '<div class="rec-sec" style="margin-top:8px"><b>接入真 Kronos：</b>安装 <code>kronos</code> 包并设置 <code>KRONOS_CKPT</code>、<code>KRONOS_TOKENIZER</code> 后重跑引擎；页面会自动切换为「Kronos 真模型」并恢复其集成权重，无需改前端。</div>'
+      + '<div class="rec-sec" style="margin-top:8px">' + esc(m.sample_note || '') + '<br>' + esc(m.engine_version || '') + '</div>'
+      + '</div></div>';
+    el.innerHTML = html;
+  }
+
+  /* ---------------- 挂载到研究台 ---------------- */
+  function setTab(name, renderOnly){
+    if(name !== 'today' && name !== 'ledger' && name !== 'models' && name !== 'my') name = 'today';
+    state.tab = name;
+    var shell = document.querySelector('.rec-shell'); if(!shell) return;
+    shell.querySelectorAll('[data-rectab]').forEach(function(b){
+      var on = b.getAttribute('data-rectab') === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    shell.querySelectorAll('[data-pane]').forEach(function(p){
+      p.hidden = p.getAttribute('data-pane') !== name;
+    });
+    if(renderOnly) return;
+    if(name === 'today') renderToday();
+    else if(name === 'ledger') renderLedger();
+    else if(name === 'models') renderModels();
+  }
+
+  function bindShell(shell){
+    if(shell.dataset.recBound) return;
+    shell.dataset.recBound = '1';
+    shell.addEventListener('click', function(e){
+      var b = e.target.closest && e.target.closest('[data-rectab]');
+      if(!b) return;
+      e.preventDefault();
+      setTab(b.getAttribute('data-rectab'));
+    });
+  }
+
+  function mountShell(){
+    var v = document.getElementById('view-lab');
+    if(!v) return;
+    if(v.querySelector('.rec-shell')){
+      bindShell(v.querySelector('.rec-shell'));
+      return;
+    }
+    var orig = v.querySelector('.lab-wrap');
+    if(!orig) return;
+    var shell = document.createElement('div');
+    shell.className = 'rec-shell';
+    shell.innerHTML = tabbar()
+      + '<div class="rec-pane" data-pane="today"></div>'
+      + '<div class="rec-pane" data-pane="ledger" hidden></div>'
+      + '<div class="rec-pane" data-pane="models" hidden></div>'
+      + '<div class="rec-pane" data-pane="my" hidden></div>';
+    shell.querySelector('[data-pane="my"]').appendChild(orig);
+    v.innerHTML = '';
+    v.appendChild(shell);
+    bindShell(shell);
+    renderToday(); renderLedger(); renderModels();
+    setTab(state.tab || 'today', true);
+    mounted = true;
+  }
+
+  /* 拦截 renderLab：原函数填完内容并绑定事件后，再包一层子页外壳（原 DOM 节点整体搬入第 4 页，事件不丢） */
+  function hook(){
+    if(typeof window.renderLab === 'function' && !window.__bseRecHook){
+      window.__bseRecHook = true;
+      var origRenderLab = window.renderLab;
+      window.renderLab = function(){
+        var r = origRenderLab.apply(this, arguments);
+        setTimeout(mountShell, 0);
+        return r;
+      };
+    }
+    var v = document.getElementById('view-lab');
+    if(v && !v.__recObserver && typeof MutationObserver !== 'undefined'){
+      v.__recObserver = new MutationObserver(function(){
+        if(v.querySelector('.rec-shell')) return;
+        if(v.querySelector('.lab-wrap')) setTimeout(mountShell, 0);
+      });
+      v.__recObserver.observe(v, {childList: true});
+    }
+    if(v && !v.querySelector('.rec-shell') && v.querySelector('.lab-wrap')) mountShell();
+  }
+
+  window.__bseRec = {
+    state: state,
+    mount: mountShell,
+    refresh: function(){
+      R = window.BSE_REC || R;
+      var shell = document.querySelector('.rec-shell');
+      if(!shell) { mountShell(); return; }
+      var tabs = shell.querySelector('.rec-tabs');
+      if(tabs){
+        var tmp = document.createElement('div'); tmp.innerHTML = tabbar();
+        tabs.parentNode.replaceChild(tmp.firstChild, tabs);
+        bindShell(shell);
+      }
+      renderToday(); renderLedger(); renderModels();
+      setTab(state.tab || 'today', true);
+    }
+  };
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);
+  else hook();
+  setTimeout(hook, 300);
 })();</script>
-<script>window.BSE_BUILD="v90 构建 12-19 17:41";</script></body>
+<script>window.BSE_BUILD="v91 构建 12-19 19:12";</script></body>
 </html>
