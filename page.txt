@@ -10267,6 +10267,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -12298,7 +12299,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
   function renderInto(el){
     var P = window.BSE_PAPER || null;
     if(!P){
-      el.innerHTML = '<div class="paper-empty"><b>暂无模拟仓数据</b><br>需要先生成 data_paper.js；模拟仓由云主机交易日 15:05—17:30 自动运行并同步。</div>';
+      el.innerHTML = '<div class="paper-empty"><b>暂无模拟仓数据</b><br>需要先生成 data_paper.js；模拟仓由云主机交易日 09:30—15:00 每分钟盘中实时运行并同步。</div>';
       return;
     }
     var pos = P.positions || [], tr = P.trades || [], pend = P.pending || [];
@@ -12315,7 +12316,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
       + '</div>';
 
     if(pend.length){
-      h += '<div class="paper-sec">待执行计划 <small>下一交易日按真实分钟触价，未进买区记未成交</small></div>';
+      h += '<div class="paper-sec">待执行计划 <small>交易日盘中按真实分钟触价即时成交，未进买区记未成交</small></div>';
       for(var i=0;i<pend.length;i++){
         var sn = pend[i]; var core = sn.core || [];
         h += '<div class="paper-empty" style="margin-bottom:8px;padding:10px 12px"><b>快照 ' + esc(sn.snapshot_date) + '</b> · 核心 ' + core.length + ' 只<ul style="margin:6px 0 0 18px;padding:0">';
@@ -12328,7 +12329,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
     }
 
     h += '<div class="paper-sec">当前持仓 <small>' + pos.length + ' 只</small></div>';
-    if(!pos.length){ h += '<div class="paper-empty">暂无持仓。周一 15:05 后自动用 12-18 快照对周一真实分时检查买区；没进买区不会记成交。</div>'; }
+    if(!pos.length){ h += '<div class="paper-empty">暂无持仓。交易日盘中 09:30—15:00 每分钟检查买区，触价当分钟立即记账；没进买区不会记成交。</div>'; }
     else {
       h += '<table class="paper-table"><thead><tr><th>股票</th><th>买入</th><th>现价</th><th>止损 / 目标</th><th>浮动盈亏</th><th>持有</th></tr></thead><tbody>';
       pos.forEach(function(p){
@@ -12384,5 +12385,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   }, 60000);
 })();
 </script>
-<script>window.BSE_BUILD="v94 构建 12-19 22:12";</script></body>
+<script>window.BSE_BUILD="v94 构建 12-19 22:35";</script></body>
 </html>
