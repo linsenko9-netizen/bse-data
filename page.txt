@@ -2011,7 +2011,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v92">v92</i>
+        <i class="appver" id="appver" title="当前版本：v93">v93</i>
       </div>
     </div>
     <nav id="nav">
@@ -3844,6 +3844,7 @@ function renderOverview(){
       var buy = p.buy || [];
       var buyTxt = (buy.length === 2) ? fN(buy[0], 2) + '–' + fN(buy[1], 2) : '—';
       var exp = p.exp5, expCls = (exp > 0 ? 'up' : (exp < 0 ? 'down' : ''));
+      var close5 = p.close5;
       var models = p.models || {};
       return '<div class="v92-rs ' + (tier === 'core' ? 'core' : 'watch') + '" data-code="' + esc(p.code) + '">'
         + '<div class="v92-rs-h"><b>' + esc(p.name) + '</b><span class="v92-code">' + esc(p.code) + '</span>'
@@ -3851,9 +3852,9 @@ function renderOverview(){
         + (tier === 'core' ? '<span class="v92-badge core">重点推荐</span>' : '<span class="v92-badge watch">观察仓</span>')
         + '</div>'
         + '<div class="v92-rs-p"><span class="v92-close">' + fN(p.close, 2) + '</span>'
-        + '<span class="v92-exp ' + expCls + '">5日预期 ' + signTxt(exp, 2) + '%</span>'
-        + '<span class="v92-prob">概率 ' + fN(p.prob, 0) + '%</span></div>'
-        + '<div class="v92-rs-l"><span>买 <b>' + buyTxt + '</b></span><span>止损 <b>' + fN(p.stop, 2) + '</b></span><span>目标 <b>' + fN(p.target, 2) + '</b></span></div>'
+        + '<span class="v92-exp ' + expCls + '">5日冲高 ' + signTxt(exp, 2) + '%</span>'
+        + '<span class="v92-prob">5日收盘 ' + signTxt(close5, 2) + '% · 5%+概率 ' + fN(p.prob, 0) + '%' + (p.prob10 == null ? '' : ' · 10%+概率 ' + fN(p.prob10, 0) + '%') + '</span></div>'
+        + '<div class="v92-rs-l"><span>买 <b>' + buyTxt + '</b></span><span>止损 <b>' + fN(p.stop, 2) + '</b></span><span>冲高目标 <b>' + fN(p.target, 2) + '</b></span></div>'
         + '<div class="v92-rs-f"><span>模型 ' + esc(String(models.agree == null ? '—' : models.agree) + '/' + String(models.total == null ? '—' : models.total)) + ' 同向</span>'
         + '<span>置信 ' + esc(p.confidence || '—') + ' · 风险 ' + esc(p.risk_level || '—') + '</span>'
         + (tier === 'watch' && p.watch_reason ? '<span class="v92-why">' + esc(p.watch_reason) + '</span>' : '')
@@ -3863,16 +3864,16 @@ function renderOverview(){
       + '<div class="card-h"><span class="card-t">今日推荐 <span class="v92-rec-tag">推荐引擎</span>'
       + '<span class="v92-rec-date">' + esc(t.date || '') + ' 收盘 · ' + esc(rg.label || '—') + '</span></span>'
       + '<span class="card-sub"><span class="v92-sum">核心 ' + core.length + ' · 观察 ' + watch.length + ' · 回避 ' + avoid.length + '</span>'
-      + '<span class="v92-hint">样本 ' + esc(String(stats.sample_days || 0)) + '/' + esc(String(stats.sample_target || 60)) + ' ' + esc(stats.sample_status || '') + ' · 胜率 ' + esc(String(stats.win_rate == null ? '—' : stats.win_rate)) + '% · 均超额 ' + signTxt(stats.avg_excess, 2) + '%</span>'
+      + '<span class="v92-hint">样本 ' + esc(String(stats.sample_days || 0)) + '/' + esc(String(stats.sample_target || 60)) + ' ' + esc(stats.sample_status || '') + ' · 5日均冲高 ' + esc(String(stats.avg_max5 == null ? '—' : stats.avg_max5)) + '% · 10%+命中 ' + esc(String(stats.hit10_rate == null ? '—' : stats.hit10_rate)) + '% · 收盘均 ' + signTxt(stats.avg_return, 2) + '%</span>'
       + '<a class="v92-link" href="#/lab">进入研究台 →</a></span></div>';
-    html += '<div class="v92-groups"><div class="v92-grp core"><div class="v92-gh"><b>核心 · 重点推荐</b><span>' + core.length + ' 只</span><em>模型共识强 + 风控通过</em></div>'
+    html += '<div class="v92-groups"><div class="v92-grp core"><div class="v92-gh"><b>核心 · 高弹性重点</b><span>' + core.length + ' 只</span><em>日波动≥6% + 模型共识 + 风控通过</em></div>'
       + '<div class="v92-grid">' + (core.map(function(p){ return stockCard(p, 'core'); }).join('') || '<div class="v92-empty">今日无核心推荐</div>') + '</div></div>';
     if(watch.length) html += '<div class="v92-grp watch"><div class="v92-gh"><b>观察仓</b><span>' + watch.length + ' 只</span><em>条件未完全齐 · 不追高</em></div><div class="v92-grid watch">'
       + watch.map(function(p){ return stockCard(p, 'watch'); }).join('') + '</div></div>';
     if(avoid.length) html += '<div class="v92-avoid"><b>今日回避</b>' + avoid.map(function(p){
         return '<span data-code="' + esc(p.code) + '" title="' + esc(p.why || '') + '"><b>' + esc(p.name) + '</b> ' + esc(p.code) + ' <em>' + esc(p.why || '') + '</em></span>';
       }).join('') + '</div>';
-    html += '<div class="v92-rec-foot">数据截至 ' + esc(t.date || '') + ' 收盘 · 生成于 ' + esc(t.generated_at || '—') + ' · 研究参考，不构成投资建议 · 单票上限 ' + esc(String(rg.single_cap || '—')) + '% / 总仓 ≤ ' + esc(String(rg.total_pos_cap || '—')) + '%</div></div>';
+    html += '<div class="v92-rec-foot">数据截至 ' + esc(t.date || '') + ' 收盘 · 5日冲高＝未来5日最高收盘涨幅80%分位（非收盘收益、非保本）· 收盘均值已扣0.30%双边费 · 研究参考，不构成投资建议 · 单票上限 ' + esc(String(rg.single_cap || '—')) + '% / 总仓 ≤ ' + esc(String(rg.total_pos_cap || '—')) + '%</div></div>';
     return html;
   }
   var bRec = ovRecBlock();
@@ -10264,6 +10265,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -11692,10 +11694,10 @@ window.BSE_WATCH_MUST=['920491','920978'];
     var flags = p.flags || [];
     var modelActive = (p.tier === 'core' || p.tier === 'watch');
     var mHtml = ''
-      + chip('规则/因子', m.rule, true)
-      + chip('LightGBM', m.lgb, true)
-      + chip(m.kronos_active ? 'Kronos' : 'Kronos · MC替代', m.kronos, !!m.kronos_active, m.kronos_active ? '' : '不计权')
-      + chip('Logistic', m.logistic, true);
+      + chip('5日空间', m.lgb, true)
+      + chip('涨5%+', m.clf5, true)
+      + chip('涨10%+', m.clf10, true)
+      + chip(m.kronos_active ? 'Kronos' : 'Kronos · MC替代', m.kronos, !!m.kronos_active, m.kronos_active ? '' : '不计权');
     var evHtml = ''
       + '<span class="rec-ev ' + (ev.data_guard ? 'ok' : 'warn') + '">数据门禁 ' + (ev.data_guard ? '通过' : '告警') + '</span>'
       + '<span class="rec-ev ' + (ev.fin ? 'ok' : 'warn') + '">财务 ' + (ev.fin ? '有' : '缺失') + '</span>'
@@ -11712,12 +11714,12 @@ window.BSE_WATCH_MUST=['920491','920978'];
         + '<span class="rec-badge ' + (p.risk_level === '低' ? 'ok' : 'warn') + '">风险 ' + esc(p.risk_level || '—') + '</span>'
       + '</div>'
       + '<div class="rec-card-quote"><div class="p">' + fmt(p.close, 2) + '</div>'
-        + '<div class="s">5日预期 <b class="' + cls(p.exp5) + '">' + signed(p.exp5, 2, '%') + '</b> · 概率 ' + pct(p.prob, 0) + '</div></div>'
+        + '<div class="s">5日冲高 <b class="' + cls(p.exp5) + '">' + signed(p.exp5, 2, '%') + '</b> · 收盘均值 ' + signed(p.close5, 2, '%') + ' · 涨5%+概率 ' + pct(p.prob, 0) + (p.prob10 == null ? '' : ' · 涨10%+概率 ' + pct(p.prob10, 0)) + '</div></div>'
       + '</div>'
       + '<div class="rec-metrics">'
         + '<div class="rec-metric"><span class="k">买入区间</span><span class="v">' + fmt(buy[0], 2) + '–' + fmt(buy[1], 2) + '</span></div>'
         + '<div class="rec-metric"><span class="k">止损位</span><span class="v">' + fmt(p.stop, 2) + ' <small>收盘跌破</small></span></div>'
-        + '<div class="rec-metric"><span class="k">目标位</span><span class="v">' + fmt(p.target, 2) + '</span></div>'
+        + '<div class="rec-metric"><span class="k">冲高目标(80%分位)</span><span class="v">' + fmt(p.target, 2) + '</span></div>'
         + '<div class="rec-metric"><span class="k">持有窗口</span><span class="v">' + esc(p.horizon || '5 个交易日') + '</span></div>'
       + '</div>'
       + '<div class="rec-sec"><b>核心逻辑</b><ul>' + reasons.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
@@ -11775,7 +11777,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
     var ml = (R.models && R.models.leaderboard) || [];
     html += '<div class="rec-sidecard"><h4>模型共识 <span>正式 ' + ((R.models && R.models.active) || []).length + ' 个模型</span></h4>';
     ml.forEach(function(x){
-      var on = x.key !== 'kronos' || (R.models && R.models.kronos_engine === 'kronos');
+      var on = (R.models && (R.models.active || []).indexOf(x.key) >= 0) || false;
       html += '<div class="rec-mrow"><div class="l"><b>' + esc(x.name) + (on ? '' : ' · MC替代') + '</b>'
         + '<em>' + (on ? '权重 ' + (x.weight_pct == null ? Math.round((x.weight || 0) * 100) : x.weight_pct) + '%' : '未加载 Kronos 权重，不计正式权重') + '</em></div>'
         + '<div class="r ' + (num(x.excess5) > 0 ? 'rec-up' : (num(x.excess5) < 0 ? 'rec-down' : '')) + '">' + (on ? signed(x.excess5, 2, '%') : '—') + '<br><span style="font-weight:400;color:var(--txt3)">5D超额</span></div></div>';
@@ -11880,7 +11882,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
         }).join('')
       + '<span class="tip">' + esc(tip) + '</span></div>';
     html += '<div class="rec-tablewrap"><table class="rec-table"><thead><tr>'
-      + '<th>日期 / 来源</th><th>档位</th><th>股票</th><th>参考价</th><th>5D预期</th><th>T+1</th><th>T+5</th><th>T+20</th><th>超额 T+5</th><th>状态</th>'
+      + '<th>日期 / 来源</th><th>档位</th><th>股票</th><th>参考价</th><th>5D冲高</th><th>T+1</th><th>T+5</th><th>T+20</th><th>超额 T+5</th><th>状态</th>'
       + '</tr></thead><tbody>'
       + (shown.length ? shown.map(ledgerRow).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--txt3);padding:24px">没有符合筛选条件的记录</td></tr>')
       + '</tbody></table></div>';
@@ -11904,12 +11906,13 @@ window.BSE_WATCH_MUST=['920491','920978'];
     }
     var st = R.stats, at = R.attribution || {};
     var html = headHtml('每日验证台账',
-      '统计口径：仅重点推荐 · T+5 已到期 · 扣 0.30% 双边成本 · 基准为全市场等权。历史回放用于检验模型，前向台账从 ' + esc((R.meta && R.meta.live_dates && R.meta.live_dates[0]) || R.latest_k || '—') + ' 起逐日冻结，写入后不可修改。',
+      '统计口径：仅重点推荐 · T+5 已到期 · 收盘收益扣 0.30% 双边成本 · 5日冲高＝未来5日最高收盘涨幅（未扣费）· 基准为全市场等权。历史回放用于检验模型，前向台账从 ' + esc((R.meta && R.meta.live_dates && R.meta.live_dates[0]) || R.latest_k || '—') + ' 起逐日冻结，写入后不可修改。',
       '更新 ' + esc(R.updated || ''));
     html += '<div class="rec-kpis">'
       + '<div class="rec-kpi"><span class="k">累计推荐</span><span class="v">' + (st.total || 0) + '<small>条</small></span><span class="s">核心 ' + (st.core_total || 0) + ' · 观察 ' + (st.watch_total || 0) + '</span></div>'
       + '<div class="rec-kpi"><span class="k">核心 T+5 已到期</span><span class="v">' + (st.core_closed || 0) + '<small>条</small></span><span class="s">跟踪中 ' + (st.core_open || 0) + ' 条</span></div>'
       + '<div class="rec-kpi"><span class="k">T+5 胜率</span><span class="v ' + (num(st.win_rate) >= 50 ? 'rec-up' : '') + '">' + (st.win_rate == null ? '—' : fmt(st.win_rate, 1) + '<small>%</small>') + '</span><span class="s">' + (st.closed_win || 0) + ' 胜 / ' + (st.closed_loss || 0) + ' 负</span></div>'
+      + '<div class="rec-kpi"><span class="k">5日平均冲高</span><span class="v rec-up">' + (st.avg_max5 == null ? '—' : fmt(st.avg_max5, 1) + '<small>%</small>') + '</span><span class="s">10%+命中 ' + (st.hit10_rate == null ? '—' : fmt(st.hit10_rate, 1) + '%') + ' · 收盘均值 ' + (st.avg_return == null ? '—' : fmt(st.avg_return, 2) + '%') + '</span></div>'
       + '<div class="rec-kpi"><span class="k">平均超额</span><span class="v ' + cls(st.avg_excess) + '">' + signed(st.avg_excess, 2, '%') + '</span><span class="s">扣成本后 · 相对全市场等权</span></div>'
       + '<div class="rec-kpi"><span class="k">最大回撤</span><span class="v rec-down">' + (st.max_drawdown == null ? '—' : fmt(st.max_drawdown, 2) + '<small>%</small>') + '</span><span class="s">回放组合日频</span></div>'
       + '<div class="rec-kpi"><span class="k">盈亏比</span><span class="v">' + (st.payoff == null ? '—' : fmt(st.payoff, 2)) + '</span><span class="s">平均盈利 / 平均亏损</span></div>'
@@ -11949,10 +11952,10 @@ window.BSE_WATCH_MUST=['920491','920978'];
     }
     var m = R.models, lb = m.leaderboard || [];
     var desc = {
-      rule: '横截面因子打分：中期反转、量能、流动性、波动与位置。只用历史日K可回算特征，可解释、作为所有复杂模型的基准线。',
-      lgb: 'LightGBM 回归排序：预测未来 5 日相对全市场等权的超额收益，按横截面排名进入集成。',
-      kronos: 'Kronos 时序模型推荐路径；当前未加载 torch + 本地权重，运行时诚实回落 MC 替代，不计正式权重。',
-      logistic: 'Logistic 基线：预测未来 5 日跑赢等权基准的概率，作为概率校准的对照模型。'
+      lgb: 'LightGBM 5日空间回归：预测未来 5 日收盘绝对涨幅（扣费后），把推荐目标从“跑赢基准”改成北交所高弹性绝对空间。',
+      clf5: 'LightGBM 分类：预测未来 5 日涨超 5% 的概率，筛出有短期博弈弹性的票。',
+      clf10: 'LightGBM 分类：预测未来 5 日涨超 10% 的概率，专门识别北交所大涨尾部。',
+      kronos: 'Kronos 时序模型推荐路径；当前未加载 torch + 本地权重，运行时诚实回落 MC 替代，不计正式权重。'
     };
     var html = headHtml('模型擂台',
       '每个模型独立出分、独立回放；集成评分只认通过验证的正式模型。单模型权重 ≤ 35%，跑输基线（超额 ≤ 0）权重归零。',
@@ -11965,7 +11968,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
       + '。<br>' + esc(m.weight_rule || '') + '</div>';
     html += '<div class="rec-modelgrid">';
     lb.forEach(function(x){
-      var on = x.key !== 'kronos' || m.kronos_engine === 'kronos';
+      var on = (m.active || []).indexOf(x.key) >= 0;
       var w = Math.round((x.weight || 0) * 100);
       html += '<div class="rec-modelcard ' + (on ? '' : 'off') + '">'
         + '<div class="mt"><b>' + esc(x.name) + '</b>'
@@ -11988,7 +11991,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
       + '<li><b>冻结：</b>每日快照写入文件后不覆盖；次日开始按真实行情标记，不允许回改。</li>'
       + '</ul></div>'
       + '<div class="rec-sidecard"><h4>模型输入与真 Kronos <span>' + esc(R.latest_k || '') + '</span></h4>'
-      + '<div class="rec-sec"><b>15 个特征：</b>' + esc((m.features || []).join(' · ')) + '</div>'
+      + '<div class="rec-sec"><b>' + ((m.features || []).length) + ' 个特征：</b>' + esc((m.features || []).join(' · ')) + '</div>'
       + '<div class="rec-sec" style="margin-top:8px"><b>Kronos 当前状态：</b>' + esc(m.kronos_note || 'MC 替代') + '</div>'
       + '<div class="rec-sec" style="margin-top:8px"><b>接入真 Kronos：</b>安装 <code>kronos</code> 包并设置 <code>KRONOS_CKPT</code>、<code>KRONOS_TOKENIZER</code> 后重跑引擎；页面会自动切换为「Kronos 真模型」并恢复其集成权重，无需改前端。</div>'
       + '<div class="rec-sec" style="margin-top:8px">' + esc(m.sample_note || '') + '<br>' + esc(m.engine_version || '') + '</div>'
@@ -12192,16 +12195,16 @@ window.BSE_WATCH_MUST=['920491','920978'];
       if(p.tier === 'core'){
         var rs = p.reasons || [];
         t1.push({c:c, n:p.name || '', why:(rs.slice(0,2).join('；') || p.watch_reason || ''),
-                 tags:['重点推荐', '5日预期 ' + (p.exp5 == null ? '—' : p.exp5) + '%', '胜率 ' + (p.prob == null ? '—' : p.prob) + '%'],
+                 tags:['重点推荐', '5日冲高 ' + (p.exp5 == null ? '—' : p.exp5) + '%', '胜率 ' + (p.prob == null ? '—' : p.prob) + '%'],
                  lines:lines(p), note:p.counter || p.invalidation || ''});
       } else if(p.tier === 'watch'){
         t2.push({c:c, n:p.name || '', why:p.watch_reason || ((p.reasons || [''])[0] || ''),
-                 tags:['观察仓', '5日预期 ' + (p.exp5 == null ? '—' : p.exp5) + '%'],
+                 tags:['观察仓', '5日冲高 ' + (p.exp5 == null ? '—' : p.exp5) + '%'],
                  lines:lines(p), note:''});
       }
     });
     return {session:'推荐引擎 · ' + (t.date || R.latest_k || '') + ' 收盘快照', seq:'1', at:String(R.updated || t.generated_at || ''),
-            next:'下一交易日盘前按新推荐刷新', src:'data_rec.js · 三模型集成（规则+LightGBM+Logistic；Kronos MC 替代不计权）',
+            next:'下一交易日盘前按新推荐刷新', src:'data_rec.js · 高弹性三模型（5日空间30% + 涨5%概率35% + 涨10%概率35%；Kronos MC替代不计权）',
             rec_date:t.date || '', rec_updated:R.updated || '', t1:t1, t2:t2, t3:[]};
   }
   function canon(x){ if(Array.isArray(x)) return '[' + x.map(canon).join(',') + ']'; if(x && typeof x === 'object') return '{' + Object.keys(x).sort().map(function(k){ return JSON.stringify(k) + ':' + canon(x[k]); }).join(',') + '}'; return JSON.stringify(x); }
@@ -12249,5 +12252,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   else boot();
 })();
 </script>
-<script>window.BSE_BUILD="v92 构建 12-19 19:51";</script></body>
+<script>window.BSE_BUILD="v93 构建 12-19 20:42";</script></body>
 </html>
