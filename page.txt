@@ -10210,6 +10210,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -12041,5 +12042,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   else hook();
   setTimeout(hook, 300);
 })();</script>
-<script>window.BSE_BUILD="v91 构建 12-19 19:12";</script></body>
+<script>window.BSE_BUILD="v91 构建 12-19 19:16";</script></body>
 </html>
