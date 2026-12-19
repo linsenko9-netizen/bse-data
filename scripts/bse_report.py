@@ -369,11 +369,11 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
                 % (up, dn, flat, pct(d.get('median')), up / max(n, 1) * 100,
                    '赚钱效应偏弱、以防守为主' if up / max(n, 1) < 0.2 else
                    '跌多涨少' if up / max(n, 1) < 0.45 else '红盘偏多、内部分化' if up / max(n, 1) < 0.8 else '普涨'))
-    _tu = d.get('top_up') or []
+    _tu = [x for x in (d.get('top_up') or []) if not (x.get('name') or '').startswith('N')] or (d.get('top_up') or [])
     _ta = d.get('top_amt') or []
-    _tl3 = tldr('涨幅第一 %s（%s），成交额第一 %s（%s 亿）；榜单只反映当日强弱，不构成追高依据。'
+    _tl3 = tldr('涨幅第一 %s（%s），成交额第一 %s（%s）；榜单只反映当日强弱，不构成追高依据。'
                 % (esc(_tu[0]['name']) if _tu else '—', pct(_tu[0]['chg']) if _tu else '—',
-                   esc(_ta[0]['name']) if _ta else '—', ('%.2f' % _ta[0]['amount']) if _ta else '—'))
+                   esc(_ta[0]['name']) if _ta else '—', money(_ta[0]['amount']) if _ta else '—'))
     _w = d.get('watch')
     _tl4 = tldr(('自选关联 %s（%s）收 %.2f（%s），换手 %.2f%%。' % (
                     esc(_w['name']), esc(_w['code']), _w['close'], pct(_w['chg']), _w['turn'] or 0))
