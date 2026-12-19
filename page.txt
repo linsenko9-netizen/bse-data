@@ -10263,6 +10263,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -12162,6 +12163,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
    页面仍以云端 watch.json 为三端真源：自选同步.py rec 会写入同样的 v+1 名单，桌面/手机/网页最终一致。 */
 (function(){
   'use strict';
+  /* 回归测试页 ?nosync=1 只验预置种子与手动操作，不跑推荐名单覆盖（与 v77 自选同步同一约定） */
+  if(/(^|[?&])nosync=1/.test(location.search)) return;
   var REC_KEY = 'bse.rec.link.v1';
   var st = window.__bseRecLink = window.__bseRecLink || {last: '', runs: 0, applied: 0, errors: []};
   function rd(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return (v === null || v === undefined) ? d : v; }catch(e){ return d; } }
@@ -12246,5 +12249,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   else boot();
 })();
 </script>
-<script>window.BSE_BUILD="v92 构建 12-19 19:45";</script></body>
+<script>window.BSE_BUILD="v92 构建 12-19 19:51";</script></body>
 </html>
