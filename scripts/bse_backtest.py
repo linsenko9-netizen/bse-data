@@ -8,7 +8,7 @@
 import json, os, re, time, urllib.request, datetime, statistics as st
 
 WS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CACHE = os.path.join(WS, '复盘模板', 'cache')
+CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cache')
 H = {'User-Agent': 'Mozilla/5.0', 'Referer': 'https://finance.sina.com.cn/'}
 KFN = os.path.join(CACHE, 'bse_kline_400.json')
 
@@ -16,7 +16,7 @@ KFN = os.path.join(CACHE, 'bse_kline_400.json')
 def load_k():
     if os.path.exists(KFN):
         return json.load(open(KFN))
-    s = open('/home/user/Doubao/chats/38459313079161090/bse-app/dist/data.js', encoding='utf-8').read()
+    s = open(os.path.join(WS, 'bse-app', 'dist', 'data.js'), encoding='utf-8').read()
     s = s[s.index('{'):].rstrip().rstrip(';')
     D = json.loads(s)
     codes = [x['code'] for x in D['stocks']]

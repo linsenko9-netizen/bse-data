@@ -16,8 +16,8 @@ import sys, json, re, time, urllib.request, datetime, os
 from collections import defaultdict
 
 WS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA = '/home/user/Doubao/chats/38459313079161090/bse-app/dist/data.js'
-CACHE = os.path.join(WS, '复盘模板', 'cache')
+DATA = os.path.join(WS, 'bse-app', 'dist', 'data.js')
+CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cache')
 UA = {'User-Agent': 'Mozilla/5.0', 'Referer': 'https://finance.sina.com.cn/'}
 QH = {'User-Agent': 'Mozilla/5.0', 'Referer': 'https://gu.qq.com/'}
 

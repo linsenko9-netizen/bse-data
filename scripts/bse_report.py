@@ -154,6 +154,9 @@ mark{background:linear-gradient(180deg,transparent 58%,#5a4416 58%);color:#ffe6a
 .top3 h4{margin:0 0 5px;font-size:12px;color:#ffb3a3;letter-spacing:.5px}
 .top3 ol{margin:0;padding-left:18px}
 .top3 li{font-size:12px;color:#cfd9e8;margin:3px 0;line-height:1.75}
+.tldr{background:#141b24;border-left:3px solid #d8b25a;border-radius:0 8px 8px 0;padding:7px 10px;
+      margin:9px 0;font-size:12.5px;line-height:1.8;color:#e4ebf5}
+.tldr b{color:#ffd479;margin-right:5px}
 .ga{color:#d8b25a;border-color:#574426!important}
 .gb{color:#8ab4f8;border-color:#2f4a6a!important}
 .gc{color:#ff8f6b;border-color:#6a3325!important}
@@ -283,6 +286,10 @@ def attr_section(zt, sg, top=None, ctx=None, hint=''):
             '归因小节为空。归因只对涨幅≥10%% 的个股生成，平时不占版面；评级说明见第七节。%s</div>'
             % (esc(t0.get('name', '—')), pct(t0.get('chg')), hint))
 
+def tldr(s):
+    return '<div class="tldr"><b>人话：</b>%s</div>' % s
+
+
 def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None):
     idx = d.get('index') or {}
     up, dn, flat, n = d['up'], d['down'], d['flat'], d['count']
@@ -350,6 +357,36 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
                      '；两只 30% 涨停封单分别排行业第 12、13 位，属板块尾部' if cnt >= 3 else ''))
     hl = hl[:4]
     top3 = '<div class="top3"><h4>今日重点</h4><ol>%s</ol></div>' % ''.join('<li>%s</li>' % h for h in hl)
+    # 用户长期口径：每节必须先给一句通俗结论（人话），再给数据/图表
+    _cl = idx.get('close', 0); _pc = idx.get('pct', 0); _amt = d.get('amount', 0)
+    _ma5 = d.get('ma5')
+    _tl0 = tldr('今天北证50 收 %.2f（%s），全市场成交 %.2f 亿，%d 只里 %d 涨 / %d 跌，%s。'
+                % (_cl, pct(_pc), _amt, n, up, dn, t))
+    _tl1 = tldr('北证50 收 %.2f（%s），成交 %.2f 亿；今日高 %.2f / 低 %.2f，%s。'
+                % (_cl, pct(_pc), _amt, idx.get('high', 0), idx.get('low', 0),
+                   ('收盘距 5 日线 %+.2f%%' % ((_cl / _ma5 - 1) * 100)) if _ma5 else '5 日线暂缺'))
+    _tl2 = tldr('%d 涨 / %d 跌 / %d 平，涨跌中位数 %s，上涨占比 %.1f%%，%s。'
+                % (up, dn, flat, pct(d.get('median')), up / max(n, 1) * 100,
+                   '赚钱效应偏弱、以防守为主' if up / max(n, 1) < 0.2 else
+                   '跌多涨少' if up / max(n, 1) < 0.45 else '红盘偏多、内部分化' if up / max(n, 1) < 0.8 else '普涨'))
+    _tu = d.get('top_up') or []
+    _ta = d.get('top_amt') or []
+    _tl3 = tldr('涨幅第一 %s（%s），成交额第一 %s（%s 亿）；榜单只反映当日强弱，不构成追高依据。'
+                % (esc(_tu[0]['name']) if _tu else '—', pct(_tu[0]['chg']) if _tu else '—',
+                   esc(_ta[0]['name']) if _ta else '—', ('%.2f' % _ta[0]['amount']) if _ta else '—'))
+    _w = d.get('watch')
+    _tl4 = tldr(('自选关联 %s（%s）收 %.2f（%s），换手 %.2f%%。' % (
+                    esc(_w['name']), esc(_w['code']), _w['close'], pct(_w['chg']), _w['turn'] or 0))
+                 if _w else '今日没有关联自选股的行情记录，自选页数据以主程序为准。')
+    _tl5 = tldr(('今日涨幅≥10%% 共 %d 只（30%% 涨停 %d 只）；归因按公告＋媒体证据分级，'
+                 '证据不足的只作板块带动参考，不是交易所认定原因。' % (len(zt) + len(sg), len(zt)))
+                if (zt or sg) else '今日没有涨幅≥10%% 的个股，强势主线为空，归因区不硬凑。')
+    _l20 = d20.get('lo')
+    _tl6 = tldr('明天先看 %.2f（今日低点）能否守住：守住看 %.2f～%.2f 区间震荡；站上 %.2f 才算修复；%s。'
+                % (idx.get('low', 0), idx.get('low', 0), idx.get('prev', 0), idx.get('prev', 0),
+                   ('跌破看 20 日低 %.2f' % _l20) if _l20 else '跌破只按今日区间看'))
+    _tl7 = tldr('行情取腾讯全量并用新浪日K交叉复核；归因为媒体公告整理，涨停与强势股为自算口径，'
+                '不是交易所认定，也不构成预测或投资建议。')
 
     # 一 指数
     k = ('<div class="kpi">'
@@ -489,19 +526,20 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
 
     body = ('<h1>北交所日报<span class="tag">收盘版</span></h1>'
             '<div class="meta">%s 收盘 ｜ 数据截止 15:00:00（抓取 %s）｜ 北证A股全量 %d 只</div>'
-            '<div class="card">%s</div>%s'
-            '<h2>一、指数与量能</h2>%s%s</div>%s'
-            '<h2>二、涨跌结构<span>宽度与分布</span></h2>%s%s'
-            '<h2>三、个股榜<span>涨幅／跌幅／成交额</span></h2>%s'
-            '<h2>四、位置与自选</h2>%s'
-            '<h2>五、强势股归因<span>30%% 涨停 + 涨幅≥10%%</span></h2>%s%s'
+            '<div class="card">%s</div>%s%s'
+            '<h2>一、指数与量能</h2>%s%s%s</div>%s'
+            '<h2>二、涨跌结构<span>宽度与分布</span></h2>%s%s%s'
+            '<h2>三、个股榜<span>涨幅／跌幅／成交额</span></h2>%s%s'
+            '<h2>四、位置与自选</h2>%s%s'
+            '<h2>五、强势股归因<span>30%% 涨停 + 涨幅≥10%%</span></h2>%s%s%s'
             '%s'
-            '<h2>六、明日观察位</h2>%s'
-            '<h2>七、复核与口径</h2>%s'
+            '<h2>六、明日观察位</h2>%s%s'
+            '<h2>七、复核与口径</h2>%s%s'
             '<div class="foot"><span>北交所日报 v1 · 生成 %s</span>'
             '<span>数据：全量行情（腾讯批量＋新浪日线交叉）/ 腾讯北证50 / 东财涨停池与公告 ｜ 仅北证A股，非交易所口径</span></div>'
-            % (d['date'], d.get('fetched_at', ''), n, lead, top3, k, mf, macard, bar, sp, lists, watch,
-               attr, rhythm, lw, lv, okcard, datetime.datetime.now().strftime('%Y-%m-%d %H:%M')))
+            % (d['date'], d.get('fetched_at', ''), n, lead, _tl0, top3, _tl1, k, mf, macard,
+               _tl2, bar, sp, _tl3, lists, _tl4, watch, _tl5, attr, rhythm, lw, _tl6, lv, _tl7, okcard,
+               datetime.datetime.now().strftime('%Y-%m-%d %H:%M')))
     return ('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>北交所日报 %s</title><style>%s</style></head><body><div class="wrap">%s</div></body></html>'
