@@ -10274,6 +10274,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -11740,6 +11741,17 @@ window.BSE_WATCH_MUST=['920491','920978'];
       + '<div class="rec-sec"><b>核心逻辑</b><ul>' + reasons.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
       + (tier === 'watch' && p.watch_reason ? '<div class="rec-counter" style="background:rgba(var(--gold-rgb),.06);border-color:rgba(var(--gold-rgb),.2)"><b style="color:var(--gold)">观察原因：</b>' + esc(p.watch_reason) + '</div>' : '')
       + '<div class="rec-counter"><b>反证 / 风险：</b>' + esc(p.counter || '—') + '</div>'
+      + (function(){
+          try{
+            var arr = (((window.BSE_MACRO || {}).env || {}).picks_env) || [];
+            for(var i=0;i<arr.length;i++){
+              if(String(arr[i].code) === String(p.code) && arr[i].tags && arr[i].tags.length){
+                return '<div class="rec-counter" style="background:rgba(var(--gold-rgb),.08);border-color:rgba(var(--gold-rgb),.3)"><b style="color:var(--gold)">环境提示（未进排序，仅风控）：</b>' + esc(arr[i].tags.join('；')) + '</div>';
+              }
+            }
+          }catch(e){}
+          return '';
+        })()
       + '<div class="rec-models">' + mHtml + '<span class="rec-mchip">模型共识 <b>' + (m.agree == null ? '—' : m.agree) + '/' + (m.total == null ? '—' : m.total) + '</b> 同向</span></div>'
       + '<div class="rec-evidence">' + evHtml + '</div>'
       + '<div class="rec-foot"><b>失效条件：</b>' + esc(p.invalidation || '—') + '　·　单票仓位上限 ' + (p.max_pos || 0) + '%　·　研究参考，不构成投资建议</div>'
@@ -12701,10 +12713,10 @@ window.BSE_WATCH_MUST=['920491','920978'];
             + '<div class="mc-note"><b>环境层边界：</b>' + esc(E.scope_note || '') + '</div>';
         })() : '')
       + (P ? '<div class="mc-note"><b>盘前开关：' + (P.can_open ? '可开新仓' : '今日暂停新开仓') + '，总仓位上限 ' + (P.total_pos_cap == null ? '—' : P.total_pos_cap) + '%</b>（' + esc(P.reason || '') + '；快照 ' + esc(P.snapshot_date || '—') + '）<br>' + esc(P.scope_note || '') + '</div>' : '')
-      + '<div class="mc-note"><b>' + esc(M.verdict || '') + '</b><br>' + esc(M.scope_note || '') + '</div></div>';
+      + '<div class="mc-note"><b>' + esc(M.verdict || '') + '</b><br>' + esc(M.env ? '外围因子（外盘指数、美元人民币汇率、黄金/原油、北证50与行业涨跌）只做仓位与追高约束，不改写个股5日预测；环境层已接入与未量化项见上方「环境层边界」。' : (M.scope_note || '')) + '</div></div>';
     el.innerHTML = h;
   };
 })();
 </script>
-<script>window.BSE_BUILD="v94 构建 12-21 08:53";</script></body>
+<script>window.BSE_BUILD="v94 构建 12-21 08:59";</script></body>
 </html>
