@@ -1932,14 +1932,16 @@ th .ar{font-size:var(--fs-min);color:var(--txt3)}
 <script id="v62-today-head">
 /* v62 今日标签：只放当天这一份，日期一变自动失效并清掉昨天临时加进来的票 */
 window.BSE_TODAY = {
-  date: '2026-12-18',
+  date: '2026-12-21',
   note: '今日清单（管道/清单.json 自动生成）',
   watch: [
-    {c:'920157', n:'宇特光电'},
+    {c:'688008', n:'澜起科技'},
     {c:'000988', n:'华工科技'},
-    {c:'002475', n:'立讯精密'},
-    {c:'002467', n:'二六三'},
-    {c:'920062', n:'科润智控'}
+    {c:'920220', n:'朗信电气'},
+    {c:'920062', n:'科润智控'},
+    {c:'920037', n:'广信股份'},
+    {c:'920106', n:'林泰新材'},
+    {c:'920018', n:'宏远股份'}
   ],
   avoid: [
     
@@ -2011,7 +2013,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v94">v94</i>
+        <i class="appver" id="appver" title="当前版本：v95">v95</i>
       </div>
     </div>
     <nav id="nav">
@@ -12396,16 +12398,34 @@ window.BSE_WATCH_MUST=['920491','920978'];
     el.innerHTML = h;
   }
 
+  function parsePaper(t){
+    var i = t.indexOf('{'), j = t.lastIndexOf('}');
+    if(i < 0 || j <= i) throw new Error('bad paper');
+    return JSON.parse(t.slice(i, j + 1));
+  }
+  function fetchPaper(u){
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctl){ try{ ctl.abort(); }catch(e){} } }, 8000);
+    return fetch(u, {cache:'no-store', signal: ctl ? ctl.signal : undefined}).then(function(r){
+      if(!r.ok) throw new Error('http');
+      return r.text();
+    }).then(parsePaper).then(function(d){ clearTimeout(timer); return d; }, function(e){ clearTimeout(timer); throw e; });
+  }
   function pullRemote(){
     if(pulling) return; if(Date.now() - lastPull < 60000) return;
     lastPull = Date.now(); pulling = true;
-    var url = 'https://cdn.jsdelivr.net/gh/linsenko9-netizen/bse-data@main/data_paper.js?t=' + Date.now();
-    fetch(url, {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('http'); return r.text(); }).then(function(t){
-      var i = t.indexOf('{'), j = t.lastIndexOf('}');
-      if(i < 0 || j <= i) return;
-      var d = JSON.parse(t.slice(i, j + 1));
-      if(!window.BSE_PAPER || String(d.updated || '') > String(window.BSE_PAPER.updated || '')){
-        window.BSE_PAPER = d;
+    var ts = Date.now();
+    /* CDN 与 GitHub raw 并行拉，按 updated 取较新者：CDN 缓存滞后时 raw 兜底，且绝不回退旧版 */
+    var urls = [
+      'https://cdn.jsdelivr.net/gh/linsenko9-netizen/bse-data@main/data_paper.js?t=' + ts,
+      'https://raw.githubusercontent.com/linsenko9-netizen/bse-data/main/data_paper.js?t=' + ts
+    ];
+    Promise.all(urls.map(function(u){ return fetchPaper(u).catch(function(){ return null; }); })).then(function(arr){
+      var best = null;
+      arr.forEach(function(d){ if(d && (!best || String(d.updated || '') > String(best.updated || ''))) best = d; });
+      if(!best) return;
+      if(!window.BSE_PAPER || String(best.updated || '') > String(window.BSE_PAPER.updated || '')){
+        window.BSE_PAPER = best;
         var el = document.querySelector('.rec-shell [data-pane="paper"]');
         if(el) renderInto(el);
       }
@@ -12718,5 +12738,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   };
 })();
 </script>
-<script>window.BSE_BUILD="v94 构建 12-21 08:59";</script></body>
+<script>window.BSE_BUILD="v95 构建 12-21 09:58";</script></body>
 </html>
