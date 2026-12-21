@@ -5,7 +5,7 @@
 当日跑：行情=当日收盘；历史日期跑：只回放涨停名单与归因，宽度/榜单不回溯，避免拿今日行情冒充历史。
 只抓公开接口，取不到就留空并在 notes 写明，不编造。
 """
-import argparse, json, re, statistics, urllib.parse, urllib.request, datetime
+import argparse, json, re, statistics, urllib.parse, urllib.request, datetime, time
 
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36'}
 NOTE = []
