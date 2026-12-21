@@ -10273,6 +10273,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -12686,11 +12687,24 @@ window.BSE_WATCH_MUST=['920491','920978'];
       + '<span>行业领涨：' + ((M.industries_top || []).map(function(x){ return esc(x.name) + ' <b class="' + cls(x.chg) + '">' + signed(x.chg, 2, '%') + '</b>'; }).join('、') || '—') + '</span>'
       + '<span>行业领跌：' + ((M.industries_bottom || []).map(function(x){ return esc(x.name) + ' <b class="' + cls(x.chg) + '">' + signed(x.chg, 2, '%') + '</b>'; }).join('、') || '—') + '</span>'
       + '</div>'
+      + (M.env ? (function(){
+          var E = M.env, pr = E.policy_reg || {}, lhb = E.lhb || {}, bt = E.blocktrade || {}, lk = E.lockup || {};
+          var pe = (E.picks_env || []).filter(function(x){ return x.tags && x.tags.length; });
+          return '<div class="mc-breadth" style="margin-top:6px">'
+            + '<span>环境层：<b>' + esc(E.level || '—') + ' · ' + (E.score == null ? '—' : E.score) + '/10</b></span>'
+            + '<span>公告风险：7日 <b class="mc-down">' + (pr.risk_7d == null ? '—' : pr.risk_7d) + '</b> 条 / 30日 ' + (pr.risk_30d == null ? '—' : pr.risk_30d) + ' 条</span>'
+            + '<span>龙虎榜10日净额：<b class="' + cls(lhb.net_amount) + '">' + signed(lhb.net_amount, 0, '万') + '</b></span>'
+            + '<span>大宗20日：<b>' + fmt(bt.amount, 0) + '万</b>（均折价 ' + signed(bt.avg_discount_pct, 1, '%') + '）</span>'
+            + '<span>未来30日解禁：<b>' + (lk.events == null ? '—' : lk.events) + '</b> 起（高压 ' + (lk.high_pressure_count == null ? '—' : lk.high_pressure_count) + ' 只）</span>'
+            + '</div>'
+            + '<div class="mc-note"><b>推荐票环境标签：</b>' + (pe.length ? pe.map(function(x){ return esc(x.name) + '：' + (x.tags || []).map(esc).join('；'); }).join(' ｜ ') : '当前推荐票无额外环境风险标签') + '</div>'
+            + '<div class="mc-note"><b>环境层边界：</b>' + esc(E.scope_note || '') + '</div>';
+        })() : '')
       + (P ? '<div class="mc-note"><b>盘前开关：' + (P.can_open ? '可开新仓' : '今日暂停新开仓') + '，总仓位上限 ' + (P.total_pos_cap == null ? '—' : P.total_pos_cap) + '%</b>（' + esc(P.reason || '') + '；快照 ' + esc(P.snapshot_date || '—') + '）<br>' + esc(P.scope_note || '') + '</div>' : '')
       + '<div class="mc-note"><b>' + esc(M.verdict || '') + '</b><br>' + esc(M.scope_note || '') + '</div></div>';
     el.innerHTML = h;
   };
 })();
 </script>
-<script>window.BSE_BUILD="v94 构建 12-21 08:40";</script></body>
+<script>window.BSE_BUILD="v94 构建 12-21 08:53";</script></body>
 </html>
