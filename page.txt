@@ -10271,6 +10271,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
 window.BSE_WATCH_MUST=['920491','920978'];
+window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -12665,10 +12666,13 @@ window.BSE_WATCH_MUST=['920491','920978'];
       return;
     }
     var fs = M.factors || [];
+    var P = M.premarket || null;
     var h = '<div class="mc-box">'
       + '<div class="mc-top"><div><span class="mc-title">外围因子</span>'
-      + '<span class="mc-badge ' + esc(M.risk_tone || 'mid') + '">' + esc(M.risk_level || '中性') + ' · 风险 ' + (M.risk_score == null ? '—' : M.risk_score) + '/10</span></div>'
-      + '<span class="mc-date">更新 ' + esc(M.updated || '—') + '</span></div>'
+      + '<span class="mc-badge ' + esc(M.risk_tone || 'mid') + '">' + esc(M.risk_level || '中性') + ' · 风险 ' + (M.risk_score == null ? '—' : M.risk_score) + '/10</span>'
+      + (P ? '<span class="mc-badge ' + (P.can_open ? 'ok' : 'warn') + '">盘前 · ' + (P.can_open ? '可开新仓' : '暂停新开仓') + ' · 仓位上限 ' + (P.total_pos_cap == null ? '—' : P.total_pos_cap) + '%</span>' : '')
+      + '</div>'
+      + '<span class="mc-date">' + (P ? '盘前更新 ' + esc(P.updated || M.updated || '—') : '更新 ' + esc(M.updated || '—')) + '</span></div>'
       + '<div class="mc-grid">';
     fs.forEach(function(f){
       h += '<div class="mc-chip"><span>' + esc(f.name) + '</span><b>' + fmt(f.value, f.code === 'whUSDCNY' ? 4 : 2) + '</b> <b class="' + cls(f.chg_pct) + '">' + signed(f.chg_pct, 2, '%') + '</b></div>';
@@ -12681,10 +12685,11 @@ window.BSE_WATCH_MUST=['920491','920978'];
       + '<span>行业领涨：' + ((M.industries_top || []).map(function(x){ return esc(x.name) + ' <b class="' + cls(x.chg) + '">' + signed(x.chg, 2, '%') + '</b>'; }).join('、') || '—') + '</span>'
       + '<span>行业领跌：' + ((M.industries_bottom || []).map(function(x){ return esc(x.name) + ' <b class="' + cls(x.chg) + '">' + signed(x.chg, 2, '%') + '</b>'; }).join('、') || '—') + '</span>'
       + '</div>'
+      + (P ? '<div class="mc-note"><b>盘前开关：' + (P.can_open ? '可开新仓' : '今日暂停新开仓') + '，总仓位上限 ' + (P.total_pos_cap == null ? '—' : P.total_pos_cap) + '%</b>（' + esc(P.reason || '') + '；快照 ' + esc(P.snapshot_date || '—') + '）<br>' + esc(P.scope_note || '') + '</div>' : '')
       + '<div class="mc-note"><b>' + esc(M.verdict || '') + '</b><br>' + esc(M.scope_note || '') + '</div></div>';
     el.innerHTML = h;
   };
 })();
 </script>
-<script>window.BSE_BUILD="v94 构建 12-20 15:18";</script></body>
+<script>window.BSE_BUILD="v94 构建 12-21 08:33";</script></body>
 </html>
