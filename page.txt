@@ -2022,7 +2022,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v96">v96</i>
+        <i class="appver" id="appver" title="当前版本：v97">v97</i>
       </div>
     </div>
     <nav id="nav"><button data-view="advisor" class="advisor-entry">盘中参谋</button>
@@ -10773,6 +10773,24 @@ window.BSE_WATCH_MUST=['920491','920978'];
     rerender();
   }
 
+  /* v96b：只同步云端置顶/分档/预警，不动本机自选名单与顺序（无写入令牌时用） */
+  function applyMeta(d){
+    var ov = {pin:[], unpin:[]}; try{ ov = JSON.parse(localStorage.getItem('bse.top.local') || 'null') || ov; }catch(e){}
+    ov.pin = Array.isArray(ov.pin) ? ov.pin : []; ov.unpin = Array.isArray(ov.unpin) ? ov.unpin : [];
+    var ct = d.top || [];
+    var prevTop = (st.cloud && st.cloud.v !== d.v && st.cloud.top) ? st.cloud.top : null;
+    if(prevTop && JSON.stringify(prevTop) !== JSON.stringify(ct)){
+      ov.pin = ov.pin.filter(function(c){ return ct.indexOf(c) >= 0; });
+      ov.unpin = ov.unpin.filter(function(c){ return ct.indexOf(c) < 0; });
+    }
+    try{ localStorage.setItem('bse.top.local', JSON.stringify(ov)); }catch(e){}
+    wr(KEYS.top, ct.concat(ov.pin.filter(function(c){ return ct.indexOf(c) < 0; })).filter(function(c){ return ov.unpin.indexOf(c) < 0; }));
+    try{ if(d.tiers && (d.tiers.t1 || d.tiers.t2 || d.tiers.t3)){ localStorage.setItem('bse.tiers.v80', JSON.stringify(d.tiers)); } else { localStorage.removeItem('bse.tiers.v80'); } }catch(e){}
+    try{ if(d.alerts){ localStorage.setItem('bse.pd.cloud.v1', JSON.stringify({v: d.v, list: d.alerts})); } else { localStorage.removeItem('bse.pd.cloud.v1'); } }catch(e){}
+    try{ localStorage.setItem(VK, String(d.v)); }catch(e){}
+    st.cloud = d; lastLocal = JSON.stringify(snap()); rerender();
+  }
+
   function pull(quiet){
     if(busy) return;
     var vLocal = parseInt(localStorage.getItem(VK) || '0', 10) || 0;
@@ -10808,7 +10826,9 @@ window.BSE_WATCH_MUST=['920491','920978'];
            旧逻辑每次云端 v+1（每日 from_plan / rec）都会把用户在本机加/删的名单整表冲回云端旧样。
            只有本机自选为空（首次使用）才接受云端种子；以后若配置了写入令牌，仍按云端版本同步。 */
         if(!S.token && loc.list.length){
-          L('云端 v' + d.v + ' 高于本机 v' + vLocal + '，但本机无写入令牌且已有自选 ' + loc.list.length + ' 只：保留本机，不覆盖');
+          /* v96b：只保留本机名单/顺序/成本/备注；置顶、分档、预警仍按云端更新，否则助手恢复的置顶和每日分档永远到不了桌面 */
+          applyMeta(d);
+          L('云端 v' + d.v + ' 高于本机 v' + vLocal + '，本机无写入令牌且已有自选 ' + loc.list.length + ' 只：保留本机名单，仅同步置顶/分档/预警');
           return;
         }
         apply(d);
@@ -12673,5 +12693,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   };
 })();
 </script>
-<script>window.BSE_BUILD="v96 构建 12-22 09:33";</script><script src="advisor/legacy-bridge.js"></script></body>
+<script>window.BSE_BUILD="v97 构建 12-22 09:58";</script><script src="advisor/legacy-bridge.js"></script></body>
 </html>
