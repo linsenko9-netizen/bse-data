@@ -2022,7 +2022,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v97">v97</i>
+        <i class="appver" id="appver" title="当前版本：v98">v98</i>
       </div>
     </div>
     <nav id="nav"><button data-view="advisor" class="advisor-entry">盘中参谋</button>
@@ -10820,6 +10820,7 @@ window.BSE_WATCH_MUST=['920491','920978'];
       if(d._sha) st.cloudSha = d._sha;
       var loc = snap();
       L('拉取：云端 v' + d.v + ' 本机 v' + vLocal + ' ' + loc.list.length + '只');
+      if(!S.token && loc.list.length && st._roLogV !== d.v){ st._roLogV = d.v; L('只读模式：保留本机自选 ' + loc.list.length + ' 只（云端 v' + d.v + ' 仅补置顶/分档）'); }
       if(d.boot === 1 && vLocal === 0 && loc.list.length){ push(true); return; }       // 种子：本机已有自选就以本机为准
       if(d.v > vLocal){
         /* v96：本机已有自选且没有写入令牌（只读模式）时，不用云端更高版本覆盖本机——
@@ -12693,5 +12694,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   };
 })();
 </script>
-<script>window.BSE_BUILD="v97 构建 12-22 09:58";</script><script src="advisor/legacy-bridge.js"></script></body>
+<script>window.BSE_BUILD="v98 构建 12-22 10:05";</script><script src="advisor/legacy-bridge.js"></script></body>
 </html>
