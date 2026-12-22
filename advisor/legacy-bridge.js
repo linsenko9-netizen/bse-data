@@ -9,7 +9,7 @@
   'use strict';
   if(window.__advisorBridgeLoaded) return;
   window.__advisorBridgeLoaded=true;
-  if(window.BseNative && window.BseNative.notify) return; /* 手机原生壳不处理桌面旧面板 */
+  var nativeShell=!!(window.BseNative && window.BseNative.notify); /* 手机原生壳：跳过桌面旧面板标注，但自选/置顶同步照跑 */
   var ADVISOR='http://127.0.0.1:8790';
   var lastPinnedSig=null;   /* null 表示本次页面生命周期还没成功同步过；空名单也要同步，才能清掉服务端旧名单 */
   var seq=0, pending={id:0,sig:null,at:0};
@@ -95,16 +95,57 @@
       }
     }
   }
+  /* v108：自选名单（bse.watch）实时同步给盘中参谋——以前只同步置顶，加/删自选要整页重开才生效 */
+  var lastWatchSig=null, watchSends=0, lastWatchAck=null;
+  function readArr(key){
+    try{ var raw=localStorage.getItem(key); if(raw===null||raw===undefined) return null; var a=JSON.parse(raw); return Array.isArray(a)?a:null; }catch(e){ return null; }
+  }
+  function cleanCodes(arr){
+    var seen={}, out=[];
+    (arr||[]).forEach(function(c){ c=String(c||'').replace(/^bj/i,''); if(/^92\d{4}$/.test(c)&&!seen[c]){ seen[c]=1; out.push(c); } });
+    return out.slice(0,40);
+  }
+  function syncWatch(){
+    try{
+      var list=cleanCodes(readArr('bse.watch')); if(list===null) return;
+      var top=cleanCodes(readArr('bse.top.v1'));
+      var alerts=null;
+      try{ var pd=JSON.parse(localStorage.getItem('bse.pd.cloud.v1')||'null'); if(pd&&Array.isArray(pd.list)) alerts=pd.list; }catch(e){}
+      var sig=list.join(',')+'|'+(top===null?'':top.join(','))+'|'+(alerts?alerts.length:'-');
+      if(sig===lastWatchSig) return;
+      var frame=advisorFrame(); if(!frame||!frame.contentWindow) return;
+      try{ frame.contentWindow.postMessage({ type:'bse-watch-sync', list:list, top:(top===null?undefined:top), alerts:alerts, sig:sig, at:Date.now(), source:'desktop-bse.watch' }, '*'); }catch(e){}
+      lastWatchSig=sig; watchSends++;
+    }catch(e){}
+  }
+  window.__advisorWatchSync={ sends:function(){return watchSends;}, lastAck:function(){return lastWatchAck;}, sig:function(){return lastWatchSig;}, run:syncWatch, reset:function(){ lastWatchSig=null; } };
+  window.addEventListener('message',function(ev){
+    try{
+      var d=ev.data||{}; if(!d||d.type!=='bse-watch-ack') return;
+      lastWatchAck=d; window.__advisorWatchAck=d;
+    }catch(e){}
+  });
+  window.addEventListener('storage',function(e){
+    if(!e||!e.key) return;
+    if(e.key==='bse.watch'||e.key==='bse.top.v1'||e.key==='bse.pd.cloud.v1') syncWatch();
+  });
+  /* iframe 重建（srcdoc 重新注入 / 服务重启）后要重发一遍，否则新页面拿不到当前名单 */
+  (function watchFrameBind(){
+    var f=document.getElementById('advisorInlineFrame');
+    if(f){ f.addEventListener('load',function(){ lastWatchSig=null; setTimeout(syncWatch,300); }); return; }
+    setTimeout(watchFrameBind,1500);
+  })();
   function boot(){
     if(!document.getElementById('advisor-legacy-guard-css')){
       var css=document.createElement('style'); css.id='advisor-legacy-guard-css';
       css.textContent='.macro-stale-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:700;color:#b42318;background:#fff0ee;border:1px solid #fecaca}.mc-stale{opacity:.62;filter:grayscale(.25)}';
       (document.head||document.documentElement).appendChild(css);
     }
-    guardMacro(); setInterval(guardMacro,3000);
+    if(!nativeShell){ guardMacro(); setInterval(guardMacro,3000); }
     syncPinned(); setInterval(syncPinned,2000);
-    window.addEventListener('focus',syncPinned);
-    document.addEventListener('visibilitychange',function(){ if(!document.hidden) syncPinned(); });
+    syncWatch(); setInterval(syncWatch,1500);   /* v108：自选增删 1.5 秒一轮，交互后最迟 1.5 秒内到盘中参谋 */
+    window.addEventListener('focus',function(){ syncPinned(); syncWatch(); });
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden){ syncPinned(); syncWatch(); } });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
