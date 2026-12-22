@@ -391,16 +391,35 @@ function refreshProduction(){
   var t=Date.now();
   /* v131：盘中重算快照每5分钟写一个唯一文件名 rec_live/YYYYMMDD_HHMM.js（约10KB），
      页面按北京时间槽位直接拉，绕开 GitHub/jsDelivr 对 main 分支文件的缓存；拉不到再回退。 */
+  function adoptCompact(L){
+    if(!L||!L.today)return false;
+    var merged={updated:L.updated,rec_version:L.rec_version,today:L.today,intraday:L.intraday,stats:(S.rec&&S.rec.stats)||null};
+    return adoptRec(merged);
+  }
+  function slotViaApi(key){
+    return ensureToken().then(function(){
+      if(!WATCH_TOKEN)return false;
+      var api='https://api.github.com/repos/linsenko9-netizen/bse-data/contents/rec_live/'+key+'.js?ref=main&_='+Date.now();
+      return fetch(api,{cache:'no-store',headers:wHeaders()}).then(function(r){
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        return r.json();
+      }).then(function(j){
+        var txt=b64decU(j.content), i=txt.indexOf('{'), e=txt.lastIndexOf('}');
+        if(i<0||e<i)throw new Error('内容格式错');
+        return adoptCompact(JSON.parse(txt.slice(i,e+1)));
+      }).catch(function(){return false;});
+    });
+  }
   function trySlot(keys,idx){
     if(idx>=keys.length)return Promise.resolve(false);
     try{window.BSE_REC_LIVE=undefined;}catch(e){}
     return loadScript(RAW_SLOT+keys[idx]+'.js?t='+Date.now(),3500).then(function(ok){
       var L=window.BSE_REC_LIVE;
-      if(ok&&L&&L.today){
-        var merged={updated:L.updated,rec_version:L.rec_version,today:L.today,intraday:L.intraday,stats:(S.rec&&S.rec.stats)||null};
-        if(adoptRec(merged))return true;
-      }
-      return trySlot(keys,idx+1);
+      if(ok&&adoptCompact(L))return true;
+      return slotViaApi(keys[idx]).then(function(ok2){
+        if(ok2)return true;
+        return trySlot(keys,idx+1);
+      });
     });
   }
   function loadRecLive(){
