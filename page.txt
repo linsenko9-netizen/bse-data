@@ -1927,6 +1927,15 @@ th .ar{font-size:var(--fs-min);color:var(--txt3)}
   body.has-livebar{padding-top:46px}
 }
 </style>
+<style id="advisor-inline-css">
+/* 盘中参谋原生页签：iframe 只占当前 view 内容区，与其它页面共用顶栏和导航。 */
+#view-advisor.on{display:block}
+#view-advisor{padding:0}
+#advisorInlineFrame{display:block;width:100%;height:calc(100vh - 134px);min-height:740px;border:0;border-radius:16px;background:#f2f5fa;box-shadow:0 8px 26px rgba(22,42,78,.07)}
+#nav button.advisor-entry{font-weight:700}
+@media(max-width:760px){#advisorInlineFrame{height:calc(100vh - 156px);min-height:680px;border-radius:10px}}
+.macro-stale-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:700;color:#b42318;background:#fff0ee;border:1px solid #fecaca}.mc-stale{opacity:.62;filter:grayscale(.25)}
+</style>
 </head>
 <body>
 <script id="v62-today-head">
@@ -2013,10 +2022,10 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
       <div class="brand-txt">
         <b>北交所研究台</b>
         <span>BEIJING STOCK EXCHANGE</span>
-        <i class="appver" id="appver" title="当前版本：v95">v95</i>
+        <i class="appver" id="appver" title="当前版本：v96">v96</i>
       </div>
     </div>
-    <nav id="nav">
+    <nav id="nav"><button data-view="advisor" class="advisor-entry">盘中参谋</button>
       <button data-view="daily">盘后日报</button><button data-view="overview" class="on">市场概览</button>
       <button data-view="scan">全市场扫描</button>
       <button data-view="rank">涨跌榜</button>
@@ -2056,6 +2065,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
 
 <main>
   <div class="dbar" id="dbar"></div>
+  <section class="view" id="view-advisor"><iframe id="advisorInlineFrame" title="盘中参谋" src="http://127.0.0.1:8790/?embedded=1"></iframe></section>
   <section class="view on" id="view-overview"></section>
   <section class="view" id="view-scan"></section>
   <section class="view" id="view-rank"></section>
@@ -2072,6 +2082,7 @@ window.BSE_WATCH_SORT = function(rows, keyOf, fallback){
 </main>
 
 <div class="mtabs" id="mtabs" role="navigation">
+  <button data-view="advisor"><span class="mi">◈</span>参谋</button>
   <button data-view="overview" class="on"><span class="mi">⌂</span>概览</button>
   <button data-view="scan"><span class="mi">☰</span>扫描</button>
   <button data-view="rank"><span class="mi">⇅</span>涨跌</button>
@@ -2568,7 +2579,7 @@ window.addEventListener('hashchange', function(){
   if(hh === curKey) return;
   curKey = hh;
   if(hh.indexOf('stock/')===0){ go('stock', hh.split('/')[1]); return; }
-  if(['scan','watch','overview','lex','mon','rank','lab','cloud','daily','fund'].indexOf(hh)>=0){ go(hh); return; }
+  if(['advisor','scan','watch','overview','lex','mon','rank','lab','cloud','daily','fund'].indexOf(hh)>=0){ go(hh); return; }
   go('overview');
 });
 nav.addEventListener('click', function(e){
@@ -2831,7 +2842,7 @@ function autoStart(){
   }, LIVE_SEC*1000);
   LIVE.timer2 = setInterval(function(){
     if(document.hidden || !isTrading()) return;
-    if(curView==='watch' || curView==='mon' || curView==='stock' || curView==='cloud') return;
+    if(curView==='watch' || curView==='mon' || curView==='stock' || curView==='cloud' || curView==='advisor') return;
     doRefresh(false, null);
   }, 60000);
 }
@@ -9183,8 +9194,8 @@ window.__bse = {
 setTimeout(function(){
 var h = location.hash.replace('#/','');
 if(h.indexOf('stock/')===0){ go('stock', h.split('/')[1]); }
-else if(['scan','watch','overview','lex','mon','rank','lab','cloud','daily'].indexOf(h)>=0){ go(h); }
-else { go('overview'); }
+else if(['advisor','scan','watch','overview','lex','mon','rank','lab','cloud','daily'].indexOf(h)>=0){ go(h); }
+else { go('advisor'); }
 }, 0);
 
 })();
@@ -10211,72 +10222,6 @@ else { go('overview'); }
 </script>
 <script id="v61-watch-seed14">window.BSE_WATCH_SYNC={repo:'linsenko9-netizen/bse-watch',token:''};
 window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
-window.BSE_WATCH_MUST=['920491','920978'];
 
 /* 第六十一版：新装首次启动预置 14 只（与线上研究台同一份名单）。
    只在自选为空时种一次，写 bse.seed.v61=1 后不再干预；已经用过的机器一律不动。
@@ -10421,23 +10366,25 @@ window.BSE_WATCH_MUST=['920491','920978'];
  .bse-upd button{padding:3px 8px;font-size:11px} .bse-upd span{display:none} }
 </style>
 <script id="v62-today-inject">
-/* 临时把今天的票补进自选（只是为了让它们有卡片可看），并记下来，过期自动清 */
+/* v96：旧 v62「把今日清单临时补进自选」逻辑停用。
+   原因：每次打开/刷新都会把用户已删掉的今日票又塞回 bse.watch，和推荐联动一起造成「删了又出现」。
+   现在自选只由用户增删；今日标签只读 BSE_TODAY 做标记，今日推荐横带直接由 BSE_REC 渲染，都不改 bse.watch。
+   这里仅保留旧版 bse.tag.v1 的过期清理：日期翻篇后把当年自动注入的票移出一次。 */
 (function(){
   var KEY = 'bse.tag.v1';
-  function rd(){ try{ return JSON.parse(localStorage.getItem('bse.watch')||'[]')||[]; }catch(e){ return []; } }
-  function wr(w){ try{ localStorage.setItem('bse.watch', JSON.stringify(w)); }catch(e){} }
   var prev = null; try{ prev = JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
-  var w = rd();
-  if(prev && prev.date && prev.date !== window.bseTodayStr() && (prev.injected||[]).length){
-    w = w.filter(function(c){ return prev.injected.indexOf(c) < 0; });
-    wr(w); localStorage.removeItem(KEY);
-  }
-  var T = window.BSE_TODAY;
-  if(T && T.date === window.bseTodayStr()){
-    var inj = [], all = T.watch.concat(T.avoid);
-    all.forEach(function(x){ if(w.indexOf(x.c) < 0){ w.push(x.c); inj.push(x.c); } });
-    wr(w);
-    localStorage.setItem(KEY, JSON.stringify({date: T.date, injected: inj}));
+  if(!prev) return;
+  var today = (typeof window.bseTodayStr === 'function') ? window.bseTodayStr() : '';
+  if(prev.date && prev.date !== today){
+    var inj = prev.injected || [];
+    if(inj.length){
+      try{
+        var w = JSON.parse(localStorage.getItem('bse.watch')||'[]') || [];
+        var w2 = w.filter(function(c){ return inj.indexOf(c) < 0; });
+        if(w2.length !== w.length) localStorage.setItem('bse.watch', JSON.stringify(w2));
+      }catch(e){}
+    }
+    try{ localStorage.removeItem(KEY); }catch(e){}
   }
 })();
 </script>
@@ -10857,6 +10804,13 @@ window.BSE_WATCH_MUST=['920491','920978'];
       L('拉取：云端 v' + d.v + ' 本机 v' + vLocal + ' ' + loc.list.length + '只');
       if(d.boot === 1 && vLocal === 0 && loc.list.length){ push(true); return; }       // 种子：本机已有自选就以本机为准
       if(d.v > vLocal){
+        /* v96：本机已有自选且没有写入令牌（只读模式）时，不用云端更高版本覆盖本机——
+           旧逻辑每次云端 v+1（每日 from_plan / rec）都会把用户在本机加/删的名单整表冲回云端旧样。
+           只有本机自选为空（首次使用）才接受云端种子；以后若配置了写入令牌，仍按云端版本同步。 */
+        if(!S.token && loc.list.length){
+          L('云端 v' + d.v + ' 高于本机 v' + vLocal + '，但本机无写入令牌且已有自选 ' + loc.list.length + ' 只：保留本机，不覆盖');
+          return;
+        }
         apply(d);
         if(!quiet) toastMsg('自选已按云端同步（' + (d.dev || '') + ' ' + (d.t || '').slice(5, 16) + '）');
         return;
@@ -10988,7 +10942,6 @@ window.BSE_WATCH_MUST=['920491','920978'];
   var CLS = {top:'tp', t1:'t1', t2:'t2', t3:'t3'};
   var st = {runs: 0, groups: 0};
   window.__bseTiers = st;
-  var added = {};   /* v86：本页已补进自选的代码，防止方块建不出来时反复重画 */
   function L(s){ try{ if(window.__bseWatchSync && window.__bseWatchSync.log) window.__bseWatchSync.log.push(nowStr() + ' ' + s); }catch(e){} }
   function nowStr(){ var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; }; return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
 
@@ -11000,21 +10953,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
     grid.querySelectorAll('.bse-th').forEach(function(e){ e.remove(); });
     grid.querySelectorAll('.v21-wt').forEach(function(e){ e.classList.remove('tier-top','tier-t1','tier-t2','tier-t3'); var b = e.querySelector('.bse-tb'); if(b) b.parentNode.removeChild(b); ['bse-why','bse-act'].forEach(function(cl){ var r = e.querySelector('.' + cl); if(r) r.parentNode.removeChild(r); }); });
     if(!T) return;
-    /* v86：分档里有、本机自选里没有的票（电脑端 27 只 vs 云端 29 只，捷众 / 舜宇就没显示出来）——
-       分档名单只给已有方块贴标签，没方块的票等于没推。这里把缺的票补进本机自选再重画，只增不减。 */
-    var have = {}; grid.querySelectorAll('.v21-wt').forEach(function(el){ have[el.dataset.code] = 1; });
-    var miss = [];
-    ['t1','t2','t3'].forEach(function(k){ (T[k] || []).forEach(function(x){ if(!have[x.c] && miss.indexOf(x.c) < 0) miss.push(x.c); }); });
-    miss = miss.filter(function(c){ return !added[c]; });
-    if(miss.length){
-      try{
-        var w = JSON.parse(localStorage.getItem('bse.watch') || '[]'), od = JSON.parse(localStorage.getItem('bse.watch.order.v1') || '[]');
-        miss.forEach(function(c){ if(w.length >= 40) return; if(w.indexOf(c) < 0) w.push(c); if(od.indexOf(c) < 0) od.push(c); added[c] = 1; });
-        localStorage.setItem('bse.watch', JSON.stringify(w)); localStorage.setItem('bse.watch.order.v1', JSON.stringify(od));
-        L('分档里有本机没有的票，已补进自选：' + miss.join(' '));
-        if(window.__bse && typeof window.__bse.rerender === 'function'){ window.__bse.rerender(); return; }
-      }catch(e){}
-    }
+    /* v96：分档只给用户自选里的票贴标签；不再把推荐票补进 bse.watch。
+       旧 v86 的「本机没有就补进自选」会让用户删掉的票在下次渲染/重开时复活，已移除。 */
     var rank = {}, why = {}, tags = {}, act = {};
     topSet().forEach(function(c){ rank[c] = 'top'; });
     /* 你点「置顶」的票优先算置顶段（置顶＝持仓），哪怕它同时在一档/二档名单里，也归到置顶 */
@@ -11060,6 +11000,8 @@ window.BSE_WATCH_MUST=['920491','920978'];
         }
       }
     });
+    /* v96：自选里一只分档票都没有时，不在「我的自选」上插分档大标题（今日推荐另有横带展示） */
+    if(!groups.top.length && !groups.t1.length && !groups.t2.length && !groups.t3.length) return;
     /* 组内按名单给的顺序排（置顶按置顶顺序），不再按涨幅——你给的第几只就排第几 */
     ['t1','t2','t3'].forEach(function(k){ var idx = {}; (T[k] || []).forEach(function(x, i){ idx[x.c] = i; }); groups[k].sort(function(a, b){ return (idx[a.dataset.code] || 0) - (idx[b.dataset.code] || 0); }); });
     var tp = topSet(); groups.top.sort(function(a, b){ return tp.indexOf(a.dataset.code) - tp.indexOf(b.dataset.code); });
@@ -12205,13 +12147,12 @@ window.BSE_WATCH_MUST=['920491','920978'];
   .v92-hint{display:block;margin-left:0;margin-top:2px}
   .v92-link{margin-left:0}
 }
-</style><script id="v92-rec-link">/* v92：推荐中枢 ↔ 市场概览/自选 真正联动。
-   1) localStorage 里的自选名单改成「置顶（bse.top.v1，原样不动） + 今日核心 + 今日观察」，
-      非置顶的旧票从概览清出；同一天同一置顶只自动同步一次，用户手动改过不再强拉。
-   2) bse.tiers.v80 写入与云端 rec 命令同构的分档：核心→一档·可买、观察→二档·观察，
-      沿用 v80/v85 的分档渲染与买点/止损/目标显示。
-   3) 概览推荐横带由 026 的 ovRecBlock() 读取 window.BSE_REC 直接渲染；这里只负责名单/分档落盘。
-   页面仍以云端 watch.json 为三端真源：自选同步.py rec 会写入同样的 v+1 名单，桌面/手机/网页最终一致。 */
+</style><script id="v92-rec-link">/* v96：推荐中枢 ↔ 市场概览「今日推荐」联动——只更新分档，不再改写用户自选名单。
+   1) 推荐横带由 026 的 ovRecBlock() 读取 window.BSE_REC 直接渲染。
+   2) 这里只写 bse.tiers.v80（核心→一档·可买、观察→二档·观察），给「已在本机自选里」的推荐票贴标签；
+      不往 bse.watch / bse.watch.order.v1 塞推荐票、不删用户自选，用户加/删立即生效且刷新不复活。
+      （v92-v95 的缺陷：每 4 秒发现 bse.watch ≠ 推荐名单就整表覆盖，加自选 4 秒内被清掉、删掉的推荐票又回来。）
+   3) 云端 watch.json 的自选名单由用户在任一设备的写入维护；v77 同步模块没有写令牌时只作首次种子，不覆盖本机。 */
 (function(){
   'use strict';
   /* 回归测试页 ?nosync=1 只验预置种子与手动操作，不跑推荐名单覆盖（与 v77 自选同步同一约定） */
@@ -12263,27 +12204,21 @@ window.BSE_WATCH_MUST=['920491','920978'];
     var top = rd('bse.top.v1', []); if(!Array.isArray(top)) top = [];
     top = top.map(code).filter(Boolean);
     var pickCodes = picks.filter(function(p){ return p.tier === 'core' || p.tier === 'watch'; }).map(function(p){ return code(p.code); }).filter(function(c){ return /^92\d{4}$/.test(c); });
-    var order = [];
-    top.concat(pickCodes).forEach(function(c){ if(c && order.indexOf(c) < 0) order.push(c); });
-    if(!order.length) return false;
-    order = order.slice(0, 40);
+    if(!pickCodes.length) return false;
     var T = makeTiers(R);
     var key = [R.latest_k || t.date || '', t.date || '', top.join(',')].join('|');
-    var oldW = rd('bse.watch', []), oldO = rd('bse.watch.order.v1', []);
     var oldT = jget('bse.tiers.v80');
     var tStr = JSON.stringify(T);
     var marker = rd(REC_KEY, null);
-    var sameList = JSON.stringify(oldW) === JSON.stringify(order) && JSON.stringify(oldO) === JSON.stringify(order);
     var sameTier = false; try{ sameTier = canon(JSON.parse(oldT || 'null')) === canon(T); }catch(e){}
-    if(!force && marker && marker.key === key && sameList && sameTier){
+    if(!force && marker && marker.key === key && sameTier){
       st.last = key; return false;
     }
-    if(!sameList){ wr('bse.watch', order); wr('bse.watch.order.v1', order); }
     if(!sameTier){ try{ localStorage.setItem('bse.tiers.v80', tStr); }catch(e){} }
-    /* 也把顶上的今日标签改成推荐日期，❤/⛔ 标签在周末也能对上最近交易日 */
+    /* 记录推荐日期/名单用于今日标签，但不碰 bse.watch 与 bse.watch.order.v1 */
     wr(REC_KEY, {key:key, at:new Date().toISOString(), top:top, picks:pickCodes});
-    st.last = key; st.runs++; if(!sameList || !sameTier) st.applied++;
-    log('v92 推荐联动：置顶 ' + top.length + ' + 推荐 ' + pickCodes.length + ' 只，分档 ' + T.t1.length + '/' + T.t2.length + '/' + T.t3.length);
+    st.last = key; st.runs++; if(!sameTier) st.applied++;
+    log('v96 推荐分档：核心 ' + T.t1.length + ' / 观察 ' + T.t2.length + '（不改动自选名单）');
     try{ if(window.__bse && typeof window.__bse.rerender === 'function'){ window.__bse.rerender(); } }catch(e){}
     setTimeout(function(){ try{ if(typeof window.__bseApplyTiers === 'function') window.__bseApplyTiers(); }catch(e){} }, 80);
     return true;
@@ -12738,5 +12673,5 @@ window.BSE_WATCH_MUST=['920491','920978'];
   };
 })();
 </script>
-<script>window.BSE_BUILD="v95 构建 12-21 16:27";</script></body>
+<script>window.BSE_BUILD="v96 构建 12-22 09:33";</script><script src="advisor/legacy-bridge.js"></script></body>
 </html>
