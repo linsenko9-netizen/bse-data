@@ -77,7 +77,8 @@
       var txt=dateEl.textContent||''; var m=txt.match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); if(!m) continue;
       var updated=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
       var now=new Date(); var ymdr=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-      var validSameDay=ymdr(updated)===ymdr(now)&&now<new Date(now.getFullYear(),now.getMonth(),now.getDate(),9,30);
+      /* v109：盘前开关是“今天能不能开仓”的全天风险开关，同日任意时段生成都算有效（含 09:20~14:30 盘前补跑）；跨日才算过期 */
+      var validSameDay=ymdr(updated)===ymdr(now);
       if(validSameDay){
         if(box.dataset.adviserStale==='1'){ delete box.dataset.adviserStale; box.classList.remove('mc-stale'); var tag0=box.querySelector('.macro-stale-tag'); if(tag0)tag0.remove(); }
         continue;
