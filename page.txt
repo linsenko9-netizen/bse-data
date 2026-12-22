@@ -278,6 +278,8 @@ html.fs-pseudo .main{padding:4px}
 'use strict';
 var BOOT=window.__V5_BOOT__||{};
 var BASE='https://wcn68hbmy91c.doubao.link/app/app_17kk8pmy1bf/';
+var LIVE_REC='https://cdn.jsdelivr.net/gh/linsenko9-netizen/bse-data@main/data_rec.js';
+var RAW_REC='https://raw.githubusercontent.com/linsenko9-netizen/bse-data/main/data_rec.js';
 var WREPO='linsenko9-netizen/bse-watch';
 var WAPI='https://api.github.com/repos/'+WREPO+'/contents/watch.json';
 var WATCH_TOKEN='';
@@ -350,10 +352,13 @@ function adoptData(D){
   S.notices=buildNotices(D); S.ipo=normIpo(D.ipo).slice(0,12); S.source.data='production';
   return true;
 }
+function recStamp(R){return (R&&R.today&&R.today.generated_at)||(R&&R.updated)||'';}
 function adoptRec(R){
   if(!R||!R.today)return false;
-  S.rec={updated:R.updated||'',today:R.today,stats:R.stats||null};
-  S.recGenerated=R.today.generated_at||R.updated||''; S.source.rec='production';
+  var ns=recStamp(R), os=S.recGenerated||'';
+  if(os && ns && ns<os)return false; /* 旧快照不许覆盖新快照（如昨日收盘压过今日盘中） */
+  S.rec={updated:R.updated||'',today:R.today,stats:R.stats||null,intraday:R.intraday||null};
+  S.recGenerated=ns; S.source.rec='production';
   return true;
 }
 function adoptWatch(W){
@@ -375,9 +380,22 @@ function loadScript(src,timeout){
 }
 function refreshProduction(){
   var t=Date.now();
+  /* v130：推荐快照优先从镜像拉盘中重算版（每5分钟更新），失败依次回退 raw GitHub、线上包内快照 */
+  function loadRecLive(){
+    return loadScript(LIVE_REC+'?t='+t,5000).then(function(ok){
+      if(ok && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
+      return loadScript(RAW_REC+'?t='+t,5000).then(function(ok2){
+        if(ok2 && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
+        return loadScript(BASE+'data_rec.js?t='+t,6000).then(function(ok3){
+          if(ok3 && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
+          return false;
+        });
+      });
+    });
+  }
   Promise.allSettled([
     loadScript(BASE+'data.js?t='+t,8000),
-    loadScript(BASE+'data_rec.js?t='+t,6000),
+    loadRecLive(),
     loadScript(BASE+'watch.js?t='+t,5000)
   ]).then(function(rs){
     var any=false;
@@ -1111,10 +1129,13 @@ function renderRec(){
   var R=S.rec||{}, T=R.today||{}, G=T.gate||{}, St=R.stats||{}, Rg=T.regime||{};
   var picks=(T.picks||[]).slice().sort(function(a,b){return (a.tier==='core'?0:1)-(b.tier==='core'?0:1)||(a.rank||99)-(b.rank||99);});
   var show=picks.filter(function(p){return p.tier==='core';}).slice(0,2).concat(picks.filter(function(p){return p.tier!=='core';}).slice(0,4));
+  var isIntra=!!(T.intraday||T.kind==='intraday');
+  var recStamp2=String(T.quote_at||T.generated_at||'');
+  var recTag=isIntra?('盘中重算 '+(recStamp2?recStamp2.slice(11,16):'—')+' · 价格实时'):((T.generated_at?String(T.generated_at).slice(11,16):'—')+'模型 · 价格实时');
   var pr=show.map(function(p){
     var q=S.q[p.code]||{}, price=q.p||p.close, chg=q.chg!=null?q.chg:null;
     var tier=p.tier==='core'?'核心':'观察', tc=p.tier==='core'?'core':'watch';
-    return '<div class="prow" role="button" tabindex="0" data-stock="'+esc(p.code)+'" title="点击看 '+esc(p.name)+' 日K详情 · '+esc('5日冲高预期 '+pct(p.exp5)+'（盘后模型，非收益承诺）')+'"><span class="pt '+tc+'">'+tier+'</span>'+
+    return '<div class="prow" role="button" tabindex="0" data-stock="'+esc(p.code)+'" title="点击看 '+esc(p.name)+' 日K详情 · '+esc('5日冲高预期 '+pct(p.exp5)+'（'+(isIntra?'盘中模型重算，量能为折全天估算':'盘后模型')+'，非收益承诺）')+'"><span class="pt '+tc+'">'+tier+'</span>'+
       '<div class="pn"><b>'+esc(p.name)+'</b><span>'+esc(p.code)+'</span></div>'+
       '<b class="pp">'+fx(price)+'</b><b class="pe '+cl(chg)+'">'+(chg==null?'—':pct(chg))+'</b>'+
       '<span class="px5">预'+pct(p.exp5)+'</span><span class="pm">止'+fx(p.stop)+'/目'+fx(p.target)+'</span></div>';
@@ -1134,7 +1155,7 @@ function renderRec(){
     ipoHtml='<b>新股日历</b><span><b class="up">'+esc(up1.d.slice(5))+' '+esc(up1.n)+'</b> '+esc(up1.t)+rel(up1.d)+'</span>'+(up2?'<span>'+esc(up2.d.slice(5))+' '+esc(up2.n)+' '+esc(up2.t)+'</span>':'');
   }
   $('reccard').innerHTML=
-    '<div class="chead"><div class="ctitle" role="button" tabindex="0" data-kpi="recstats" title="点击看回测口径与全部推荐">参谋推荐 · 自动跟踪 <span class="csub">'+((T.summary&&T.summary.core)||0)+'核心 / '+((T.summary&&T.summary.watch)||0)+'观察 · '+(T.generated_at?esc(String(T.generated_at).slice(11,16)):'—')+'模型 · 价格实时</span></div><div class="chright"><span class="pill smallpill">环境 '+esc(Rg.label||'—')+' · 仓位≤'+esc(Rg.total_pos_cap!=null?Rg.total_pos_cap:'—')+'%</span></div></div>'+
+    '<div class="chead"><div class="ctitle" role="button" tabindex="0" data-kpi="recstats" title="点击看回测口径与全部推荐">参谋推荐 · 自动跟踪 <span class="csub">'+((T.summary&&T.summary.core)||0)+'核心 / '+((T.summary&&T.summary.watch)||0)+'观察 · '+esc(recTag)+'</span></div><div class="chright"><span class="pill smallpill">环境 '+esc(Rg.label||'—')+' · 仓位≤'+esc(Rg.total_pos_cap!=null?Rg.total_pos_cap:'—')+'%</span></div></div>'+
     '<div class="plist">'+(pr||'<div class="observe">暂无推荐数据</div>')+'</div>'+
     '<div class="calrow" role="button" tabindex="0" data-kpi="recstats" title="点击看回测口径与全部推荐">'+statsHtml+'</div>';
 }
@@ -1364,9 +1385,9 @@ function renderStockSheet(){
     var picks=(S.rec&&S.rec.today&&S.rec.today.picks)||[], pk=null;
     picks.forEach(function(x){if(String(x.code)===code)pk=x;});
     if(pk){
-      info+='<div class="sdcard" style="margin-top:5px"><h4>参谋推荐 <span style="font-weight:400;color:#7f9ab3;font-size:8px">盘后模型快照 · 非收益承诺</span></h4>'+
+      var _ri=(S.rec&&S.rec.today&&S.rec.today.intraday);info+='<div class="sdcard" style="margin-top:5px"><h4>参谋推荐 <span style="font-weight:400;color:#7f9ab3;font-size:8px">'+(_ri?'盘中模型重算 · 非收益承诺':'盘后模型快照 · 非收益承诺')+'</span></h4>'+
         '<div class="sdrow"><span>层级 <b>'+esc(pk.tier==='core'?'核心':'观察')+'</b></span><span>5日冲高预期 <b>'+pct(pk.exp5)+'</b></span><span>止损 <b>'+fx(pk.stop)+'</b></span><span>目标 <b>'+fx(pk.target)+'</b></span></div>'+
-        '<div class="sdrow"><span>模型收盘 <b>'+fx(pk.close)+'</b></span><span>风险 <b>'+esc(pk.risk_level||'—')+'</b></span><span>行业 <b>'+esc(pk.industry||'—')+'</b></span></div></div>';
+        '<div class="sdrow"><span>'+(_ri?'模型参考价':'模型收盘')+' <b>'+fx(pk.close)+'</b></span><span>风险 <b>'+esc(pk.risk_level||'—')+'</b></span><span>行业 <b>'+esc(pk.industry||'—')+'</b></span></div>'+(pk.intraday_chg!=null?'<div class="sdrow"><span>盘中涨跌 <b class="'+cl(pk.intraday_chg)+'">'+pct(pk.intraday_chg)+'</b></span><span>量能进度 <b>'+Math.round((pk.intraday_progress||0)*100)+'%</b></span><span>重算时间 <b>'+esc(String((S.rec.today.quote_at||'').slice(11,16)))+'</b></span></div>':'')+'</div>';
     }
     if(tr.length)info+='<div class="sdcard" style="margin-top:5px"><h4>技术指标 <span style="font-weight:400;color:#7f9ab3;font-size:8px">来自研究台日线快照</span></h4><div class="sdrow">'+tr.join('')+'</div></div>';
   }
@@ -1503,7 +1524,7 @@ function renderKpiSheet(){
       '<div class="shnote">均线趋势来自每日日线快照，盘中仅价格实时刷新。</div>';
   }else if(key==='recstats'){
     var R=S.rec||{}, T=R.today||{}, St=R.stats||{}, picks=(T.picks||[]).slice().sort(function(a,b){return (a.tier==='core'?0:1)-(b.tier==='core'?0:1)||(a.rank||99)-(b.rank||99);});
-    title='参谋推荐 · 回测口径与全部标的'; sub='模型生成 '+(T.generated_at?esc(String(T.generated_at).slice(5,16)):'—')+' · 非收益承诺';
+    title='参谋推荐 · 回测口径与全部标的'; sub=(T.intraday||T.kind==='intraday')?('盘中重算 '+esc(String(T.quote_at||T.generated_at||'').slice(5,16))+' · 非收益承诺'):('模型生成 '+(T.generated_at?esc(String(T.generated_at).slice(5,16)):'—')+' · 非收益承诺');
     var pt='<table class="kpitbl"><thead><tr><th>层级</th><th>股票</th><th>行业</th><th>模型收盘</th><th>5日冲高预期</th><th>止损</th><th>目标</th><th>风险</th></tr></thead><tbody>';
     picks.forEach(function(pk){
       var q0=q[pk.code]||{};
@@ -1511,7 +1532,7 @@ function renderKpiSheet(){
     });
     pt+='</tbody></table>';
     body=kpiCards([['样本数',St.total!=null?St.total:'—'],['胜率',St.win_rate!=null?fx(St.win_rate,1)+'%':'—'],['均超额',(St.avg_excess>0?'+':'')+fx(St.avg_excess)+'%'],['盈亏比',fx(St.payoff)],['最大回撤',pct(St.max_drawdown)],['观察期',(St.sample_days||'—')+'/'+(St.sample_target||'—')+'日'],['核心/观察',((T.summary&&T.summary.core)||0)+' / '+((T.summary&&T.summary.watch)||0)],['数据日',esc(T.date||'—')]])+
-      '<div class="shnote">回测为历史统计，不代表未来收益；点击任意推荐行看个股日K。模型为每日盘后日线快照，盘中价格实时刷新。</div>'+pt;
+      '<div class="shnote">回测为历史统计，不代表未来收益；点击任意推荐行看个股日K。'+((T.intraday||T.kind==='intraday')?('当前为盘中实时重算：现价为实时行情，量能按交易时间进度折算全天估算，每5分钟重算；15:53收盘快照生成后覆盖为正式快照。关键门槛：三模型同向、流动性≥1800万、波动率≥6%等。'):'模型为每日盘后日线快照，盘中价格实时刷新。')+'</div>'+pt;
   }else{
     title='指标明细'; body='<div class="observe">请点击一个指标卡或列表项</div>';
   }
