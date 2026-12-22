@@ -1641,8 +1641,8 @@ function renderSectorSheet(){
   var W=S.watch||{}, inList=W.list||[], inTop=W.top||[];
   var trs=rows.map(function(r,i){
     var act;
-    if(inTop.indexOf(r.c)>=0)act='<span class="shbtn on" style="cursor:default">自选</span>';
-    else if(inList.indexOf(r.c)>=0)act='<button class="shbtn add" data-act="to-self" data-c="'+r.c+'">设自选</button>';
+    if(inTop.indexOf(r.c)>=0)act='<span class="shbtn on" style="cursor:default">自选</span><button class="shbtn del" data-act="remove" data-c="'+r.c+'" title="从自选股移出">移出</button>';
+    else if(inList.indexOf(r.c)>=0)act='<button class="shbtn add" data-act="to-self" data-c="'+r.c+'">设为自选</button><button class="shbtn del" data-act="remove" data-c="'+r.c+'" title="从关注移出">移出</button>';
     else act='<button class="shbtn add" data-act="add-self" data-c="'+r.c+'">+自选</button>';
     return '<tr class="clickrow" role="button" tabindex="0" data-stock="'+esc(r.c)+'" title="点击看 '+esc(r.name)+' 日K详情"><td><span class="medal">'+(i+1)+'</span> <b>'+esc(r.name)+'</b> <span style="color:#7892ab">'+esc(r.c)+'</span></td>'+
       '<td data-qc="'+r.c+'">'+fx(r.p)+'</td><td class="rt"><b class="'+cl(r.chg)+'" data-qg="'+r.c+'">'+pct(r.chg)+'</b></td>'+
@@ -1719,8 +1719,13 @@ function refreshSheetQuotes(){
 /* 自选/预警写操作 */
 function watchAdd(c,mode){
   ensureWatch(); var W=S.watch;
-  if(W.list.indexOf(c)<0)W.list.push(c);
-  if(mode==='self'&&W.top.indexOf(c)<0)W.top.push(c);
+  /* 新加的放在最前，主界面右栏自选前5/关注前10能立刻看到，不再被排在末尾隐藏 */
+  W.list=(W.list||[]).filter(function(x){return x!==c;}); W.list.unshift(c);
+  if(mode==='self'){
+    W.top=(W.top||[]).filter(function(x){return x!==c;}); W.top.unshift(c);
+  }else{
+    W.top=(W.top||[]).filter(function(x){return x!==c;});
+  }
   watchChanged(mode==='self'?('已加入自选：'+stockName(c)):('已加入关注：'+stockName(c)));
 }
 function watchRemove(c){
@@ -1732,14 +1737,14 @@ function watchRemove(c){
 }
 function watchToWatch(c){
   ensureWatch(); var W=S.watch;
-  if(W.list.indexOf(c)<0)W.list.push(c);
+  W.list=(W.list||[]).filter(function(x){return x!==c;}); W.list.unshift(c);
   W.top=(W.top||[]).filter(function(x){return x!==c;});
   watchChanged('已转入关注：'+stockName(c));
 }
 function watchToSelf(c){
   ensureWatch(); var W=S.watch;
-  if(W.list.indexOf(c)<0)W.list.push(c);
-  if(W.top.indexOf(c)<0)W.top.push(c);
+  W.list=(W.list||[]).filter(function(x){return x!==c;}); W.list.unshift(c);
+  W.top=(W.top||[]).filter(function(x){return x!==c;}); W.top.unshift(c);
   watchChanged('已设为自选：'+stockName(c));
 }
 function alertSave(c,val){
@@ -1845,6 +1850,7 @@ function boot(){
       if(e.target===sh){ if(Date.now()-(S.sheetOpenedAt||0)<700) return; closeSheet(); return; } /* 防止打开弹层的那次 tap 合成的 click 落到底板上立刻关掉 */
       var b=e.target.closest?e.target.closest('[data-act]'):null;
       if(b){
+      e.preventDefault(); e.stopPropagation();
       var act=b.getAttribute('data-act'), c=b.getAttribute('data-c');
       if(act==='close')closeSheet();
       else if(act==='back')sheetBack();
@@ -1869,7 +1875,8 @@ function boot(){
     });
   }
   document.addEventListener('click',function(e){
-    if(e.target&&e.target.closest&&e.target.closest('#sheet'))return;
+    if(!e.target||!document.contains(e.target))return; /* 重绘后旧节点触发的幽灵点击不再穿透 */
+    if(e.target.closest&&e.target.closest('#sheet'))return;
     var t=e.target&&e.target.closest?e.target.closest('[data-stock],[data-kpi],[data-ind],[data-sheet]'):null;
     if(!t)return;
     if(t.hasAttribute('data-stock')){ openStock(t.getAttribute('data-stock')); }
