@@ -247,8 +247,8 @@ html.fs-pseudo .main{padding:4px}
   <div class="tbstatus">
     <span class="pill" id="pillDate">--</span>
     <span class="pill warn" id="pillLive" title="行情由腾讯直连实时拉取">正在连接行情…</span>
-    <span class="pill downpill" id="pillIdx">北证50 —</span>
-    <span class="pill cold" id="pillTemp">—</span>
+    <span class="pill downpill" id="pillIdx" role="button" tabindex="0" data-stock="899050" title="点击看北证50日K详情">北证50 —</span>
+    <span class="pill cold" id="pillTemp" role="button" tabindex="0" data-kpi="dist" title="点击看涨跌分布明细">—</span>
   </div>
   <button class="fsbtn" id="fsBtn" title="切换全屏 / 退出全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fsTxt">全屏</span></button>
   <button class="voice-btn" id="voiceBtn" title="开=播报自选/大盘异动 + 个股±5% + 板块±2%，关=静音"><span class="vmic"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></span><span class="vtxt">语音播报</span><span class="vstate" id="vstate"><i></i>开</span><span class="vknob"><i></i></span></button>
@@ -1136,7 +1136,7 @@ function renderRec(){
   $('reccard').innerHTML=
     '<div class="chead"><div class="ctitle">参谋推荐 · 自动跟踪 <span class="csub">'+((T.summary&&T.summary.core)||0)+'核心 / '+((T.summary&&T.summary.watch)||0)+'观察 · '+(T.generated_at?esc(String(T.generated_at).slice(11,16)):'—')+'模型 · 价格实时</span></div><div class="chright"><span class="pill smallpill">环境 '+esc(Rg.label||'—')+' · 仓位≤'+esc(Rg.total_pos_cap!=null?Rg.total_pos_cap:'—')+'%</span></div></div>'+
     '<div class="plist">'+(pr||'<div class="observe">暂无推荐数据</div>')+'</div>'+
-    '<div class="calrow">'+statsHtml+'</div>';
+    '<div class="calrow" role="button" tabindex="0" data-kpi="recstats" title="点击看回测口径与全部推荐">'+statsHtml+'</div>';
 }
 
 /* ============ 弹层：自选管理 / 板块成分 / 预警 / 复盘 ============ */
@@ -1290,7 +1290,7 @@ function renderStockSheet(){
       cell('市盈率 PE',m.pe?fx(m.pe,1):'—')+
       cell('市净率 PB',m.pb?fx(m.pb,2):'—')+
       cell('分时均价',avg!=null?fx(avg):'—')+
-      cell('量比',vr!=null?fx(vr,2):'—')+
+      cell('上市日期',esc(m.list||'—'))+
     '</div>';
   }
   var k=S.kline||{code:code,period:S.klinePeriod||'day',bars:[],loading:true,err:''};
@@ -1467,6 +1467,17 @@ function renderKpiSheet(){
       '<div class="kpi2col"><div><h4 style="font-size:10px;margin:5px 0 3px;color:#e6f2ff">多头排列（前 15）</h4>'+kpiStockTable(bull,{col3:'状态',col4:'趋势',max:15,empty:'当前没有多头排列股票'})+'</div>'+
       '<div><h4 style="font-size:10px;margin:5px 0 3px;color:#e6f2ff">空头排列（前 15）</h4>'+kpiStockTable(bear,{col3:'状态',col4:'趋势',max:15,empty:'当前没有空头排列股票'})+'</div></div>'+
       '<div class="shnote">均线趋势来自每日日线快照，盘中仅价格实时刷新。</div>';
+  }else if(key==='recstats'){
+    var R=S.rec||{}, T=R.today||{}, St=R.stats||{}, picks=(T.picks||[]).slice().sort(function(a,b){return (a.tier==='core'?0:1)-(b.tier==='core'?0:1)||(a.rank||99)-(b.rank||99);});
+    title='参谋推荐 · 回测口径与全部标的'; sub='模型生成 '+(T.generated_at?esc(String(T.generated_at).slice(5,16)):'—')+' · 非收益承诺';
+    var pt='<table class="kpitbl"><thead><tr><th>层级</th><th>股票</th><th>行业</th><th>模型收盘</th><th>5日冲高预期</th><th>止损</th><th>目标</th><th>风险</th></tr></thead><tbody>';
+    picks.forEach(function(pk){
+      var q0=q[pk.code]||{};
+      pt+='<tr class="clickrow" data-stock="'+esc(pk.code)+'"><td><span class="pt '+(pk.tier==='core'?'core':'watch')+'">'+(pk.tier==='core'?'核心':'观察')+'</span></td><td><b>'+esc(pk.name)+'</b> <span style="color:#7892ab">'+esc(pk.code)+'</span></td><td>'+esc(pk.industry||'—')+'</td><td data-qc="'+esc(pk.code)+'">'+fx(q0.p||pk.close)+'</td><td>'+pct(pk.exp5)+'</td><td>'+fx(pk.stop)+'</td><td>'+fx(pk.target)+'</td><td>'+esc(pk.risk_level||'—')+'</td></tr>';
+    });
+    pt+='</tbody></table>';
+    body=kpiCards([['样本数',St.total!=null?St.total:'—'],['胜率',St.win_rate!=null?fx(St.win_rate,1)+'%':'—'],['均超额',(St.avg_excess>0?'+':'')+fx(St.avg_excess)+'%'],['盈亏比',fx(St.payoff)],['最大回撤',pct(St.max_drawdown)],['观察期',(St.sample_days||'—')+'/'+(St.sample_target||'—')+'日'],['核心/观察',((T.summary&&T.summary.core)||0)+' / '+((T.summary&&T.summary.watch)||0)],['数据日',esc(T.date||'—')]])+
+      '<div class="shnote">回测为历史统计，不代表未来收益；点击任意推荐行看个股日K。模型为每日盘后日线快照，盘中价格实时刷新。</div>'+pt;
   }else{
     title='指标明细'; body='<div class="observe">请点击一个指标卡或列表项</div>';
   }
