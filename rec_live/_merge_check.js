@@ -1,0 +1,1 @@
+window.BSE_MERGE_CHECK=1;
