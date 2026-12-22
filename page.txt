@@ -13,6 +13,12 @@ b{font-weight:700}.up{color:#ff5c66}.down{color:#24d493}.flat{color:#9fb1c4}.amb
 .fsbtn{display:flex;align-items:center;gap:3px;height:24px;padding:0 6px;border-radius:12px;border:1px solid #2e587e;background:linear-gradient(180deg,#12314f,#0c2238);color:#cfe6ff;font-family:inherit;font-size:8px;font-weight:700;white-space:nowrap;cursor:pointer;flex:0 0 auto}
 .fsbtn svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fsbtn:active{transform:scale(.96)}
+.refresh-btn{display:flex;align-items:center;gap:3px;height:24px;padding:0 6px;border-radius:12px;border:1px solid #2e587e;background:linear-gradient(180deg,#12314f,#0c2238);color:#cfe6ff;font-family:inherit;font-size:8px;font-weight:700;white-space:nowrap;cursor:pointer;flex:0 0 auto}
+.refresh-btn svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.refresh-btn:active{transform:scale(.96)}
+.refresh-btn.spinning svg{animation:refspin .8s linear infinite}
+.refresh-btn[disabled]{opacity:.75;cursor:default}
+@keyframes refspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .voice-btn{display:flex;align-items:center;gap:3px;height:24px;padding:0 5px 0 4px;border-radius:12px;border:1px solid #22d38a;background:linear-gradient(180deg,rgba(26,84,68,.55),rgba(12,45,38,.75));color:#e9fff8;font-family:inherit;font-size:8px;font-weight:700;box-shadow:0 0 0 2px rgba(34,211,138,.08),0 0 10px rgba(34,211,138,.18);white-space:nowrap;cursor:pointer;flex:0 0 auto}
 .voice-btn.off{border-color:#546b82;background:#132334;color:#9db1c5;box-shadow:none}
 .vmic{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#16b97c,#0e8f68);display:flex;align-items:center;justify-content:center;color:#04150f}.voice-btn.off .vmic{background:#314960;color:#c2d2e2}
@@ -107,8 +113,12 @@ b{font-weight:700}.up{color:#ff5c66}.down{color:#24d493}.flat{color:#9fb1c4}.amb
 /* 应用内全屏兜底：WebView 不支持 Fullscreen API 时隐藏本站顶栏，内容区占满，右上浮出退出键 */
 #fsExit{display:none;position:fixed;right:5px;top:5px;z-index:1300;align-items:center;gap:3px;height:24px;padding:0 9px;border-radius:12px;border:1px solid #2e587e;background:rgba(8,24,40,.94);color:#cfe6ff;font-family:inherit;font-size:8px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 #fsExit:active{transform:scale(.96)}
+#fsRefresh{display:none;position:fixed;right:72px;top:5px;z-index:1300;align-items:center;gap:3px;height:24px;padding:0 9px;border-radius:12px;border:1px solid #2e587e;background:rgba(8,24,40,.94);color:#cfe6ff;font-family:inherit;font-size:8px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#fsRefresh:active{transform:scale(.96)}
+#fsRefresh[disabled]{opacity:.7}
 html.fs-pseudo .topbar{display:none}
 html.fs-pseudo #fsExit{display:flex}
+html.fs-pseudo #fsRefresh{display:flex}
 html.fs-pseudo .main{padding:4px}
 
 /* 全屏：空间更大时放大主数字/标题与行距，图表由 JS 按容器高度重绘 */
@@ -117,7 +127,7 @@ html.fs-pseudo .main{padding:4px}
   .bt b{font-size:12px}.bt span{font-size:8px}
   .nv{font-size:8px;padding:3px 6px}
   .pill{font-size:8px;padding:2px 6px}
-  .fsbtn,.voice-btn{height:26px;font-size:8.5px}
+  .fsbtn,.voice-btn,.refresh-btn{height:26px;font-size:8.5px}
   .kcard{padding:4px 7px}
   .klabel,.ks,.kfoot{font-size:8px}
   .kcard.k1 .kfoot{font-size:7.5px}
@@ -250,10 +260,12 @@ html.fs-pseudo .main{padding:4px}
     <span class="pill downpill" id="pillIdx" role="button" tabindex="0" data-stock="899050" title="点击看北证50日K详情">北证50 —</span>
     <span class="pill cold" id="pillTemp" role="button" tabindex="0" data-kpi="dist" title="点击看涨跌分布明细">—</span>
   </div>
+  <button class="refresh-btn" id="refreshBtn" title="强制刷新全盘数据：日快照 / 盘中参谋 / 自选&关注 / 实时行情 / 分时"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span id="refreshTxt">刷新</span></button>
   <button class="fsbtn" id="fsBtn" title="切换全屏 / 退出全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="fsTxt">全屏</span></button>
   <button class="voice-btn" id="voiceBtn" title="开=播报自选/大盘异动 + 个股±5% + 板块±2%，关=静音"><span class="vmic"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg></span><span class="vtxt">语音播报</span><span class="vstate" id="vstate"><i></i>开</span><span class="vknob"><i></i></span></button>
 </header>
 <button id="fsExit" title="退出全屏">退出全屏</button>
+<button id="fsRefresh" title="强制刷新全盘数据：日快照 / 盘中参谋 / 自选&关注 / 实时行情 / 分时"><span id="fsRefreshTxt">刷新数据</span></button>
 <main class="main">
   <div class="leftcol">
     <section class="kpirow" id="kpirow"></section>
@@ -437,18 +449,19 @@ function refreshProduction(){
       });
     });
   }
-  Promise.allSettled([
+  return Promise.allSettled([
     loadScript(BASE+'data.js?t='+t,8000),
     loadRecLive(),
     loadScript(BASE+'watch.js?t='+t,5000)
   ]).then(function(rs){
-    var any=!!(rs&&rs[1]&&rs[1].status==='fulfilled'&&rs[1].value===true);
-    try{ if(window.BSE_DATA && adoptData(window.BSE_DATA)) any=true; }catch(e){}
-    try{ if(window.BSE_REC && adoptRec(window.BSE_REC)) any=true; }catch(e){}
-    try{ if(window.__BSE_WATCH_MIRROR && adoptWatch(window.__BSE_WATCH_MIRROR)) any=true; }catch(e){}
+    var any=false, meta=false, rec=false, watch=false;
+    try{ if(window.BSE_DATA && adoptData(window.BSE_DATA)){ any=true; meta=true; } }catch(e){}
+    try{ if(window.BSE_REC && adoptRec(window.BSE_REC)){ any=true; rec=true; } }catch(e){}
+    try{ if(window.__BSE_WATCH_MIRROR && adoptWatch(window.__BSE_WATCH_MIRROR)){ any=true; watch=true; } }catch(e){}
     S.lastMetaAt=Date.now();
     if(any){ renderAll(); }
-  });
+    return {any:any,meta:meta,rec:rec,watch:watch};
+  }).catch(function(){ return {any:false,meta:false,rec:false,watch:false}; });
 }
 function refreshWatch(){
   loadScript(BASE+'watch.js?t='+Date.now(),4500).then(function(ok){
@@ -1891,7 +1904,59 @@ function toggleFullscreen(){
 window.addEventListener('resize',function(){ clearTimeout(window.__rsz); window.__rsz=setTimeout(function(){ renderChart(); },120); });window.addEventListener('resize',function(){ clearTimeout(window.__rsz); window.__rsz=setTimeout(function(){ renderChart(); },120); });
 if(window.ResizeObserver){ try{ var ro=new ResizeObserver(function(){ renderChart(); }); ro.observe($('chartWrap')); }catch(e){} }
 
+/* ============ 手动刷新：强制重拉日快照/盘中参谋/自选&关注/实时行情/分时 ============ */
+function manualRefresh(){
+  if(S._refreshing)return Promise.resolve(false);
+  S._refreshing=true;
+  var btn=$('refreshBtn'), txt=$('refreshTxt'), fbtn=$('fsRefresh'), ftxt=$('fsRefreshTxt');
+  if(btn){ btn.classList.add('spinning'); btn.disabled=true; }
+  if(txt)txt.textContent='刷新中';
+  if(fbtn)fbtn.disabled=true; if(ftxt)ftxt.textContent='刷新中…';
+  function finish(){
+    S._refreshing=false;
+    if(btn){ btn.classList.remove('spinning'); btn.disabled=false; }
+    if(txt)txt.textContent='刷新';
+    if(fbtn)fbtn.disabled=false; if(ftxt)ftxt.textContent='刷新数据';
+  }
+  function waitQuoteIdle(tries){
+    if(!S.busy||tries<=0)return Promise.resolve();
+    return new Promise(function(r){ setTimeout(r,200); }).then(function(){ return waitQuoteIdle(tries-1); });
+  }
+  var pData=refreshProduction(true);
+  var pQuote=waitQuoteIdle(25).then(function(){ return tickQuotes(false); }).then(function(){ return S.quoteOk&&Date.now()-S.lastQuoteAt<15000; }).catch(function(){ return false; });
+  var pMin=tickMinute().then(function(){ return !!(S.minute&&S.minute.pts&&S.minute.pts.length); }).catch(function(){ return false; });
+  var pWatch=ensureToken().then(function(ok){ if(ok)return watchPull(); refreshWatch(); return Promise.resolve(); }).catch(function(){ return false; });
+  return Promise.all([pData,pQuote,pMin,pWatch]).then(function(rs){
+    var pd=rs[0]||{}, qok=!!rs[1];
+    renderAll();
+    if(S.sheet){
+      if(S.sheet.mode==='stock'){
+        var sc=S.sheet.arg||''; try{ delete S.klineCache[sc]; }catch(e){}
+        if(sc) fetchKline(sc);
+      } else {
+        try{ refreshSheetQuotes(); }catch(e){}
+      }
+    }
+    var qi=quoteTimeInfo(), qhm=qi.hm||'--:--';
+    if(qi.date&&qi.date!==ymd(new Date()))qhm=qi.date.slice(5)+' '+qhm;
+    var metaOk=!!pd.meta, recOk=!!pd.rec;
+    if(qok&&(metaOk||recOk)){
+      toast('已刷新 · 行情 '+qhm+' · 快照 '+(S.metaUpdated?String(S.metaUpdated).slice(11,16):'--')+' · 参谋 '+((S.recGenerated?String(S.recGenerated).slice(11,16):'--')));
+    } else if(qok){
+      toast('行情已刷新 '+qhm+'；云端快照未取到，保留上次数据');
+    } else if(metaOk||recOk){
+      toast('快照已刷新；实时行情未取到，请检查网络');
+    } else {
+      toast('刷新未完成：网络或数据源暂不可用，保留上次数据');
+    }
+    finish();
+    return !!(qok||metaOk||recOk);
+  }).catch(function(){ finish(); toast('刷新未完成：请稍后重试'); return false; });
+}
+
 function boot(){
+  var rb=$('refreshBtn'); if(rb)rb.addEventListener('click',function(){ manualRefresh(); });
+  var rbx=$('fsRefresh'); if(rbx)rbx.addEventListener('click',function(){ manualRefresh(); });
   var vb=$('voiceBtn');
   if(vb)vb.addEventListener('click',function(){
     S.voiceOn=!S.voiceOn; syncVoiceUI();
@@ -2003,7 +2068,7 @@ function boot(){
   document.addEventListener('visibilitychange',function(){ if(!document.hidden){ tickQuotes(false); if(isTradingNow())tickMinute(); } });
   window.addEventListener('online',function(){ tickQuotes(false); tickMinute(); pullWatchTick(); });
   /* 调试/自检接口（不影响界面） */
-  window.__V5={state:S,intradayFreshInfo:intradayFreshInfo,refreshProduction:refreshProduction,refresh:function(){tickQuotes(false).then(tickMinute);},render:renderAll,openSheet:openSheet,openStock:openStock,openKpi:openKpi,refreshSheet:refreshSheetQuotes,sheetBack:sheetBack,closeSheet:closeSheet,watchPull:watchPull,pushWatch:pushWatch,_threshold:detectThresholdEvents,_snapshot:computeSnapshot,speak:function(t){speakText(t);},getSpeech:function(){return {supported:ttsSupported(),on:S.voiceOn,last:S.lastSpeech.slice(),err:S.voiceErr,busy:S.voiceBusy};},get:function(){return {stocks:S.stocks.length,quotes:Object.keys(S.q).length,quoteOk:S.quoteOk,source:S.source,metaUpdated:S.metaUpdated,watchUpdated:S.watchUpdated,watchV:S.watch&&S.watch.v,watchDirty:S.watchDirty,watchErr:S.watchErr,recGenerated:S.recGenerated,minutePts:S.minute&&S.minute.pts?S.minute.pts.length:0,minuteSource:S.source.minute,live:liveState(),lastQuoteAt:S.lastQuoteAt,lastMinuteAt:S.lastMinuteAt,idx:S.idx,events:S.events.slice(0,4),sheet:S.sheet&&S.sheet.mode,voiceOn:S.voiceOn,lastSpeech:S.lastSpeech.slice(-5),prevAmountYi:S.prevAmountYi,prevAmountDate:S.prevAmountDate,snap:S.lastSnap?{n:S.lastSnap.n,up:S.lastSnap.up,down:S.lastSnap.down,amountYi:S.lastSnap.amountYi,totalCap:S.lastSnap.totalCap,floatCap:S.lastSnap.floatCap,median:S.lastSnap.median,temp:S.lastSnap.temp,inds:S.lastSnap.inds.length}:null};}};
+  window.__V5={state:S,intradayFreshInfo:intradayFreshInfo,refreshProduction:refreshProduction,manualRefresh:manualRefresh,refresh:function(){tickQuotes(false).then(tickMinute);},render:renderAll,openSheet:openSheet,openStock:openStock,openKpi:openKpi,refreshSheet:refreshSheetQuotes,sheetBack:sheetBack,closeSheet:closeSheet,watchPull:watchPull,pushWatch:pushWatch,_threshold:detectThresholdEvents,_snapshot:computeSnapshot,speak:function(t){speakText(t);},getSpeech:function(){return {supported:ttsSupported(),on:S.voiceOn,last:S.lastSpeech.slice(),err:S.voiceErr,busy:S.voiceBusy};},get:function(){return {stocks:S.stocks.length,quotes:Object.keys(S.q).length,quoteOk:S.quoteOk,source:S.source,metaUpdated:S.metaUpdated,watchUpdated:S.watchUpdated,watchV:S.watch&&S.watch.v,watchDirty:S.watchDirty,watchErr:S.watchErr,recGenerated:S.recGenerated,minutePts:S.minute&&S.minute.pts?S.minute.pts.length:0,minuteSource:S.source.minute,live:liveState(),lastQuoteAt:S.lastQuoteAt,lastMinuteAt:S.lastMinuteAt,idx:S.idx,events:S.events.slice(0,4),sheet:S.sheet&&S.sheet.mode,voiceOn:S.voiceOn,lastSpeech:S.lastSpeech.slice(-5),prevAmountYi:S.prevAmountYi,prevAmountDate:S.prevAmountDate,snap:S.lastSnap?{n:S.lastSnap.n,up:S.lastSnap.up,down:S.lastSnap.down,amountYi:S.lastSnap.amountYi,totalCap:S.lastSnap.totalCap,floatCap:S.lastSnap.floatCap,median:S.lastSnap.median,temp:S.lastSnap.temp,inds:S.lastSnap.inds.length}:null};}};
   if(location.search.indexOf('debug')>=0){
     setTimeout(function(){
       var g=window.__V5.get(),de=document.documentElement;
