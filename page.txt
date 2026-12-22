@@ -1169,6 +1169,23 @@ function renderEvents(){
 }
 
 /* ============ 渲染：参谋推荐 / 扫描 / 回测 / 新股 ============ */
+function intradayFreshInfo(T, nowMs){
+  var ms=(nowMs!=null?nowMs:Date.now());
+  var d=new Date(ms+8*3600000), m=d.getUTCHours()*60+d.getUTCMinutes();
+  var inWin=(m>=555&&m<=695)||(m>=780&&m<=905);
+  if(!inWin)return {warn:false, text:'', title:''};
+  T=T||{};
+  var quoteAt=String(T.quote_at||T.generated_at||'');
+  var fresh=false, ageMin=null;
+  if(T.intraday && quoteAt){
+    var tm=Date.parse(quoteAt.replace(' ','T')+'+08:00');
+    if(isFinite(tm)){ ageMin=(ms-tm)/60000; fresh=(ageMin<=15); }
+  }
+  if(fresh)return {warn:false, text:'', title:''};
+  var hm=quoteAt?quoteAt.slice(11,16):'--:--';
+  return {warn:true, text:'盘中模型未更新 '+hm,
+    title:'交易时段超过 15 分钟未收到最新盘中重算快照（最近 '+hm+'）；可能是集合竞价报价不足、调度异常或推送失败，请查看 logs/ALERTS.log。'};
+}
 function renderRec(){
   var R=S.rec||{}, T=R.today||{}, G=T.gate||{}, St=R.stats||{}, Rg=T.regime||{};
   var picks=(T.picks||[]).slice().sort(function(a,b){return (a.tier==='core'?0:1)-(b.tier==='core'?0:1)||(a.rank||99)-(b.rank||99);});
@@ -1176,6 +1193,8 @@ function renderRec(){
   var isIntra=!!(T.intraday||T.kind==='intraday');
   var recStamp2=String(T.quote_at||T.generated_at||'');
   var recTag=isIntra?('盘中重算 '+(recStamp2?recStamp2.slice(11,16):'—')+' · 价格实时'):((T.generated_at?String(T.generated_at).slice(11,16):'—')+'模型 · 价格实时');
+  var recFresh=intradayFreshInfo(T);
+  var recWarn=recFresh.warn?('<span class="pill smallpill recwarn" style="margin-left:6px;background:#5a2a12;color:#ffb37a;border-color:#a85a24" title="'+esc(recFresh.title)+'">'+esc(recFresh.text)+'</span>'):'';
   var pr=show.map(function(p){
     var q=S.q[p.code]||{}, price=q.p||p.close, chg=q.chg!=null?q.chg:null;
     var tier=p.tier==='core'?'核心':'观察', tc=p.tier==='core'?'core':'watch';
@@ -1199,7 +1218,7 @@ function renderRec(){
     ipoHtml='<b>新股日历</b><span><b class="up">'+esc(up1.d.slice(5))+' '+esc(up1.n)+'</b> '+esc(up1.t)+rel(up1.d)+'</span>'+(up2?'<span>'+esc(up2.d.slice(5))+' '+esc(up2.n)+' '+esc(up2.t)+'</span>':'');
   }
   $('reccard').innerHTML=
-    '<div class="chead"><div class="ctitle" role="button" tabindex="0" data-kpi="recstats" title="点击看回测口径与全部推荐">参谋推荐 · 自动跟踪 <span class="csub">'+((T.summary&&T.summary.core)||0)+'核心 / '+((T.summary&&T.summary.watch)||0)+'观察 · '+esc(recTag)+'</span></div><div class="chright"><span class="pill smallpill">环境 '+esc(Rg.label||'—')+' · 仓位≤'+esc(Rg.total_pos_cap!=null?Rg.total_pos_cap:'—')+'%</span></div></div>'+
+    '<div class="chead"><div class="ctitle" role="button" tabindex="0" data-kpi="recstats" title="点击看回测口径与全部推荐">参谋推荐 · 自动跟踪 <span class="csub">'+((T.summary&&T.summary.core)||0)+'核心 / '+((T.summary&&T.summary.watch)||0)+'观察 · '+esc(recTag)+'</span>'+recWarn+'</div><div class="chright"><span class="pill smallpill">环境 '+esc(Rg.label||'—')+' · 仓位≤'+esc(Rg.total_pos_cap!=null?Rg.total_pos_cap:'—')+'%</span></div></div>'+
     '<div class="plist">'+(pr||'<div class="observe">暂无推荐数据</div>')+'</div>'+
     '<div class="calrow" role="button" tabindex="0" data-kpi="recstats" title="点击看回测口径与全部推荐">'+statsHtml+'</div>';
 }
@@ -1984,7 +2003,7 @@ function boot(){
   document.addEventListener('visibilitychange',function(){ if(!document.hidden){ tickQuotes(false); if(isTradingNow())tickMinute(); } });
   window.addEventListener('online',function(){ tickQuotes(false); tickMinute(); pullWatchTick(); });
   /* 调试/自检接口（不影响界面） */
-  window.__V5={state:S,refresh:function(){tickQuotes(false).then(tickMinute);},render:renderAll,openSheet:openSheet,openStock:openStock,openKpi:openKpi,refreshSheet:refreshSheetQuotes,sheetBack:sheetBack,closeSheet:closeSheet,watchPull:watchPull,pushWatch:pushWatch,_threshold:detectThresholdEvents,_snapshot:computeSnapshot,speak:function(t){speakText(t);},getSpeech:function(){return {supported:ttsSupported(),on:S.voiceOn,last:S.lastSpeech.slice(),err:S.voiceErr,busy:S.voiceBusy};},get:function(){return {stocks:S.stocks.length,quotes:Object.keys(S.q).length,quoteOk:S.quoteOk,source:S.source,metaUpdated:S.metaUpdated,watchUpdated:S.watchUpdated,watchV:S.watch&&S.watch.v,watchDirty:S.watchDirty,watchErr:S.watchErr,recGenerated:S.recGenerated,minutePts:S.minute&&S.minute.pts?S.minute.pts.length:0,minuteSource:S.source.minute,live:liveState(),lastQuoteAt:S.lastQuoteAt,lastMinuteAt:S.lastMinuteAt,idx:S.idx,events:S.events.slice(0,4),sheet:S.sheet&&S.sheet.mode,voiceOn:S.voiceOn,lastSpeech:S.lastSpeech.slice(-5),prevAmountYi:S.prevAmountYi,prevAmountDate:S.prevAmountDate,snap:S.lastSnap?{n:S.lastSnap.n,up:S.lastSnap.up,down:S.lastSnap.down,amountYi:S.lastSnap.amountYi,totalCap:S.lastSnap.totalCap,floatCap:S.lastSnap.floatCap,median:S.lastSnap.median,temp:S.lastSnap.temp,inds:S.lastSnap.inds.length}:null};}};
+  window.__V5={state:S,intradayFreshInfo:intradayFreshInfo,refreshProduction:refreshProduction,refresh:function(){tickQuotes(false).then(tickMinute);},render:renderAll,openSheet:openSheet,openStock:openStock,openKpi:openKpi,refreshSheet:refreshSheetQuotes,sheetBack:sheetBack,closeSheet:closeSheet,watchPull:watchPull,pushWatch:pushWatch,_threshold:detectThresholdEvents,_snapshot:computeSnapshot,speak:function(t){speakText(t);},getSpeech:function(){return {supported:ttsSupported(),on:S.voiceOn,last:S.lastSpeech.slice(),err:S.voiceErr,busy:S.voiceBusy};},get:function(){return {stocks:S.stocks.length,quotes:Object.keys(S.q).length,quoteOk:S.quoteOk,source:S.source,metaUpdated:S.metaUpdated,watchUpdated:S.watchUpdated,watchV:S.watch&&S.watch.v,watchDirty:S.watchDirty,watchErr:S.watchErr,recGenerated:S.recGenerated,minutePts:S.minute&&S.minute.pts?S.minute.pts.length:0,minuteSource:S.source.minute,live:liveState(),lastQuoteAt:S.lastQuoteAt,lastMinuteAt:S.lastMinuteAt,idx:S.idx,events:S.events.slice(0,4),sheet:S.sheet&&S.sheet.mode,voiceOn:S.voiceOn,lastSpeech:S.lastSpeech.slice(-5),prevAmountYi:S.prevAmountYi,prevAmountDate:S.prevAmountDate,snap:S.lastSnap?{n:S.lastSnap.n,up:S.lastSnap.up,down:S.lastSnap.down,amountYi:S.lastSnap.amountYi,totalCap:S.lastSnap.totalCap,floatCap:S.lastSnap.floatCap,median:S.lastSnap.median,temp:S.lastSnap.temp,inds:S.lastSnap.inds.length}:null};}};
   if(location.search.indexOf('debug')>=0){
     setTimeout(function(){
       var g=window.__V5.get(),de=document.documentElement;
