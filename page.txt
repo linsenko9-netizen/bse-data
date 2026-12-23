@@ -435,18 +435,23 @@ function refreshProduction(){
     });
   }
   function loadRecLive(){
-    return trySlot(recSlotKeys(4),0).then(function(ok){
-      if(ok)return true;
-      return loadScript(RAW_REC+'?t='+t,5000).then(function(ok2){
-        if(ok2 && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
-        return loadScript(LIVE_REC+'?t='+t,5000).then(function(ok3){
-          if(ok3 && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
-          return loadScript(BASE+'data_rec.js?t='+t,6000).then(function(ok4){
-            if(ok4 && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
-            return false;
+    var dw=new Date(), wd=dw.getDay(), mm=dw.getHours()*60+dw.getMinutes();
+    var skipSlots=(wd===0||wd===6||mm<555); /* 盘前/周末没有当日盘中槽位，直接读收盘快照，避免空等4个槽位 */
+    function loadBaseRec(){
+      return loadScript(BASE+'data_rec.js?t='+t,6000).then(function(okB){
+        if(okB && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
+        return loadScript(RAW_REC+'?t='+t,5000).then(function(ok2){
+          if(ok2 && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
+          return loadScript(LIVE_REC+'?t='+t,5000).then(function(ok3){
+            return !!(ok3 && window.BSE_REC && adoptRec(window.BSE_REC));
           });
         });
       });
+    }
+    if(skipSlots)return loadBaseRec();
+    return trySlot(recSlotKeys(4),0).then(function(ok){
+      if(ok)return true;
+      return loadBaseRec();
     });
   }
   return Promise.allSettled([
@@ -1922,10 +1927,11 @@ function manualRefresh(){
     if(!S.busy||tries<=0)return Promise.resolve();
     return new Promise(function(r){ setTimeout(r,200); }).then(function(){ return waitQuoteIdle(tries-1); });
   }
+  function cap(p,ms){ return Promise.race([Promise.resolve(p).catch(function(){return false;}), new Promise(function(r){ setTimeout(function(){ r(false); },ms); })]); }
   var pData=refreshProduction(true);
   var pQuote=waitQuoteIdle(25).then(function(){ return tickQuotes(false); }).then(function(){ return S.quoteOk&&Date.now()-S.lastQuoteAt<15000; }).catch(function(){ return false; });
-  var pMin=tickMinute().then(function(){ return !!(S.minute&&S.minute.pts&&S.minute.pts.length); }).catch(function(){ return false; });
-  var pWatch=ensureToken().then(function(ok){ if(ok)return watchPull(); refreshWatch(); return Promise.resolve(); }).catch(function(){ return false; });
+  var pMin=cap(tickMinute().then(function(){ return !!(S.minute&&S.minute.pts&&S.minute.pts.length); }),7000);
+  var pWatch=cap(ensureToken().then(function(ok){ if(ok)return watchPull(); refreshWatch(); return Promise.resolve(); }),7000);
   return Promise.all([pData,pQuote,pMin,pWatch]).then(function(rs){
     var pd=rs[0]||{}, qok=!!rs[1];
     renderAll();
