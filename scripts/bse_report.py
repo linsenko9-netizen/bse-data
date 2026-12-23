@@ -348,13 +348,21 @@ def build(d, mainflow=None, lastwave=None, history=None, ctx=None, wave_ctx=None
     if lastwave and (lastwave.get('zt') or lastwave.get('surge')) and not (zt or sg):
         lz, ls = (lastwave.get('zt') or []), (lastwave.get('surge') or [])
         weak = [z['name'] for z in ls if z.get('grade') == 'C']
-        bkmax = max(((z.get('hybk') or z.get('bk') or '未分类') for z in lz + ls),
-                    key=lambda b: sum(1 for z in lz + ls if (z.get('hybk') or z.get('bk')) == b))
-        cnt = sum(1 for z in lz + ls if (z.get('hybk') or z.get('bk')) == bkmax)
-        hl.append('最近一波（%s）%d 只：主线 %s 占 %d 只；%s%s。'
-                  % (esc(lastwave.get('date', '')), len(lz) + len(ls), esc(bkmax), cnt,
-                     ('%s 为无催化 C 级' % esc('、'.join(weak))) if weak else '',
-                     '；两只 30% 涨停封单分别排行业第 12、13 位，属板块尾部' if cnt >= 3 else ''))
+        items = lz + ls
+        named = [z.get('hybk') or z.get('bk') for z in items if (z.get('hybk') or z.get('bk'))]
+        if named:
+            bkmax = max(named, key=lambda b: named.count(b))
+            cnt = named.count(bkmax)
+            tail = ('%s 为无催化 C 级' % esc('、'.join(weak))) if weak else ''
+            if cnt >= 3:
+                tail += '；两只 30% 涨停封单分别排行业第 12、13 位，属板块尾部'
+            hl.append('最近一波（%s）%d 只：主线 %s 占 %d 只%s。'
+                      % (esc(lastwave.get('date', '')), len(items), esc(bkmax), cnt,
+                         ('；' + tail) if tail else ''))
+        else:
+            tail = ('%s 为无催化 C 级' % esc('、'.join(weak))) if weak else '仅作个股层面回顾'
+            hl.append('最近一波（%s）%d 只：板块归类缺失，%s。'
+                      % (esc(lastwave.get('date', '')), len(items), tail))
     hl = hl[:4]
     top3 = '<div class="top3"><h4>今日重点</h4><ol>%s</ol></div>' % ''.join('<li>%s</li>' % h for h in hl)
     # 用户长期口径：每节必须先给一句通俗结论（人话），再给数据/图表
