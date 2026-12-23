@@ -290,6 +290,10 @@ html.fs-pseudo .main{padding:4px}
 'use strict';
 var BOOT=window.__V5_BOOT__||{};
 var BASE='https://wcn68hbmy91c.doubao.link/app/app_17kk8pmy1bf/';
+/* v136：盘中快照国内托管优先，GitHub 只做兜底 */
+var REC_BASE='https://wcn68hbmy91c.doubao.link/app/app_17mgj0qf1k2/';
+var DOM_REC=REC_BASE+'latest.js';
+var DOM_SLOT=REC_BASE+'rec_live/';
 var LIVE_REC='https://cdn.jsdelivr.net/gh/linsenko9-netizen/bse-data@main/data_rec.js';
 var RAW_REC='https://raw.githubusercontent.com/linsenko9-netizen/bse-data/main/data_rec.js';
 var RAW_SLOT='https://raw.githubusercontent.com/linsenko9-netizen/bse-data/main/rec_live/';
@@ -422,36 +426,72 @@ function refreshProduction(){
       }).catch(function(){return false;});
     });
   }
-  function trySlot(keys,idx){
+  function domFresh(L){
+    /* 国内 latest.js 只在「今日 + 12分钟内」直接采用；过旧或昨日则走槽位/GitHub，避免旧快照挡住新快照 */
+    if(!L||!L.today)return false;
+    var d=String(L.today.date||''), todayBj=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+    if(d!==todayBj)return false;
+    var gen=String(L.today.generated_at||'').replace(' ','T')+'+08:00';
+    var age=(Date.now()-new Date(gen).getTime())/1000;
+    return isFinite(age) && age>=-60 && age<=12*60;
+  }
+  function trySlot(keys,idx,useDom){
     if(idx>=keys.length)return Promise.resolve(false);
-    try{window.BSE_REC_LIVE=undefined;}catch(e){}
-    return loadScript(RAW_SLOT+keys[idx]+'.js?t='+Date.now(),3500).then(function(ok){
-      var L=window.BSE_REC_LIVE;
-      if(ok&&adoptCompact(L))return true;
-      return slotViaApi(keys[idx]).then(function(ok2){
-        if(ok2)return true;
-        return trySlot(keys,idx+1);
+    var key=keys[idx];
+    function ghFallback(){
+      try{window.BSE_REC_LIVE=undefined;}catch(e){}
+      return loadScript(RAW_SLOT+key+'.js?t='+Date.now(),3500).then(function(ok){
+        var L=window.BSE_REC_LIVE;
+        if(ok&&adoptCompact(L))return true;
+        return slotViaApi(key).then(function(ok2){
+          if(ok2)return true;
+          return trySlot(keys,idx+1,false);
+        });
       });
-    });
+    }
+    function domSlot(){
+      if(!useDom)return ghFallback();
+      try{window.BSE_REC_LIVE=undefined;}catch(e){}
+      return loadScript(DOM_SLOT+key+'.js?t='+Date.now(),3000).then(function(okD){
+        if(okD&&adoptCompact(window.BSE_REC_LIVE))return true;
+        return ghFallback();
+      });
+    }
+    return domSlot();
   }
   function loadRecLive(){
     var dw=new Date(), wd=dw.getDay(), mm=dw.getHours()*60+dw.getMinutes();
     var skipSlots=(wd===0||wd===6||mm<555); /* 盘前/周末没有当日盘中槽位，直接读收盘快照，避免空等4个槽位 */
     function loadBaseRec(){
-      return loadScript(BASE+'data_rec.js?t='+t,6000).then(function(okB){
-        if(okB && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
-        return loadScript(RAW_REC+'?t='+t,5000).then(function(ok2){
-          if(ok2 && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
-          return loadScript(LIVE_REC+'?t='+t,5000).then(function(ok3){
-            return !!(ok3 && window.BSE_REC && adoptRec(window.BSE_REC));
+      /* 国内完整快照优先 → 主站快照 → GitHub raw → jsDelivr 兜底 */
+      return loadScript(REC_BASE+'data_rec.js?t='+t,6000).then(function(okDom){
+        if(okDom && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
+        return loadScript(BASE+'data_rec.js?t='+t,6000).then(function(okB){
+          if(okB && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
+          return loadScript(RAW_REC+'?t='+t,5000).then(function(ok2){
+            if(ok2 && window.BSE_REC && adoptRec(window.BSE_REC)) return true;
+            return loadScript(LIVE_REC+'?t='+t,5000).then(function(ok3){
+              return !!(ok3 && window.BSE_REC && adoptRec(window.BSE_REC));
+            });
           });
         });
       });
     }
     if(skipSlots)return loadBaseRec();
-    return trySlot(recSlotKeys(4),0).then(function(ok){
-      if(ok)return true;
-      return loadBaseRec();
+    function domLatest(){
+      try{window.BSE_REC_LIVE=undefined;}catch(e){}
+      return loadScript(DOM_REC+'?t='+t,4000).then(function(okD){
+        var L=window.BSE_REC_LIVE;
+        if(okD&&domFresh(L)&&adoptCompact(L))return 'fresh';
+        return okD?'stale':'fail';
+      });
+    }
+    return domLatest().then(function(st){
+      if(st==='fresh')return true;
+      return trySlot(recSlotKeys(4),0,st!=='fail').then(function(ok2){
+        if(ok2)return true;
+        return loadBaseRec();
+      });
     });
   }
   return Promise.allSettled([
