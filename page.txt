@@ -287,6 +287,116 @@ html.fs-pseudo .main{padding:4px}
 .kpitbl td b{color:#e8f3ff}
 .kpi2col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:760px){.sdgrid{grid-template-columns:repeat(3,1fr)}.sdmain{grid-template-columns:1fr}.kpi2col{grid-template-columns:1fr}}
+
+/* ===== v138 首页滚动版式：左侧整栏上下滑，右栏自选&关注放大满高、列表内滚 ===== */
+.main{grid-template-columns:minmax(0,1fr) 372px;gap:6px;padding:4px}
+.leftcol{display:flex;flex-direction:column;gap:4px;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding-right:3px;scrollbar-width:thin;scrollbar-color:#2c5b84 #091727;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.leftcol::-webkit-scrollbar{width:7px}
+.leftcol::-webkit-scrollbar-track{background:#091727;border-radius:4px}
+.leftcol::-webkit-scrollbar-thumb{background:#2c5b84;border-radius:4px}
+.leftcol>.kpirow{flex:0 0 150px;height:150px;grid-template-rows:repeat(2,minmax(0,1fr))}
+.leftcol>.chartrow{flex:0 0 222px;height:222px}
+.leftcol>.indcard{flex:0 0 112px;height:112px}
+.leftcol>.listrow{flex:0 0 212px;height:212px}
+.leftcol>.moved{flex:0 0 auto}
+.leftcol>.eventcard{margin-top:2px}
+.rightcol{display:flex;height:100%;min-height:0;min-width:0}
+.rightcol .holdcard{height:100%;width:100%}
+.scrollend{height:22px;flex:0 0 22px;display:flex;align-items:center;justify-content:center;font-size:8px;color:#5f7c98;white-space:nowrap}
+.holdcard{padding:8px 10px 7px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.holdcard .chead{height:22px;flex:0 0 auto}
+.holdcard .ctitle{font-size:13px}
+.holdcard .ctitle .csub{font-size:9px}
+.holdcard .chright{font-size:9px}
+.holdcard .hsummary{font-size:10px;margin-top:1px}
+.listblock{display:flex;flex-direction:column;min-height:0}
+.selfblock{flex:0 0 auto;margin-top:5px}
+.watchblock{flex:1 1 auto;margin-top:6px;min-height:0}
+.blockhead{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#ffcf7a;font-weight:700;padding:2px 0 4px;flex:0 0 auto;white-space:nowrap}
+.blockhead em{font-style:normal;font-size:9px;color:#48dba6;font-weight:400;margin-left:3px}
+.scrollhint{font-size:9px;color:#7e9bb7;font-weight:400}
+.colhead2,.srow2{display:grid;grid-template-columns:1.05fr .8fr 1.45fr;gap:6px;align-items:center}
+.colhead2{font-size:9px;color:#708aa4;padding:2px 0 3px;border-bottom:1px solid #193149;flex:0 0 auto;white-space:nowrap}
+.srow2{height:46px;border-bottom:1px solid rgba(28,53,79,.5);flex:0 0 auto;cursor:pointer}
+.srow2:hover,.ogrow2:hover{background:rgba(45,100,155,.22)}
+.srow2:active,.ogrow2:active{background:rgba(52,118,180,.30)}
+.s-name{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.s-name b{font-size:13px;color:#eef6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-name span{font-size:9px;color:#7893ad}
+.s-pc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;white-space:nowrap}
+.sp{font-size:13px;color:#e3effb}
+.sc{font-size:11px}
+.s-alert{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.al{font-size:10px;color:#9ab2c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.al.warn{color:#ffc06b}
+.al b{color:inherit;font-size:10px}
+.s-alert .wtag{font-size:9px;text-align:center;border-radius:2px;line-height:1.35;padding:0 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.self-scroll{overflow-y:auto;min-height:0;flex:0 1 auto;max-height:368px;scrollbar-width:thin;scrollbar-color:#2c5b84 #091727;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.watch-scroll{overflow-y:auto;min-height:0;flex:1 1 auto;scrollbar-width:thin;scrollbar-color:#2c5b84 #091727;padding-right:1px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.self-scroll::-webkit-scrollbar,.watch-scroll::-webkit-scrollbar{width:6px}
+.self-scroll::-webkit-scrollbar-thumb,.watch-scroll::-webkit-scrollbar-thumb{background:#2c5b84;border-radius:3px}
+.watch-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:0;align-content:start}
+.ogrow2{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;height:45px;border-bottom:1px solid rgba(28,53,79,.4);min-width:0;cursor:pointer}
+.ogn2{display:flex;flex-direction:column;line-height:1.22;min-width:0}
+.ogn2 b{font-size:12px;color:#e3effb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ogn2 span{font-size:9px;color:#7893ad}
+.opc2{display:flex;flex-direction:column;align-items:flex-end;line-height:1.22;white-space:nowrap}
+.op{font-size:12px;color:#d4e4f4}
+.oc{font-size:10.5px}
+.holdfoot{margin-top:auto;padding-top:5px;border-top:1px solid #193149;display:flex;justify-content:space-between;gap:6px;font-size:8.5px;color:#7896b1;white-space:nowrap;flex:0 0 auto;overflow:hidden}
+/* 移到榜单下方的两个全宽卡片 */
+.moved{padding:8px 12px 9px;flex:0 0 auto}
+.moved .chead{height:24px}
+.moved .ctitle{font-size:12px}
+.moved .csub,.moved .chright{font-size:9px}
+.voice-pill{display:inline-flex;align-items:center;gap:4px;font-size:8.5px;color:#8ef3cf;border:1px solid #1e6b52;background:#0b2a22;border-radius:9px;padding:1px 7px;margin-left:4px;white-space:nowrap;font-weight:400}
+.vdot{width:5px;height:5px;border-radius:50%;background:#2fe3a2;box-shadow:0 0 5px #2fe3a2;display:inline-block}
+.moved .elist{margin-top:3px}
+.moved .erow{gap:8px;height:31px;font-size:12px;flex:0 0 auto}
+.moved .et{font-size:10px;width:38px;flex:0 0 38px}
+.moved .eb{font-size:9.5px;width:40px;flex:0 0 40px;padding:1px 5px;line-height:1.25}
+.moved .etx{font-size:12px;color:#d7e6f4;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eact{font-size:9px;color:#6585a3;flex:0 0 auto}
+.moved .plist{margin-top:3px}
+.moved .prow{grid-template-columns:42px 1.5fr .72fr .74fr .9fr 1.35fr;gap:8px;height:30px;font-size:11.5px;flex:0 0 auto}
+.moved .pt{font-size:9.5px;padding:0 4px;line-height:1.35}
+.moved .pn b{font-size:12.5px}
+.moved .pn span{font-size:9.5px}
+.moved .pp,.moved .pe{font-size:12.5px}
+.moved .px5{font-size:11.5px}
+.moved .pm{font-size:10.5px}
+.moved .calrow{margin-top:4px;padding-top:5px;border-top:1px solid #193149;font-size:9.5px}
+.moved .calrow b{font-size:9.5px}
+@media (max-width:1180px){
+  .main{grid-template-columns:minmax(0,1fr) 340px;gap:5px}
+  .holdcard{padding:7px 8px 6px}
+  .holdcard .chead{height:20px}
+  .holdcard .ctitle{font-size:12px}
+  .holdcard .ctitle .csub,.holdcard .chright{font-size:8.5px}
+  .holdcard .hsummary{font-size:9.5px}
+  .selfblock{margin-top:4px}
+  .blockhead{padding:1px 0 3px;font-size:10px}
+  .blockhead em,.scrollhint{font-size:8.5px}
+  .colhead2{padding:1px 0 2px;font-size:8.5px}
+  .srow2{height:43px}
+  .self-scroll{max-height:344px}
+  .s-name b,.sp{font-size:12px}
+  .sc{font-size:10.5px}
+  .s-name span{font-size:8.5px}
+  .al,.al b{font-size:9.5px}
+  .s-alert .wtag{font-size:8.5px}
+  .watchblock{margin-top:4px}
+  .ogrow2{height:41px}
+  .ogn2 b{font-size:11.5px}
+  .ogn2 span{font-size:8.5px}
+  .op{font-size:11.5px}
+  .oc{font-size:10px}
+  .holdfoot{font-size:8px}
+  .moved .prow{gap:5px;grid-template-columns:38px 1.4fr .7fr .72fr .85fr 1.25fr}
+  .moved .pn b,.moved .pp,.moved .pe{font-size:11.5px}
+  .moved .px5{font-size:10.5px}
+  .moved .pm{font-size:10px}
+}
 </style></head>
 <body>
 <header class="topbar">
@@ -305,7 +415,7 @@ html.fs-pseudo .main{padding:4px}
 <button id="fsExit" title="退出全屏">退出全屏</button>
 <button id="fsRefresh" title="强制刷新全盘数据：日快照 / 盘中参谋 / 自选&关注 / 实时行情 / 分时"><span id="fsRefreshTxt">刷新数据</span></button>
 <main class="main">
-  <div class="leftcol">
+  <div class="leftcol" id="leftcol">
     <section class="kpirow" id="kpirow"></section>
     <div class="chartrow">
       <div class="card chartcard" role="button" tabindex="0" data-stock="899050" title="点击看北证50日K详情"><div class="chead"><div class="ctitle">北证50 分时走势 <span class="csub" id="chartSub">1分钟 · 腾讯直连</span></div><div class="chstats" id="chartStats"></div></div><div class="chartwrap" id="chartWrap"></div></div>
@@ -313,12 +423,13 @@ html.fs-pseudo .main{padding:4px}
     </div>
     <section class="card indcard"><div class="chead"><div class="ctitle">北交所 22 个一级行业温度 <span class="csub">按涨跌幅着色 · 涨家数/总数</span></div><div class="indnews" id="indNews" role="button" tabindex="0" data-kpi="news" title="点击看22个行业温度明细"></div><div class="chright legend" id="indHead"></div></div><div class="igrid" id="igrid"></div></section>
     <section class="listrow" id="listrow"></section>
+    <section class="card eventcard moved" id="eventcard"></section>
+    <section class="card reccard moved" id="reccard"></section>
+    <div class="scrollend">— 已到底：榜单 → 盘中异动 → 参谋推荐 · 左侧整栏可上下滑动 —</div>
   </div>
-  <div class="rightcol">
+  <aside class="rightcol">
     <section class="card holdcard" id="holdcard"></section>
-    <section class="card eventcard" id="eventcard"></section>
-    <section class="card reccard" id="reccard"></section>
-  </div>
+  </aside>
 </main>
 <div id="toast"></div>
 <div id="sheet" class="sheet" aria-hidden="true"><div class="sheetbox" id="sheetBox"></div></div>
@@ -1180,7 +1291,7 @@ function renderLists(){
     card('six','换手率榜','TOP6','blue',t,'turn','前6均值 <b>'+fx(avgTurn,1)+'%</b>');
 }
 
-/* ============ 渲染：自选股 & 关注 ============ */
+/* ============ 渲染：自选股 & 关注（v138 右栏放大满高，全部列出，各自内部滚动） ============ */
 function renderSelf(){
   var W=S.watch||{list:[],top:[],alerts:[]};
   var stMap={}; S.stocks.forEach(function(x){stMap[x.c]=x;});
@@ -1192,36 +1303,37 @@ function renderSelf(){
   function qOf(c){return S.q[c]||{p:0,chg:0};}
   function nm(c){var m=stMap[c];return (m&&m.n)||('股票'+c);}
   var aUp=0,aDn=0; top.forEach(function(c){var q=qOf(c);if(q.chg>0)aUp++;else if(q.chg<0)aDn++;});
-  var rows=top.slice(0,5).map(function(c){
+  var rows=top.map(function(c){
     var q=qOf(c), a=alerts[c], line=a&&a.lines&&a.lines[0]?a.lines[0]:null;
-    var alertHTML='<span class="wa">无预警线</span>', tag='<span class="wtag nt">—</span>';
+    var alertHTML='<span class="al none">无预警线</span>', tag='<span class="wtag nt">—</span>';
     if(line){
       var lv=num(line.v)||0, below=lv>0&&q.p<lv, dist=lv>0?(q.p-lv)/lv*100:0;
-      alertHTML='<div class="wa">预警 '+fx(lv)+' <b class="'+(below?'amber':'flat')+'">'+(below?'已破 ':'上方 ')+pct(dist)+'</b></div>';
+      alertHTML='<span class="al warn">预警 '+fx(lv)+' · <b>'+(below?'已破 ':'上方 ')+pct(dist)+'</b></span>';
       tag='<span class="wtag '+(below?'bt':'at')+'" title="'+esc(line.t||'')+'">'+esc(line.t||'')+'</span>';
     }
-    return '<div class="wrow" role="button" tabindex="0" data-stock="'+esc(c)+'" title="点击看 '+esc(nm(c))+' 日K详情"><div class="wn"><b>'+esc(nm(c))+'</b></div><div class="wpc"><span class="wp">'+fx(q.p)+'</span><b class="wc '+cl(q.chg)+'">'+pct(q.chg)+'</b></div>'+alertHTML+tag+'</div>';
+    return '<div class="srow2" role="button" tabindex="0" data-stock="'+esc(c)+'" title="点击看 '+esc(nm(c))+' 日K详情"><div class="s-name"><b>'+esc(nm(c))+'</b><span>'+esc(c)+'</span></div><div class="s-pc"><b class="sp">'+fx(q.p)+'</b><b class="sc '+cl(q.chg)+'">'+pct(q.chg)+'</b></div><div class="s-alert">'+alertHTML+tag+'</div></div>';
   }).join('');
-  var restShow=rest.slice(0,10);
-  var orows=restShow.map(function(c){
+  var orows=rest.map(function(c){
     var q=qOf(c);
-    return '<div class="ogrow" role="button" tabindex="0" data-stock="'+esc(c)+'" title="点击看 '+esc(nm(c))+' 日K详情"><span class="ogn">'+esc(nm(c))+'</span><span class="ogp">'+fx(q.p)+'</span><b class="ogc '+cl(q.chg)+'">'+pct(q.chg)+'</b></div>';
+    return '<div class="ogrow2" role="button" tabindex="0" data-stock="'+esc(c)+'" title="点击看 '+esc(nm(c))+' 日K详情"><div class="ogn2"><b>'+esc(nm(c))+'</b><span>'+esc(c)+'</span></div><div class="opc2"><b class="op">'+fx(q.p)+'</b><b class="oc '+cl(q.chg)+'">'+pct(q.chg)+'</b></div></div>';
   }).join('');
-  var obs='';
-  var extra=[];
-  if(top.length>5)extra.push('自选还有 '+(top.length-5)+' 只见弹层');
-  if(rest.length>restShow.length)extra.push('关注还有 '+(rest.length-restShow.length)+' 只未显示');
-  if(extra.length)obs='<div class="observe" role="button" tabindex="0" data-sheet="self" title="点击管理全部自选/关注">'+esc(extra.join(' · '))+'</div>';
   var ls=liveState(), info=ls.info;
   var wv=(S.watch&&S.watch.v)||'—';
   var syncTxt=S.watchErr?('云端异常 · '+S.watchErr.slice(0,12)):(S.watchSyncing?'同步中…':(S.watchDirty?'待同步':'云端 v'+wv));
+  var prevSelf=$('selfScroll'), prevWatch=$('watchScroll');
+  var keepSelf=prevSelf?prevSelf.scrollTop:0, keepWatch=prevWatch?prevWatch.scrollTop:0;
   $('holdcard').innerHTML=
     '<div class="chead"><div class="ctitle" role="button" tabindex="0" data-sheet="self" title="点击管理全部自选/关注">自选股 &amp; 关注 <span class="csub" id="syncBar">'+esc(syncTxt)+(S.watchUpdated?' · '+esc(S.watchUpdated.slice(5,16)):'')+'</span></div><div class="chright csub">'+(S.source.watch==='cloud'?'云端已同步':(S.source.watch==='production'?'生产 watch.js':'本地快照'))+' · 时点 '+displayHm(ls.mode)+'</div></div>'+
     '<div class="hsummary"><span>自选股 <b>'+top.length+'只</b> 今日 <b class="up">'+aUp+'涨</b>/<b class="down">'+aDn+'跌</b></span><span>关注 <b>'+rest.length+'只</b> · 现价同步行情</span></div>'+
-    '<div class="shead"><span>自选股 '+top.length+'只</span><span>现价 / 今日</span><span>预警线 &amp; 状态</span><span>预警动作</span></div>'+
-    '<div class="srows">'+rows+'</div>'+
-    '<div class="whead"><span>关注 '+rest.length+'只</span><span>现价 / 今日 · 2列</span></div>'+
-    '<div class="wgrid">'+orows+'</div>'+obs;
+    '<div class="listblock selfblock"><div class="blockhead"><span>自选股 <b>'+top.length+'只</b> <em>'+(top.length?'全部显示':'')+'</em></span><span class="scrollhint">↕ 列表内可滑动</span></div>'+
+      '<div class="colhead2"><span>股票</span><span>现价 / 今日</span><span>预警线 &amp; 动作</span></div>'+
+      '<div class="self-scroll" id="selfScroll">'+(rows||'<div class="observe">还没有自选股，点标题管理</div>')+'</div></div>'+
+    '<div class="listblock watchblock"><div class="blockhead"><span>关注 <b>'+rest.length+'只</b> <em>'+(rest.length?'全部显示':'')+'</em></span><span class="scrollhint">↕ 列表内可滑动</span></div>'+
+      '<div class="watch-scroll" id="watchScroll"><div class="watch-grid">'+(orows||'<div class="observe">暂无关注</div>')+'</div></div></div>'+
+    '<div class="holdfoot"><span>自选 '+top.length+'只 · 关注 '+rest.length+'只 已全部列出</span><span>列表内可滑动 · 新增不挤弹层</span></div>';
+  var ns=$('selfScroll'), nw=$('watchScroll');
+  if(ns&&keepSelf)ns.scrollTop=keepSelf;
+  if(nw&&keepWatch)nw.scrollTop=keepWatch;
 }
 
 /* ============ 渲染：盘中异动 / 快讯 / 公告 ============ */
@@ -1255,12 +1367,13 @@ function renderEvents(){
   var evs=out;
   var er=evs.map(function(e){
     var ak=e.c?('data-stock="'+esc(e.c)+'" title="点击看个股详情"'):(e.ind?('data-ind="'+esc(e.ind)+'" title="点击看该行业成分股"'):(e.kpi?('data-kpi="'+esc(e.kpi)+'" title="点击看明细"'):'data-kpi="breadth" title="点击看涨跌明细"'));
-    return '<div class="erow" role="button" tabindex="0" '+ak+'><span class="et">'+esc(e.t)+'</span><span class="eb '+e.cls+'">'+esc(e.tag)+'</span><span class="etx">'+esc(e.text)+'</span></div>';
+    return '<div class="erow" role="button" tabindex="0" '+ak+'><span class="et">'+esc(e.t)+'</span><span class="eb '+e.cls+'">'+esc(e.tag)+'</span><span class="etx">'+esc(e.text)+'</span><span class="eact">明细 ›</span></div>';
   }).join('');
   var ls=liveState();
   var sub=ls.mode==='auction'?'竞价实时生成 · 5秒':(ls.mode==='live'?'实时生成 · 5秒':'收盘快照 · '+displayHm(ls.mode));
+  var vp=S.voiceOn?'<span class="voice-pill" title="盘中新触发的异动会语音播报"><span class="vdot"></span>语音播报</span>':'';
   $('eventcard').innerHTML=
-    '<div class="chead"><div class="ctitle">盘中异动 <span class="ctag orange">规则触发 '+evs.length+'条</span></div><div class="chright csub">'+sub+'</div></div>'+
+    '<div class="chead"><div class="ctitle">盘中异动 <span class="ctag orange">规则触发 '+evs.length+'条</span>'+vp+'</div><div class="chright csub">'+sub+' · 点击行看明细</div></div>'+
     '<div class="elist">'+er+'</div>';
 }
 
