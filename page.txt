@@ -401,7 +401,10 @@ html.fs-pseudo .main{padding:4px}
 
 /* ===== v139：关注摊两排 + 自选日K/5分简明判读（方向词+3格强度，原始分只进悬停/详情） ===== */
 .holdcard{padding:8px 10px 7px}
-.holdcard .chead{height:22px}
+.holdcard .chead{height:22px;gap:4px}
+.holdcard .ctitle{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;overflow:hidden}
+.holdcard .ctitle .csub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.holdcard .chright{flex:0 0 auto;white-space:nowrap;font-size:8.5px}
 .hsummary{align-items:center;gap:6px;font-size:9.5px;white-space:nowrap}
 .hsum-tr{font-size:9px;color:#8fa9c2;letter-spacing:.1px}
 .hsum-tr b{font-weight:700}.hsum-tr .sup{color:#ff5c66}.hsum-tr .sdn{color:#24d493}.hsum-tr .sfl{color:#ffd166}
@@ -1553,14 +1556,15 @@ function renderSelf(){
   }).join('');
   var ls=liveState(), info=ls.info;
   var wv=(S.watch&&S.watch.v)||'—';
-  var syncTxt=S.watchErr?('云端异常 · '+S.watchErr.slice(0,12)):(S.watchSyncing?'同步中…':(S.watchDirty?'待同步':'云端 v'+wv));
+  var syncTxt=S.watchErr?'同步异常':(S.watchSyncing?'同步中…':(S.watchDirty?'待同步':'云端 v'+wv));
+  var syncTitle=S.watchErr?('自选云端同步失败：'+S.watchErr+'；当前仍显示已有名单'):'自选名单同步状态';
   var prevSelf=$('selfScroll'), prevWatch=$('watchScroll');
   var keepSelf=prevSelf?prevSelf.scrollTop:0, keepWatch=prevWatch?prevWatch.scrollTop:0;
   var summaryTrend=(dvN||mvN)
     ?('日K <b class="sup">'+dvC.up+'↑</b><b class="sfl">'+dvC.flat+'→</b><b class="sdn">'+dvC.down+'↓</b> · 5分 <b class="sup">'+mvC.up+'↑</b><b class="sfl">'+mvC.flat+'→</b><b class="sdn">'+mvC.down+'↓</b>')
     :'K线判读读取中…';
   $('holdcard').innerHTML=
-    '<div class="chead"><div class="ctitle" role="button" tabindex="0" data-sheet="self" title="点击管理全部自选/关注">自选股 &amp; 关注 <span class="csub" id="syncBar">'+esc(syncTxt)+(S.watchUpdated?' · '+esc(S.watchUpdated.slice(5,16)):'')+'</span></div><div class="chright csub">'+(S.source.watch==='cloud'?'云端已同步':(S.source.watch==='production'?'生产 watch.js':'本地快照'))+' · 时点 '+displayHm(ls.mode)+'</div></div>'+
+    '<div class="chead"><div class="ctitle" role="button" tabindex="0" data-sheet="self" title="点击管理全部自选/关注"><span style="flex:0 0 auto">自选股 &amp; 关注</span><span class="csub" id="syncBar" title="'+esc(syncTitle)+'">'+esc(syncTxt)+(S.watchUpdated?' · '+esc(S.watchUpdated.slice(5,16)):'')+'</span></div><div class="chright csub">'+(S.source.watch==='cloud'?'云端已同步':(S.source.watch==='production'?'生产 watch.js':'本地快照'))+' · 时点 '+displayHm(ls.mode)+'</div></div>'+
     '<div class="hsummary"><span>自选股 <b>'+top.length+'只</b> 今日 <b class="up">'+aUp+'涨</b>/<b class="down">'+aDn+'跌</b></span><span class="hsum-tr" title="日K/5分判读=方向词+3格强度，圆点越多越一致；不是涨跌预测">'+summaryTrend+'</span></div>'+
     '<div class="listblock selfblock"><div class="blockhead"><span>自选股 <b>'+top.length+'只</b> <em>全部显示</em></span><span class="scrollhint">方向+圆点=规则强度，非预测</span></div>'+
       '<div class="colhead"><span>股票</span><span>现价 / 今日</span><span>日K / 5分</span><span>预警线 &amp; 动作</span></div>'+
