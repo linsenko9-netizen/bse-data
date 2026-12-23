@@ -1851,6 +1851,7 @@ function maybeCloseSummary(forceSlot){
   var tag=isAM?'午盘':(silent&&sl.late?'收盘':'收盘');
   var ev={t:isAM?'11:30':'15:00',tag:tag,cls:'p0',kpi:'breadth',text:out.txt,say:out.say,silent:!!silent};
   addEvent(ev);
+  try{ renderEvents(); }catch(e){} /* 立即把收盘/午盘总结放到异动栏最上面，不等下一轮刷新 */
   return {slot:sl.slot,key:key,silent:!!silent,txt:out.txt,say:out.say};
 }
 
