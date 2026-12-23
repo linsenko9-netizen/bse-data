@@ -448,6 +448,56 @@ html.fs-pseudo .main{padding:4px}
  .s-alert .al{font-size:9px}.s-alert .wtag{font-size:8px;padding:0 3px}
  .watch-grid{gap:4px 3px}.owcell{height:47px}.own{font-size:10.5px}.owp{font-size:10px}.owc{font-size:9px}
 }
+
+/* ===== v140：自选 & 关注全部摊开（不折叠、不内滑；数量变多时整条右栏自然下滑） ===== */
+/* 只覆盖右栏 holdcard 的布局与字号，不改动左栏及其他模块 */
+@media (min-width:1181px){
+  .main{grid-template-columns:minmax(0,1fr) 392px}
+}
+.rightcol{display:block;overflow-y:auto;overflow-x:hidden;padding-right:3px;scrollbar-width:thin;scrollbar-color:#2c5b84 #091727}
+.rightcol::-webkit-scrollbar{width:7px}
+.rightcol::-webkit-scrollbar-thumb{background:#2c5b84;border-radius:4px}
+.rightcol .holdcard{height:auto;min-height:100%;overflow:visible;padding:9px 12px 8px}
+.holdcard .chead{height:24px}
+.holdcard .ctitle{font-size:14px}
+.holdcard .ctitle .csub{font-size:10px}
+.holdcard .chright{font-size:10px}
+.holdcard .hsummary{font-size:11px;margin-top:3px}
+.hsum-tr{font-size:10px}
+.selfblock{flex:0 0 auto;margin-top:5px}
+.watchblock{flex:0 0 auto;margin-top:6px}
+.selfblock .blockhead,.watchblock .blockhead{padding:1px 0 4px;font-size:11px}
+.selfblock .blockhead b,.watchblock .blockhead b{font-size:11px}
+.selfblock .blockhead em,.watchblock .blockhead em{font-style:normal;font-size:9px;color:#43dba3;background:rgba(20,80,62,.35);border:1px solid rgba(35,130,98,.55);padding:0 5px;border-radius:8px;margin-left:2px}
+.holdcard .scrollhint{font-size:9px;color:#7f99b3}
+.colhead{font-size:10px;padding:3px 4px 5px;grid-template-columns:82px 54px minmax(0,1fr) 112px;gap:6px;border-bottom:1px solid rgba(33,69,104,.55)}
+.self-scroll{overflow:visible;max-height:none;flex:0 0 auto;display:flex;flex-direction:column;gap:0;min-height:0}
+.srow2{flex:0 0 58px;height:58px;min-height:58px;max-height:none;grid-template-columns:82px 54px minmax(0,1fr) 112px;gap:6px;padding:0 4px;border-bottom:1px solid rgba(28,55,84,.55);border-radius:0}
+.srow2:last-child{border-bottom:none}
+.s-name b{font-size:14px}.s-name span{font-size:10px}
+.s-pc .sp{font-size:14px}.s-pc .sc{font-size:11px}
+.s-trend{gap:3px}
+.tp{font-size:10px}.td{font-size:11px}.tdots{font-size:7px}
+.s-alert{gap:3px;padding-left:7px}
+.s-alert .al{font-size:10.5px;line-height:1.28}
+.s-alert .al.none{color:#9ab2c9}
+.s-alert .al.none b{color:#c4d3e2;font-weight:600}
+.s-alert .wtag{font-size:9.5px;padding:1px 6px;line-height:1.35}
+.watch-scroll{overflow:visible;max-height:none;flex:0 0 auto;min-height:0;padding-right:0}
+.watch-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 6px}
+.owcell{height:56px;gap:2px;padding:3px 2px;border-radius:6px;background:linear-gradient(180deg,rgba(12,32,52,.85),rgba(8,23,40,.85))}
+.own{font-size:12px}.owp{font-size:11.5px}.owc{font-size:10.5px}
+.holdcard .holdfoot{padding-top:4px;font-size:9.5px;border-top:1px solid rgba(28,55,84,.55);margin-top:5px;display:flex;justify-content:space-between;gap:6px}
+@media (max-width:1180px){
+  .main{grid-template-columns:minmax(0,1fr) 344px}
+  .rightcol .holdcard{padding:8px 9px}
+  .holdcard .ctitle{font-size:12.5px}
+  .colhead,.srow2{grid-template-columns:74px 46px minmax(0,1fr) 98px;gap:4px}
+  .srow2{flex-basis:52px;height:52px;min-height:52px}
+  .s-name b{font-size:12.5px}.s-pc .sp{font-size:12.5px}.td{font-size:10px}.tp{font-size:9px}
+  .s-alert .al{font-size:9.5px}.s-alert .wtag{font-size:8.5px}
+  .watch-grid{gap:5px 4px}.owcell{height:50px}.own{font-size:11px}.owp{font-size:10.5px}.owc{font-size:9.5px}
+}
 </style></head>
 <body>
 <header class="topbar">
@@ -1535,7 +1585,7 @@ function renderSelf(){
   var dvC={up:0,down:0,'flat':0}, mvC={up:0,down:0,'flat':0}, dvN=0, mvN=0;
   var rows=top.map(function(c){
     var q=qOf(c), a=alerts[c], line=a&&a.lines&&a.lines[0]?a.lines[0]:null;
-    var alertHTML='<span class="al none">无预警线</span>', tag='<span class="wtag nt">未设</span>';
+    var alertHTML='<span class="al none"><span>预警线</span><b>未设置</b></span>', tag='';
     if(line){
       var lv=num(line.v)||0, below=lv>0&&q.p<lv, dist=lv>0?(q.p-lv)/lv*100:0;
       var distTxt=below?'已破 ':(lv>0?'上方 ':'') , distPct=pct(dist);
@@ -1566,12 +1616,12 @@ function renderSelf(){
   $('holdcard').innerHTML=
     '<div class="chead"><div class="ctitle" role="button" tabindex="0" data-sheet="self" title="点击管理全部自选/关注"><span style="flex:0 0 auto">自选股 &amp; 关注</span><span class="csub" id="syncBar" title="'+esc(syncTitle)+'">'+esc(syncTxt)+(S.watchUpdated?' · '+esc(S.watchUpdated.slice(5,16)):'')+'</span></div><div class="chright csub">'+(S.source.watch==='cloud'?'云端已同步':(S.source.watch==='production'?'生产 watch.js':'本地快照'))+' · 时点 '+displayHm(ls.mode)+'</div></div>'+
     '<div class="hsummary"><span>自选股 <b>'+top.length+'只</b> 今日 <b class="up">'+aUp+'涨</b>/<b class="down">'+aDn+'跌</b></span><span class="hsum-tr" title="日K/5分判读=方向词+3格强度，圆点越多越一致；不是涨跌预测">'+summaryTrend+'</span></div>'+
-    '<div class="listblock selfblock"><div class="blockhead"><span>自选股 <b>'+top.length+'只</b> <em>全部显示</em></span><span class="scrollhint">方向+圆点=规则强度，非预测</span></div>'+
+    '<div class="listblock selfblock"><div class="blockhead"><span>自选股 <b>'+top.length+'只</b> <em>全部展开</em></span><span class="scrollhint">方向+圆点=规则强度，非预测</span></div>'+
       '<div class="colhead"><span>股票</span><span>现价 / 今日</span><span>日K / 5分</span><span>预警线 &amp; 动作</span></div>'+
       '<div class="self-scroll" id="selfScroll">'+(rows||'<div class="observe">还没有自选股，点标题管理</div>')+'</div></div>'+
-    '<div class="listblock watchblock"><div class="blockhead"><span>关注 <b>'+rest.length+'只</b> <em>'+(rest.length?'两排摊开':'')+'</em></span><span class="scrollhint">↕ 超过10只内滑</span></div>'+
+    '<div class="listblock watchblock"><div class="blockhead"><span>关注 <b>'+rest.length+'只</b> <em>'+(rest.length?'全部摊开':'')+'</em></span><span class="scrollhint">全部展开 · 不折叠</span></div>'+
       '<div class="watch-scroll" id="watchScroll"><div class="watch-grid">'+(orows||'<div class="observe">暂无关注</div>')+'</div></div></div>'+
-    '<div class="holdfoot"><span>自选 '+top.length+'只 · 关注 '+rest.length+'只 已全部列出</span><span>↕ 列表内可滑动 · 新增不挤弹层</span></div>';
+    '<div class="holdfoot"><span>自选 '+top.length+'只 · 关注 '+rest.length+'只 已全部列出</span><span>全部展开 · 右栏整体可下滑</span></div>';
   var ns=$('selfScroll'), nw=$('watchScroll');
   if(ns&&keepSelf)ns.scrollTop=keepSelf;
   if(nw&&keepWatch)nw.scrollTop=keepWatch;
