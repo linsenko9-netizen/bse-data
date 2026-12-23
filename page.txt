@@ -816,6 +816,8 @@ function watchPull(){
         saveLocalDraft(); renderAll();
         if(S.sheet)renderSheet();
       }
+      var naAuto=ensureAutoAlertsForTop();
+      if(naAuto>0){ S.watchDirty=true; saveLocalDraft(); scheduleWatchPush(); renderAll(); if(S.sheet)renderSheet(); }
       return true;
     }).catch(function(e){ S.watchErr='拉取自选失败'; return false; });
 }
@@ -831,6 +833,7 @@ function pushWatch(){
     .then(function(meta){
       if(!meta.sha||!meta.content)throw new Error('没拿到云端文件');
       var latest=JSON.parse(b64decU(meta.content));
+      try{ ensureAutoAlertsForTop(); }catch(e){}
       var loc=S.watch||{};
       var doc=Object.assign({},latest,{
         v:Math.max(latest.v||0,loc.v||0)+1, boot:0, t:nowStr(), dev:'平板',
@@ -1585,23 +1588,20 @@ function renderSelf(){
   var aUp=0,aDn=0; top.forEach(function(c){var q=qOf(c);if(q.chg>0)aUp++;else if(q.chg<0)aDn++;});
   var dvC={up:0,down:0,'flat':0}, mvC={up:0,down:0,'flat':0}, dvN=0, mvN=0;
   var rows=top.map(function(c){
-    var q=qOf(c), a=alerts[c], line=a&&a.lines&&a.lines[0]?a.lines[0]:null, autoLine=!!(line&&line.src==='auto_ma20');
-    if(!line){
-      /* 没设预警线的自选：程序按 20 日均线自动设线（与云端 auto-alerts 同规则，手工线优先） */
-      var meta=stMap[c]||{}, tech=meta.tech||{}, m20=num(meta.ma20)||num(tech.ma20);
-      if(m20>0){
-        var above20=(typeof tech.above20==='boolean')?tech.above20:((q.p>0?q.p:(num(meta.bp)||0))>=m20);
-        line={v:m20,t:above20?'减半':'先减',src:'auto_ma20',rule:'20日均线'}; autoLine=true;
-      }
+    var q=qOf(c), a=alerts[c], line=a&&a.lines&&a.lines[0]?a.lines[0]:null, autoLine=!!(line&&isAutoAlert(line));
+    if(!line||autoLine){
+      /* 自选预警线：按最新日K的走势+波动自适应重算（与云端 auto-alerts 同规则，手工线优先） */
+      var alAuto=calcAutoAlert(c);
+      if(alAuto){ line=alAuto; autoLine=true; }
     }
     var alertHTML='<span class="al none"><span>预警线</span><b>未设置</b></span>', tag='';
     if(line){
       var lv=num(line.v)||0, below=lv>0&&q.p<lv, dist=lv>0?(q.p-lv)/lv*100:0;
       var distTxt=below?'已破 ':(lv>0?'上方 ':'') , distPct=pct(dist);
-      var srcTip=autoLine?'（程序按20日均线自动设线，手工线优先）':'';
+      var srcTip=autoLine?('（程序自适应：'+esc(line.rule||'')+'；手工线优先）'):'';
       alertHTML='<span class="al warn" title="现价 '+fx(q.p)+'，预警线 '+fx(lv)+'，'+(below?'已跌破':'距预警线')+' '+distPct+srcTip+'"><span>预警线 '+fx(lv)+'</span><b>'+(below?'已破 ':'上方 ')+distPct+'</b></span>';
       var action=String(line.t||'').replace(/^[\s0-9.\-−+]+/,'').trim(); if(!action)action='到线处理';
-      if(autoLine) tag='<span class="wtag nt" title="程序按20日均线自动设线（'+esc(line.rule||'')+'），手工设置的预警线优先">程序·'+esc(action)+'</span>';
+      if(autoLine) tag='<span class="wtag nt" title="程序自适应设线：'+esc(line.rule||'')+'；手工设置的预警线优先">程序·'+esc(action)+'</span>';
       else tag='<span class="wtag '+(below?'bt':'at')+'" title="到线动作：'+esc(action)+'">'+esc(action)+'</span>';
     }
     var ko=selfKlineObj(c), dv=calcVerdict('day',ko), mv=calcVerdict('m5',ko);
@@ -2394,6 +2394,49 @@ function renderNewsSheet(){
 
 function stockName(c){for(var i=0;i<S.stocks.length;i++)if(S.stocks[i].c===c)return S.stocks[i].n||c;return c;}
 function stockOf(c){for(var i=0;i<S.stocks.length;i++)if(S.stocks[i].c===c)return S.stocks[i];return null;}
+function isAutoAlert(a){return !!(a&&(String(a.src||'').indexOf('auto_')===0||(a.lines&&a.lines[0]&&String(a.lines[0].src||'').indexOf('auto_')===0)));}
+function clampNum(x,a,b){return Math.max(a,Math.min(b,x));}
+/* 程序自适应预警线：趋势定基准（强势10日线跟踪 / 震荡20日线 / 走弱反抽10日线），波动定缓冲（0.25×日均振幅，0.6%–1.8%），与云端 calc_auto_line 同规则 */
+function calcAutoAlert(c){
+  var st=stockOf(c); if(!st)return null;
+  var t=st.tech||{}, ma5=num(t.ma5)||0, ma10=num(t.ma10)||0, ma20=num(t.ma20)||num(st.ma20)||0, close=num(st.bp)||0;
+  if(!(ma20>0))return null;
+  var above=(typeof t.above20==='boolean')?t.above20:(close>=ma20);
+  var ampD=clampNum((num(t.amp20)||50)/20,1.2,6);
+  var buf=clampNum(0.25*ampD,0.6,1.8)/100;
+  var base, rule, action;
+  if(above){
+    action='减半';
+    if(ma5>0&&ma10>0&&close>=ma10&&ma5>ma10&&ma10>ma20){ base=ma10; rule='强势：10日线跟踪×（1−波动缓冲'+(buf*100).toFixed(2)+'%）'; }
+    else { base=ma20; rule='站上20日线：20日线防守×（1−波动缓冲'+(buf*100).toFixed(2)+'%）'; }
+    return {k:'stop',v:Math.round(base*(1-buf)*100)/100,t:action,src:'auto_adaptive',rule:rule,above20:true,d:t.d||''};
+  }
+  action='先减';
+  if(ma5>0&&ma10>0&&close>0&&ma10>close&&ma5<ma10&&ma10<ma20){ base=ma10; rule='走弱：反抽10日线先减（均线空头排列）'; }
+  else { base=ma20; rule='20日线下方：反抽20日线先减'; }
+  return {k:'stop',v:Math.round(base*100)/100,t:action,src:'auto_adaptive',rule:rule,above20:false,d:t.d||''};
+}
+function autoAlertItem(c){
+  var ln=calcAutoAlert(c); if(!ln)return null;
+  var st=stockOf(c)||{};
+  return {c:c,n:st.n||stockName(c),lines:[ln],note:'程序自适应：'+ln.rule+'（数据截至 '+(ln.d||'最近交易日')+' 收盘）；手工设置的预警线优先，不覆盖。',src:'auto_adaptive'};
+}
+function ensureAutoAlertFor(c){
+  ensureWatch(); var W=S.watch, c=String(c), arr=W.alerts||(W.alerts=[]), cur=null;
+  for(var i=0;i<arr.length;i++){if(arr[i]&&String(arr[i].c)===c){cur=arr[i];break;}}
+  if(cur&&cur.lines&&cur.lines.length&&!isAutoAlert(cur))return false; /* 手工线优先 */
+  var item=autoAlertItem(c); if(!item)return false;
+  var oldSig=cur?JSON.stringify(cur.lines||[]):'';
+  if(cur&&oldSig===JSON.stringify(item.lines)&&cur.src==='auto_adaptive'&&cur.note===item.note)return false;
+  if(cur){cur.n=item.n;cur.lines=item.lines;cur.note=item.note;cur.src='auto_adaptive';}
+  else{arr.push(item);}
+  return true;
+}
+function ensureAutoAlertsForTop(){
+  ensureWatch(); var top=(S.watch&&S.watch.top)||[], n=0;
+  top.forEach(function(c){if(ensureAutoAlertFor(c))n++;});
+  return n;
+}
 function setNav(v){
   var els=document.querySelectorAll('.nav .nv');
   for(var i=0;i<els.length;i++)els[i].classList.toggle('on',els[i].getAttribute('data-v')===v);
@@ -2519,6 +2562,7 @@ function renderAlertSheet(){
   var alerts={}; (W.alerts||[]).forEach(function(a){if(a&&a.c)alerts[String(a.c)]=a;});
   var rows=top.map(function(c){
     var q=S.q[c]||{p:0,chg:0}, a=alerts[c], line=a&&a.lines&&a.lines[0]?a.lines[0]:null;
+    if(!line&&(W.top||[]).indexOf(c)>=0)line=calcAutoAlert(c);
     var val=line&&num(line.v)?fx(line.v):'';
     return '<div class="alertrow"><div class="nm" role="button" tabindex="0" data-stock="'+esc(c)+'" title="点击看日K详情">'+esc(stockName(c))+'<span style="color:#7892ab;font-size:8px;margin-left:3px">'+esc(c)+'</span></div>'+
       '<span class="px" data-qc="'+c+'">'+fx(q.p)+'</span><b class="cg '+cl(q.chg)+'" data-qg="'+c+'">'+pct(q.chg)+'</b>'+
@@ -2526,7 +2570,7 @@ function renderAlertSheet(){
       '<div style="display:flex;gap:4px;justify-content:flex-end"><button class="shbtn add" data-act="save-alert" data-c="'+c+'">保存</button><button class="shbtn del" data-act="clear-alert" data-c="'+c+'">清除</button></div></div>';
   }).join('');
   $('sheetBox').innerHTML=sheetHead('预警线管理','保存后写入云端 watch.json，自选/关注通用')+
-    '<div class="sheetbody" id="sheetBody"><div class="shnote">填价格即设预警（手工线优先）；没设线的自选会按 20 日均线由程序自动设线，盘中跌破会进「盘中异动」并触发语音播报。留空或点清除即取消。</div>'+rows+'</div>';
+    '<div class="sheetbody" id="sheetBody"><div class="shnote">填价格即设手工预警（手工线优先）；自选会自动按走势和波动设自适应预警线，清空会恢复程序线；关注清空即取消。盘中跌破会进「盘中异动」并触发语音播报。</div>'+rows+'</div>';
 }
 function renderReviewSheet(){
   var day=S.reviewDate;
@@ -2581,6 +2625,7 @@ function watchAdd(c,mode){
   W.list=(W.list||[]).filter(function(x){return x!==c;}); W.list.unshift(c);
   if(mode==='self'){
     W.top=(W.top||[]).filter(function(x){return x!==c;}); W.top.unshift(c);
+    ensureAutoAlertFor(c); /* 新增自选时当场按程序自适应设好预警线，并随本次变更写入云端 */
   }else{
     W.top=(W.top||[]).filter(function(x){return x!==c;});
   }
@@ -2603,22 +2648,29 @@ function watchToSelf(c){
   ensureWatch(); var W=S.watch;
   W.list=(W.list||[]).filter(function(x){return x!==c;}); W.list.unshift(c);
   W.top=(W.top||[]).filter(function(x){return x!==c;}); W.top.unshift(c);
+  ensureAutoAlertFor(c); /* 转入自选时同样自动设预警线 */
   watchChanged('已设为自选：'+stockName(c));
 }
 function alertSave(c,val){
   ensureWatch(); var W=S.watch, v=num(val);
   var arr=(W.alerts||[]).slice();
-  arr=arr.filter(function(a){return a&&a.c!==c;});
-  if(v&&v>0){
-    arr.push({c:c,n:stockName(c),lines:[{k:'stop',v:Math.round(v*100)/100,t:fx(v,2)+' 预警'}],note:'平板手动设置'});
-  }
+  arr=arr.filter(function(a){return a&&String(a.c)!==String(c);});
   W.alerts=arr;
-  watchChanged(v&&v>0?('预警已保存：'+stockName(c)+' '+fx(v,2)):('预警已清除：'+stockName(c)));
+  if(v&&v>0){
+    arr.push({c:c,n:stockName(c),lines:[{k:'stop',v:Math.round(v*100)/100,t:fx(v,2)+' 预警'}],note:'平板手动设置（手工线优先）'});
+    watchChanged('预警已保存：'+stockName(c)+' '+fx(v,2));
+  }else if((W.top||[]).indexOf(c)>=0){
+    ensureAutoAlertFor(c);
+    watchChanged('已恢复程序自动预警线：'+stockName(c));
+  }else{
+    watchChanged('预警已清除：'+stockName(c));
+  }
 }
 function sectorNames(){return (S.lastSnap&&S.lastSnap.inds)||[];}
 
 function renderAll(){
   if(!S.watch)return;
+  try{ if(S.stocks&&S.stocks.length){ var nAuto=ensureAutoAlertsForTop(); if(nAuto>0){ saveLocalDraft(); scheduleWatchPush(); } } }catch(e){}
   var snap=computeSnapshot(); S.lastSnap=snap;
   renderTop(); renderKPI(); renderChart(); renderDist(); renderIndustry(); renderLists(); renderSelf(); renderEvents(); renderRec();
   if(S.sheet){ if(S.sheet.mode==='sector')renderSectorSheet(); else refreshSheetQuotes(); }
