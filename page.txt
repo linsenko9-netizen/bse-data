@@ -483,6 +483,7 @@ html.fs-pseudo .main{padding:4px}
 .s-alert .al.none{color:#9ab2c9}
 .s-alert .al.none b{color:#c4d3e2;font-weight:600}
 .s-alert .wtag{font-size:9.5px;padding:1px 6px;line-height:1.35}
+.s-alert .wtag.nt{color:#8fc9ff;background:#10243a;border:1px solid #2d4d6e}
 .watch-scroll{overflow:visible;max-height:none;flex:0 0 auto;min-height:0;padding-right:0}
 .watch-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 6px}
 .owcell{height:56px;gap:2px;padding:3px 2px;border-radius:6px;background:linear-gradient(180deg,rgba(12,32,52,.85),rgba(8,23,40,.85))}
@@ -1584,14 +1585,24 @@ function renderSelf(){
   var aUp=0,aDn=0; top.forEach(function(c){var q=qOf(c);if(q.chg>0)aUp++;else if(q.chg<0)aDn++;});
   var dvC={up:0,down:0,'flat':0}, mvC={up:0,down:0,'flat':0}, dvN=0, mvN=0;
   var rows=top.map(function(c){
-    var q=qOf(c), a=alerts[c], line=a&&a.lines&&a.lines[0]?a.lines[0]:null;
+    var q=qOf(c), a=alerts[c], line=a&&a.lines&&a.lines[0]?a.lines[0]:null, autoLine=!!(line&&line.src==='auto_ma20');
+    if(!line){
+      /* 没设预警线的自选：程序按 20 日均线自动设线（与云端 auto-alerts 同规则，手工线优先） */
+      var meta=stMap[c]||{}, tech=meta.tech||{}, m20=num(meta.ma20)||num(tech.ma20);
+      if(m20>0){
+        var above20=(typeof tech.above20==='boolean')?tech.above20:((q.p>0?q.p:(num(meta.bp)||0))>=m20);
+        line={v:m20,t:above20?'减半':'先减',src:'auto_ma20',rule:'20日均线'}; autoLine=true;
+      }
+    }
     var alertHTML='<span class="al none"><span>预警线</span><b>未设置</b></span>', tag='';
     if(line){
       var lv=num(line.v)||0, below=lv>0&&q.p<lv, dist=lv>0?(q.p-lv)/lv*100:0;
       var distTxt=below?'已破 ':(lv>0?'上方 ':'') , distPct=pct(dist);
-      alertHTML='<span class="al warn" title="现价 '+fx(q.p)+'，预警线 '+fx(lv)+'，'+(below?'已跌破':'距预警线')+' '+distPct+'"><span>预警线 '+fx(lv)+'</span><b>'+(below?'已破 ':'上方 ')+distPct+'</b></span>';
+      var srcTip=autoLine?'（程序按20日均线自动设线，手工线优先）':'';
+      alertHTML='<span class="al warn" title="现价 '+fx(q.p)+'，预警线 '+fx(lv)+'，'+(below?'已跌破':'距预警线')+' '+distPct+srcTip+'"><span>预警线 '+fx(lv)+'</span><b>'+(below?'已破 ':'上方 ')+distPct+'</b></span>';
       var action=String(line.t||'').replace(/^[\s0-9.\-−+]+/,'').trim(); if(!action)action='到线处理';
-      tag='<span class="wtag '+(below?'bt':'at')+'" title="到线动作：'+esc(action)+'">'+esc(action)+'</span>';
+      if(autoLine) tag='<span class="wtag nt" title="程序按20日均线自动设线（'+esc(line.rule||'')+'），手工设置的预警线优先">程序·'+esc(action)+'</span>';
+      else tag='<span class="wtag '+(below?'bt':'at')+'" title="到线动作：'+esc(action)+'">'+esc(action)+'</span>';
     }
     var ko=selfKlineObj(c), dv=calcVerdict('day',ko), mv=calcVerdict('m5',ko);
     var dSt=selfVerdictState(c,'day'), mSt=selfVerdictState(c,'m5');
@@ -2515,7 +2526,7 @@ function renderAlertSheet(){
       '<div style="display:flex;gap:4px;justify-content:flex-end"><button class="shbtn add" data-act="save-alert" data-c="'+c+'">保存</button><button class="shbtn del" data-act="clear-alert" data-c="'+c+'">清除</button></div></div>';
   }).join('');
   $('sheetBox').innerHTML=sheetHead('预警线管理','保存后写入云端 watch.json，自选/关注通用')+
-    '<div class="sheetbody" id="sheetBody"><div class="shnote">填价格即设预警；盘中现价跌破预警线会进「盘中异动」并触发语音播报。留空或点清除即取消。</div>'+rows+'</div>';
+    '<div class="sheetbody" id="sheetBody"><div class="shnote">填价格即设预警（手工线优先）；没设线的自选会按 20 日均线由程序自动设线，盘中跌破会进「盘中异动」并触发语音播报。留空或点清除即取消。</div>'+rows+'</div>';
 }
 function renderReviewSheet(){
   var day=S.reviewDate;
