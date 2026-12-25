@@ -4036,6 +4036,23 @@ function manualRefresh(){
   }).catch(function(){ finish(); toast('刷新未完成：请稍后重试'); return false; });
 }
 
+function toggleVoiceBroadcast(){
+  unlockAudio();
+  if(!S.voiceOn){
+    S.voiceOn=true; S.voiceGreeted=true; S.voiceFail=0; S.voiceBlocked=''; S.voiceErr=''; S.voiceBlockNotified=false;
+    syncVoiceUI(); try{localStorage.setItem('v5_voice_on','1');}catch(e){}
+    speakText('语音播报已开启，自选涨跌百分之二、其他个股涨跌百分之五、五分钟急拉急跌百分之二、盘面异动、关注增删和板块涨跌百分之二，都会按顺序播报');
+  }else if(!S.voiceGreeted){
+    S.voiceGreeted=true; S.voiceFail=0; S.voiceBlocked=''; S.voiceErr=''; S.voiceBlockNotified=false;
+    syncVoiceUI(); try{localStorage.setItem('v5_voice_on','1');}catch(e){}
+    speakText('语音播报已开启，自选涨跌百分之二、其他个股涨跌百分之五、五分钟急拉急跌百分之二、盘面异动、关注增删和板块涨跌百分之二，都会按顺序播报');
+    toast('语音播报已开启并试播，再点一下可关闭');
+  }else{
+    S.voiceOn=false; stopVoice(); syncVoiceUI();
+    try{localStorage.setItem('v5_voice_on','0');}catch(e){}
+    toast('语音播报已关闭，再点开启');
+  }
+}
 function boot(){
   var rb=$('refreshBtn'); if(rb)rb.addEventListener('click',function(){ manualRefresh(); });
   var rbx=$('fsRefresh'); if(rbx)rbx.addEventListener('click',function(){ manualRefresh(); });
