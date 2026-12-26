@@ -578,11 +578,20 @@ html.flash-modal-open .leftcol,html.flash-modal-open .rightcol,html.flash-modal-
 .sg-frame-wrap{flex:1 1 auto;min-height:0;padding:4px;display:flex;background:#060f1b}
 .sg-frame{width:100%;height:100%;border:0;border-radius:5px;background:#060f1b;display:none}
 </style>
+<style id="sg-tab-light-css">
+.nv.sg-tab{display:inline-flex;align-items:center;gap:4px}
+.sg-tablight{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto;background:#ff5a66;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 7px rgba(255,90,102,.75)}
+.sg-tablight.y{background:#ffcf4d;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 7px rgba(255,207,77,.8)}
+.sg-tablight.g{background:#2ff0a2;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 0 8px rgba(47,240,162,.85)}
+.sg-tabtxt{font-size:8px;line-height:1;font-weight:700;letter-spacing:0;color:#ff8a92}
+.sg-tablight.y+.sg-tabtxt{color:#ffd76a}
+.sg-tablight.g+.sg-tabtxt{color:#5cf5b8}
+</style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="logo">北</div><div class="bt"><b>全景看盘</b><span>北交所研究台 · 盘中参谋</span></div></div>
-  <nav class="nav"><button class="nv on" data-v="all">全景</button><button class="nv" data-v="self">自选股</button><button class="nv" data-v="watch">关注</button><button class="nv" data-v="review">复盘</button><button class="nv" data-v="alert">预警</button><button class="nv sg-tab" data-v="strat1">T+1 次日轮动</button><button class="nv sg-tab" data-v="strat0">T+0 尾盘14:40</button></nav>
+  <nav class="nav"><button class="nv on" data-v="all">全景</button><button class="nv" data-v="self">自选股</button><button class="nv" data-v="watch">关注</button><button class="nv" data-v="review">复盘</button><button class="nv" data-v="alert">预警</button><button class="nv sg-tab" data-v="strat1" title="T+1 次日轮动：14:50–14:56 黄灯等待，14:56–15:00 绿灯可卖后买，其余红灯禁止"><span class="sg-tablight r" id="sgTabLightT1"></span>T+1 次日轮动<span class="sg-tabtxt" id="sgTabTxtT1">休市</span></button><button class="nv sg-tab" data-v="strat0" title="T+0 尾盘14:40：14:40–14:45 黄灯等待，14:45–14:47 绿灯可买卖，其余红灯禁止"><span class="sg-tablight r" id="sgTabLightT0"></span>T+0 尾盘14:40<span class="sg-tabtxt" id="sgTabTxtT0">休市</span></button></nav>
   <div class="tbstatus">
     <span class="pill" id="pillDate">--</span>
     <span class="pill warn" id="pillLive" title="行情由腾讯直连实时拉取">正在连接行情…</span>
@@ -4290,6 +4299,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 
+
+
 <script id="sg-voice-js">
 (function(){
   var DATA = {"t0_pre": "一级优先语音提醒。14点40分，T+0尾盘策略选股时间到。请查看今日信号，14点45分前准备好，14点45分提醒买卖。", "t0_act": "一级优先语音提醒。14点45分，T+0尾盘操作时间到，该买入了；同时按策略信号卖出掉出前五的持仓。先卖后买，请手动下单。", "t1_pre": "一级优先语音提醒。T+1次日轮动，收盘竞价准备。今天要卖出：开发科技、万源通、美德乐、硅烷科技；要买入：蘅东光、天润科技、戈碧迦、益坤电气；继续持有：汉鑫科技。请提前准备资金和下单，14点56分再提醒。", "t1_act": "一级优先语音提醒。T+1收盘竞价时间到，先卖后买。卖出：开发科技、万源通、美德乐、硅烷科技；买入：蘅东光、天润科技、戈碧迦、益坤电气；继续持有：汉鑫科技。", "data_date": "2026-12-25"};
@@ -4362,5 +4373,49 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 
+
+
+
+
+<script id="sg-tab-light-js">
+(function(){
+  function pad(n){return n<10?'0'+n:''+n;}
+  function liveNow(){
+    try{
+      var S=window.__V5&&window.__V5.state;
+      if(!S||!S.quoteOk||!S.source||S.source.quotes!=='tencent') return false;
+      var t=String((S.idx||{}).t||''); var d=new Date();
+      var today=''+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+      return t.slice(0,8)===today;
+    }catch(e){return false;}
+  }
+  function phase(view,m,live){
+    if(!live) return {c:'r',t:'休市'};
+    if(view==='t1'){
+      if(m>=890&&m<896) return {c:'y',t:'等待'};
+      if(m>=896&&m<=900) return {c:'g',t:'可卖买'};
+      return {c:'r',t:'禁止'};
+    }
+    if(m>=880&&m<885) return {c:'y',t:'等待'};
+    if(m>=885&&m<887) return {c:'g',t:'可买卖'};
+    return {c:'r',t:'禁止'};
+  }
+  function apply(view,st){
+    var dot=document.getElementById('sgTabLight'+(view==='t1'?'T1':'T0'));
+    var txt=document.getElementById('sgTabTxt'+(view==='t1'?'T1':'T0'));
+    var btn=document.querySelector('.nav .nv.sg-tab[data-v="'+(view==='t1'?'strat1':'strat0')+'"]');
+    if(dot) dot.className='sg-tablight '+st.c;
+    if(txt) txt.textContent=st.t;
+    if(btn) btn.setAttribute('data-sg-phase',st.c);
+  }
+  function update(){
+    var d=new Date(), m=d.getHours()*60+d.getMinutes(), live=liveNow();
+    apply('t1',phase('t1',m,live));
+    apply('t0',phase('t0',m,live));
+  }
+  window.__SG_TABLIGHTS={update:update,phase:phase,liveNow:liveNow,apply:apply};
+  update(); setInterval(update,2000);
+})();
+</script>
 
 </body></html>
