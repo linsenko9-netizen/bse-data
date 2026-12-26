@@ -1,11 +1,11 @@
 {
- "ver": "v178",
+ "ver": "v179",
  "page_sha256": "36536f720336a0fc69d4cdcf2bc216c7ab980c9f146131d22ba97100255b11b9",
  "page_bytes": 884015,
  "page_md5": "c5babeeb985755f5a81dff02432feb13",
  "data_updated": "2026-12-25 16:22",
  "data_md5": "a7d5547c41c2cf5906588bc54c09806f",
  "stocks": 362,
- "built_at": "2026-12-26 15:08:02",
+ "built_at": "2026-12-26 15:43:12",
  "rollback_to": "v113"
 }
