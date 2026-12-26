@@ -4453,9 +4453,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var ov=document.getElementById('bseLearnOverlay'), fr=document.getElementById('bseLearnFrame');
   var btn=document.getElementById('bseLearnClose');
   function learnUrl(){
-    try{ if(location.hostname==='127.0.0.1'||location.hostname==='localhost') return new URL('learn.html?t='+Date.now(), location.href).href; }catch(e){}
-    try{ if(typeof BASE!=='undefined' && BASE && BASE!=='./') return BASE+'learn.html?t='+Date.now(); }catch(e){}
-    return 'https://wcn68hbmy91c.doubao.link/app/app_17kk8pmy1bf/learn.html?t='+Date.now();
+    try{ return new URL('learn.html?t='+Date.now(), location.href).href; }catch(e){}
+    return 'learn.html?t='+Date.now();
   }
   function close(){ ov.style.display='none'; }
   function open(){
