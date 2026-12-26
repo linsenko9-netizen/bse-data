@@ -745,7 +745,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
       <div class="chead"><div class="ctitle">规则说明</div><div class="chright"><span>写死在页面里，防口径漂移</span></div></div>
       <div class="rules"><b>轮换：</b>每天收盘后出5只，下一个交易日开盘先卖旧5只、再买新5只。<br><b>天数：</b>持有天数按交易日算；重叠的继续持有，天数接着累加。<br><b>变动：</b>+1=新买，0=保留不动，−1=卖出；每天只留5只，不累加。</div>
       <div class="relation"><b>两个板块的关系</b><div class="dotline"><i></i><span>各自独立小账户：同一天、同样5只等权，但买入时点和卖出时点不同。</span></div><div class="dotline"><i></i><span>不混仓、不互相抵消，每天各自写一行总结，方便最后直接对比。</span></div></div>
-      <div class="footnote">预览版：页面已接入平板，数据先用示例；12-28 起按真实信号逐日记录。</div>
+      <div class="footnote">预览版：页面已接入平板，数据先用示例；真实信号与每日自动记录下一步接入。</div>
     </div>
     <div class="card startcard">
       <div class="chead"><div class="ctitle">跟踪状态</div><div class="chright"><span>自动运行 · 不用手动记</span></div></div>
@@ -883,7 +883,7 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
       <div class="chead"><div class="ctitle">规则说明</div><div class="chright"><span>写死在页面里，防口径漂移</span></div></div>
       <div class="rules"><b>轮换：</b>每天14:40出5只，14:45先卖旧5只、再买新5只，持仓始终5只。<br><b>天数：</b>持有天数按交易日算；重叠的继续持有，天数接着累加。<br><b>变动：</b>+1=新买，0=保留不动，−1=卖出；止损规则做成开关。</div>
       <div class="relation"><b>两个板块的关系</b><div class="dotline"><i></i><span>各自独立小账户：同一天、同样5只等权，但买入时点和卖出时点不同。</span></div><div class="dotline"><i></i><span>不混仓、不互相抵消，每天各自写一行总结，方便最后直接对比。</span></div></div>
-      <div class="footnote">预览版：页面已接入平板，数据先用示例；12-28 起按真实信号逐日记录。</div>
+      <div class="footnote">预览版：页面已接入平板，数据先用示例；真实信号与每日自动记录下一步接入。</div>
     </div>
     <div class="card startcard">
       <div class="chead"><div class="ctitle">跟踪状态</div><div class="chright"><span>自动运行 · 不用手动记</span></div></div>
