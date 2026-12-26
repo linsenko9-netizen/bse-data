@@ -660,7 +660,7 @@ html.flash-modal-open .leftcol,html.flash-modal-open .rightcol,html.flash-modal-
 'use strict';
 var BOOT=window.__V5_BOOT__||{};
 var APK_SHELL=/^127\.0\.0\.1$/.test(location.hostname)&&/^87(88|89|90|91|92)$/.test(location.port);
-var BASE=APK_SHELL?'./':'https://wcn68hbmy91c.doubao.link/app/app_17kk8pmy1bf/';
+var BASE=APK_SHELL?'./':'https://wcn68hbmy91c.doubao.link/app/app_17mr8tqbzur/';
 /* v136：盘中快照国内托管优先，GitHub 只做兜底 */
 var REC_BASE='https://wcn68hbmy91c.doubao.link/app/app_17mgj0qf1k2/';
 var DOM_REC=REC_BASE+'latest.js';
