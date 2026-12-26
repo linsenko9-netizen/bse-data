@@ -587,11 +587,11 @@ html.flash-modal-open .leftcol,html.flash-modal-open .rightcol,html.flash-modal-
 .sg-tablight.y+.sg-tabtxt{color:#ffd76a}
 .sg-tablight.g+.sg-tabtxt{color:#5cf5b8}
 </style>
-</head>
+<style id="bse-learn-css">.nv[data-v="learn"]{color:#e8d7ff;border-color:#4d3b7a;background:#1b1635}.nv[data-v="learn"].on{color:#fff;background:#3a2c6e;border-color:#8b72e8}#bseLearnOverlay{display:none;position:fixed;inset:0;z-index:9999;background:#07111e;flex-direction:column}#bseLearnBar{height:34px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:#0b1c2e;border-bottom:1px solid #1d3d5c;color:#dce8f5;font-size:12px}#bseLearnBar button{appearance:none;border:1px solid #2a5a84;background:#12395c;color:#e8f4ff;border-radius:5px;padding:3px 10px;font-size:12px}#bseLearnFrame{flex:1;width:100%;border:0;background:#07111e}</style></head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="logo">北</div><div class="bt"><b>全景看盘</b><span>北交所研究台 · 盘中参谋</span></div></div>
-  <nav class="nav"><button class="nv on" data-v="all">全景</button><button class="nv" data-v="self">自选股</button><button class="nv" data-v="watch">关注</button><button class="nv" data-v="review">复盘</button><button class="nv" data-v="alert">预警</button><button class="nv sg-tab" data-v="strat1" title="T+1 次日轮动：14:50–14:56 黄灯先拿着，14:56–15:00 绿灯动手（可卖 / 可买），其余红灯现在别操作"><span class="sg-tablight r" id="sgTabLightT1"></span>T+1 次日轮动<span class="sg-tabtxt" id="sgTabTxtT1">休市</span></button><button class="nv sg-tab" data-v="strat0" title="T+0 尾盘14:40：14:40–14:45 黄灯先拿着，14:45–14:47 绿灯动手（可卖 / 可买），其余红灯现在别操作"><span class="sg-tablight r" id="sgTabLightT0"></span>T+0 尾盘14:40<span class="sg-tabtxt" id="sgTabTxtT0">休市</span></button></nav>
+  <nav class="nav"><button class="nv on" data-v="all">全景</button><button class="nv" data-v="self">自选股</button><button class="nv" data-v="watch">关注</button><button class="nv" data-v="review">复盘</button><button class="nv" data-v="alert">预警</button><button class="nv sg-tab" data-v="strat1" title="T+1 次日轮动：14:50–14:56 黄灯先拿着，14:56–15:00 绿灯动手（可卖 / 可买），其余红灯现在别操作"><span class="sg-tablight r" id="sgTabLightT1"></span>T+1 次日轮动<span class="sg-tabtxt" id="sgTabTxtT1">休市</span></button><button class="nv sg-tab" data-v="strat0" title="T+0 尾盘14:40：14:40–14:45 黄灯先拿着，14:45–14:47 绿灯动手（可卖 / 可买），其余红灯现在别操作"><span class="sg-tablight r" id="sgTabLightT0"></span>T+0 尾盘14:40<span class="sg-tabtxt" id="sgTabTxtT0">休市</span></button><button class="nv" data-v="learn" title="学习中心：每日复盘、周度归因、候选参数影子盘">学习</button></nav>
   <div class="tbstatus">
     <span class="pill" id="pillDate">--</span>
     <span class="pill warn" id="pillLive" title="行情由腾讯直连实时拉取">正在连接行情…</span>
@@ -4448,4 +4448,28 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
-</body></html>
+<div id="bseLearnOverlay"><div id="bseLearnBar"><b>学习中心 · 每天自动复盘</b><button type="button" id="bseLearnClose">关闭</button></div><iframe id="bseLearnFrame" title="学习中心"></iframe></div><script id="bse-learn-entry">
+(function(){
+  var ov=document.getElementById('bseLearnOverlay'), fr=document.getElementById('bseLearnFrame');
+  var btn=document.getElementById('bseLearnClose');
+  function learnUrl(){
+    try{ if(location.hostname==='127.0.0.1'||location.hostname==='localhost') return new URL('learn.html?t='+Date.now(), location.href).href; }catch(e){}
+    try{ if(typeof BASE!=='undefined' && BASE && BASE!=='./') return BASE+'learn.html?t='+Date.now(); }catch(e){}
+    return 'https://wcn68hbmy91c.doubao.link/app/app_17kk8pmy1bf/learn.html?t='+Date.now();
+  }
+  function close(){ ov.style.display='none'; }
+  function open(){
+    try{ if(typeof closeSheet==='function') closeSheet(); }catch(e){}
+    fr.src=learnUrl();
+    ov.style.display='flex';
+    var b=document.querySelector('.nav .nv[data-v="learn"]'); if(b){ document.querySelectorAll('.nav .nv').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); }
+  }
+  if(btn) btn.addEventListener('click', close);
+  document.addEventListener('click', function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.nav .nv[data-v="learn"]'):null;
+    if(!b) return;
+    e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+    open();
+  }, true);
+})();
+</script></body></html>
