@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="referrer" content="no-referrer"><title>全景看盘 · 北交所盘中参谋 · 平板版</title><style>
+<meta name="referrer" content="no-referrer"><title>全景看盘 · 北交所盘中参谋 · 平板版</title><script>window.__BSE_PAGE_VER='v195';</script><style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#060f1b;color:#dce8f5;font-family:"Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",sans-serif;font-size:8px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{display:flex;flex-direction:column;background:radial-gradient(800px 300px at 15% -8%,rgba(35,95,160,.25),transparent 60%),radial-gradient(600px 300px at 95% 10%,rgba(20,140,120,.12),transparent 60%),#060f1b}
@@ -734,6 +734,14 @@ html.flash-modal-open .leftcol,html.flash-modal-open .rightcol,html.flash-modal-
 .ai-m.on{border-color:#4d63ff;color:#fff;background:#182b6b}
 .ai-ck{display:flex;align-items:center;gap:5px;font-size:10px;color:#cfe2f3;margin-top:5px;cursor:pointer}
 .ai-note{font-size:8.5px;color:#6685a3;line-height:1.5;margin-top:4px}
+.ai-ver-badge{font-size:8px;font-weight:400;color:#7fa7cc;border:1px solid #21445f;border-radius:6px;padding:1px 5px;margin-left:5px;vertical-align:middle;white-space:nowrap}
+.ai-verline{font-size:9px;color:#7fa7cc;margin:0 0 6px;padding:4px 7px;border:1px dashed #21445f;border-radius:6px;background:#081a2c}
+.ai-testres{margin-top:6px;padding:6px 8px;border:1px solid #21445f;border-radius:7px;background:#081a2c;font-size:9.5px;line-height:1.5;color:#8fa9c4;word-break:break-word}
+.ai-testres.ok{border-color:#246b4d;background:#0a2a1e;color:#8ff0c4}
+.ai-testres.bad{border-color:#79343c;background:#2a1118;color:#ffb3b3}
+.ai-micline{margin-top:5px;padding:4px 7px;border:1px solid #21445f;border-radius:7px;background:#081a2c;font-size:9px;color:#8fa9c4;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ai-micline b{font-weight:700}
+.ai-micline .ai-mini{height:21px;padding:0 6px;font-size:9px}
 .ai-toast{position:fixed;z-index:999;left:50%;bottom:56px;transform:translateX(-50%);background:rgba(20,40,64,.96);border:1px solid #2e587e;color:#dff1ff;font-size:11px;padding:6px 13px;border-radius:11px;display:none;max-width:80vw;text-align:center}
 .ai-power{display:inline-flex;align-items:center;gap:4px;font-size:9px;padding:3px 7px;border-radius:10px;border:1px solid #2b7d5a;background:#0c2a20;color:#8ff0c4;cursor:pointer;white-space:nowrap;user-select:none}
 .ai-power i{width:7px;height:7px;border-radius:50%;background:#39e6a0;display:inline-block}
@@ -4852,7 +4860,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <div class="ai-drawer" id="aiDrawer">
   <div class="ai-hd">
     <div class="ai-logo">✦</div>
-    <div><div class="ai-title">AI 问答</div><div class="ai-sub" id="aiSub">已读取本页真实数据</div></div>
+    <div><div class="ai-title">AI 问答<span class="ai-ver-badge" id="aiVerBadge" title="当前版本号">APP … · 页面 …</span></div><div class="ai-sub" id="aiSub">已读取本页真实数据</div></div>
     <div class="sp"></div>
     <span class="ai-chip" id="aiModelChip" title="切换模型 / 填 Key"><b>未配置</b></span>
     <span class="ai-power" id="aiPowerBtn" title="大模型总开关：点一下关闭/打开。关掉后不发请求、不花钱"><i></i><span id="aiPowerTxt">大模型 · 开</span></span>
@@ -4901,6 +4909,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
   <div id="aiSetView" style="flex:1 1 auto;display:none;flex-direction:column;min-height:0">
     <div class="ai-set">
+      <div class="ai-verline" id="aiVerLine">当前版本：加载中…</div>
       <div class="ai-sec">
         <h4>① 选大模型 <em>选一家，填自己的 API Key</em></h4>
         <label class="ai-ck" style="margin:0 0 6px;padding:5px 7px;border:1px solid #1f4568;border-radius:7px;background:#0a1a2b"><input type="checkbox" id="aiEnabled" checked><b>启用大模型</b>（关掉 = 不调用、不花钱；随时可再打开）</label>
@@ -4918,10 +4927,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
           <div class="ai-row2"><input class="ai-txt" id="aiKey" type="password" placeholder="sk-..."><button class="ai-mini" id="aiEye">显示</button></div>
         </div>
         <div class="ai-btnrow"><button class="ai-btn" id="aiTest">测试连接</button><button class="ai-btn primary" id="aiSave">保存并开始用</button></div>
+        <div class="ai-testres" id="aiTestResult">未测试：点“测试连接”会在这里显示是否接通</div>
         <div class="ai-note" id="aiSetNote">没填 Key 不会发任何请求。Key 保存在本机浏览器里，换设备要重新填。</div>
       </div>
       <div class="ai-sec">
         <h4>② 语音提问 <em>说话转成文字，再发给大模型</em></h4>
+        <div class="ai-micline" id="aiMicLine"><span id="aiMicState">麦克风权限：检查中…</span> <button class="ai-mini" id="aiMicFix" type="button" style="display:none">授权麦克风</button> <button class="ai-mini" id="aiMicSettings" type="button" style="display:none">系统权限</button></div>
         <div class="ai-note" style="color:#cfe2f3;font-size:10px;line-height:1.7">✓ <b>优先用本机语音识别</b>（电脑端语音桥 8795，SenseVoice + 股票名纠错，不花识别费）；连不上时自动改用上面的 DeepSeek Key 识别。<br>点麦克风开始说话，说完再点一下结束；会自动转成文字并发送，回答也会念出来。<br>第一次用平板会问麦克风权限，点允许。</div>
       </div>
       <div class="ai-sec">
@@ -5035,6 +5046,49 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function curProv(){return PROV[CFG.provider]||PROV.deepseek;}
   function curKey(){return (CFG.keys||{})[CFG.provider]||(window.__BSE_AI_KEYS||{})[CFG.provider]||'';}
   function curModel(){return (CFG.models||{})[CFG.provider]||DEFAULTS[CFG.provider]||'';}
+  /* v195：界面显示版本号 + 麦克风权限状态/原生授权桥 */
+  function appVersionText(){
+    try{ if(window.BseNative && typeof BseNative.appVer==='function'){ var v=BseNative.appVer(); if(v) return String(v); } }catch(e){}
+    return APK_SHELL ? '未知' : '网页版';
+  }
+  function micStateValue(){
+    try{ if(window.BseNative && typeof BseNative.micState==='function'){ return String(BseNative.micState()||''); } }catch(e){}
+    return '';
+  }
+  function refreshMicUI(){
+    var el=$('aiMicState'), fix=$('aiMicFix'), setb=$('aiMicSettings'); if(!el) return;
+    var st=micStateValue();
+    if(!st){ el.innerHTML='麦克风权限：<b style="color:#9bc7ea">由浏览器询问</b>'; if(fix) fix.style.display='none'; if(setb) setb.style.display='none'; return; }
+    if(st==='granted'){ el.innerHTML='麦克风权限：<b style="color:#8ff0c4">已授权</b>'; if(fix) fix.style.display='none'; if(setb) setb.style.display='none'; }
+    else { el.innerHTML='麦克风权限：<b style="color:#ffb47a">未授权</b>'; if(fix) fix.style.display='inline-block'; if(setb) setb.style.display='inline-block'; }
+  }
+  function refreshVersionUI(){
+    var app=appVersionText(); var page=(window.__BSE_PAGE_VER&&window.__BSE_PAGE_VER!=='__BSE_PAGE_VER__')?window.__BSE_PAGE_VER:'未知';
+    var txt=(app==='网页版'?'网页版':'APP '+app)+' · 页面 '+page;
+    var b=$('aiVerBadge'); if(b) b.textContent=txt;
+    var l=$('aiVerLine'); if(l) l.textContent='当前版本：'+txt;
+    refreshMicUI();
+  }
+  function resetTestResult(){
+    var r=$('aiTestResult'); if(r){ r.className='ai-testres'; r.textContent='未测试：点“测试连接”会在这里显示是否接通'; }
+  }
+  function ensureMicPermission(){
+    return new Promise(function(resolve){
+      var bn=window.BseNative;
+      if(!bn || typeof bn.requestMic!=='function'){ refreshMicUI(); resolve(micStateValue()||'no-bridge'); return; }
+      if(micStateValue()==='granted'){ refreshMicUI(); resolve('granted'); return; }
+      var done=false, timer=null;
+      window.__bseMicResult=function(state){
+        if(done) return; done=true; if(timer) clearTimeout(timer); refreshMicUI();
+        try{ delete window.__bseMicResult; }catch(e){ window.__bseMicResult=null; }
+        resolve(String(state||'denied'));
+      };
+      timer=setTimeout(function(){ if(done) return; done=true; refreshMicUI(); resolve('timeout'); }, 20000);
+      try{ bn.requestMic(); }catch(e){ if(done) return; done=true; if(timer) clearTimeout(timer); resolve('error'); }
+    });
+  }
+  var MIC_PENDING=false;
+
   function refreshChip(){
     var p=curProv(), m=curModel(), on=isOn();
     $('aiModelChip').innerHTML='<b>'+esc(p.name)+'</b>'+(m?' · '+esc(m.slice(0,14)):'')+' ▾';
@@ -5113,7 +5167,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     $('aiSpeakOn').checked=CFG.speak!==false;
     var prc=(CFG.prices||{})[CFG.provider]||{}; $('aiPriceIn').value=(prc.in!=null&&prc.in!=='')?prc.in:''; $('aiPriceOut').value=(prc.out!=null&&prc.out!=='')?prc.out:''; refreshUsageUI();
     $('aiModels').classList.remove('on'); $('aiModels').innerHTML='';
-    refreshChip();
+    refreshChip(); refreshVersionUI(); resetTestResult();
     autoLoadModels(false);
   }
   $('aiVendors').addEventListener('click',function(e){
@@ -5152,15 +5206,28 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     _mdlT=setTimeout(function(){ if(isOn()) autoLoadModels(true); },900);
   });
   $('aiTest').onclick=function(){
-    saveSet(true); autoLoadModels(true);
-    var key=curKey(), model=curModel(); if(!key){toast('先填 API Key');return;}
-    var base=curProv().base.replace(/\/+$/,''); var btn=this; btn.disabled=true; btn.textContent='测试中…';
-    fetch(base+'/models',{headers:{'Authorization':'Bearer '+key}}).then(function(r){
-      if(r.ok){ return '连接成功 ✓'; }
-      if(r.status===401||r.status===403) throw new Error('Key 不对或没权限（HTTP '+r.status+'）');
-      if(!model) throw new Error('账号能连上，但型号清单接口不通（HTTP '+r.status+'），请手填型号再直接用');
-      return runLLM([{role:'user',content:'只回复两个字：你好'}],'',function(){}).then(function(){return '连接成功 ✓';});
-    }).then(function(msg){toast(msg);}).catch(function(e){toast('连接失败：'+String(e.message||e).slice(0,70));}).then(function(){btn.disabled=false;btn.textContent='测试连接';});
+    saveSet(true);
+    var key=curKey(), model=curModel(), prov=curProv();
+    var btn=this, res=$('aiTestResult');
+    function setRes(cls,txt){ if(res){ res.className='ai-testres '+(cls||''); res.textContent=txt; } }
+    if(!key){ setRes('bad','❌ 未连接：还没填 API Key'); toast('先填 API Key'); return; }
+    if(!model){ setRes('bad','❌ 未连接：还没选型号'); toast('先选型号'); return; }
+    var base=prov.base.replace(/\/+$/,''); btn.disabled=true; btn.textContent='测试中…';
+    setRes('', '正在连接 '+prov.name+' · '+model+' …');
+    var t0=Date.now();
+    fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,messages:[{role:'user',content:'只回复两个字：你好'}],max_tokens:16,stream:false})})
+      .then(function(r){ return r.text().then(function(txt){
+        if(!r.ok){ var msg='HTTP '+r.status; try{ var j=JSON.parse(txt); msg+=' · '+String((j.error&&(j.error.message||j.error.code))||txt).slice(0,100); }catch(e){ if(txt) msg+=' · '+String(txt).slice(0,100); } throw new Error(msg); }
+        var reply=''; try{ var j=JSON.parse(txt); reply=String((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim(); }catch(e){}
+        return {ms:Date.now()-t0, reply:reply};
+      }); })
+      .then(function(info){
+        var msg='✅ 已接通：'+prov.name+' · '+model+'（'+(info.ms/1000).toFixed(1)+' 秒）';
+        if(info.reply) msg+='，回复“'+info.reply.slice(0,16)+'”';
+        setRes('ok',msg); toast('连接成功 ✓');
+      })
+      .catch(function(e){ var em=String((e&&e.message)||e).slice(0,140); setRes('bad','❌ 连接失败：'+em); toast('连接失败：'+em.slice(0,70)); })
+      .then(function(){ btn.disabled=false; btn.textContent='测试连接'; });
   };
 
   /* ---------- 页面数据快照 ---------- */
@@ -5554,19 +5621,47 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       WAVREC={stream:stream,ctx:ctx,proc:proc,src:src,bufs:bufs,sr:sr,getLen:function(){return total;}};
       WAVREC.timer=setTimeout(function(){ if(REC&&WAVREC) stopAndTranscribe(); },60000);
       REC=true; setMic(true);
-    }).catch(function(e){ REC=false; setMic(false); var en=String((e&&e.name)||''); if(en==='NotAllowedError'||en==='SecurityError'){ toast('麦克风权限没开：点允许；或到平板 设置→应用→北交所研究台→权限→麦克风 打开'); } else if(en==='NotFoundError'){ toast('平板没找到麦克风'); } else if(en==='NotReadableError'||en==='AbortError'){ toast('麦克风被别的应用占用了，关掉录音/通话再试'); } else { toast('拿不到麦克风（'+en+'）：请允许本应用使用麦克风'); } });
+    }).catch(function(e){ REC=false; setMic(false); var en=String((e&&e.name)||''); if(en==='NotAllowedError'||en==='SecurityError'){ refreshMicUI(); toast('麦克风没授权：点设置里的「授权麦克风」，或到系统权限里打开麦克风'); } else if(en==='NotFoundError'){ toast('平板没找到麦克风'); } else if(en==='NotReadableError'||en==='AbortError'){ toast('麦克风被别的应用占用了，关掉录音/通话再试'); } else { toast('拿不到麦克风（'+en+'）：请允许本应用使用麦克风'); } });
   }
   function startVoice(){
     if(!isOn()){ toast('大模型开关已关闭，语音提问也停用；点右上角「大模型 · 关」先打开'); return; }
     if(REC){ stopAndTranscribe(); return; }
-    stopSpeak(); REC=true; setMic(true);
-    startWavRecorder();
+    if(MIC_PENDING){ toast('正在等麦克风授权，点系统弹窗里的「允许」'); return; }
+    stopSpeak();
+    var bn=window.BseNative;
+    if(bn && typeof bn.requestMic==='function' && typeof bn.micState==='function'){
+      if(bn.micState()==='granted'){ REC=true; setMic(true); startWavRecorder(); return; }
+      MIC_PENDING=true; setMic(true); refreshMicUI(); toast('请在系统弹窗里点「允许」使用麦克风');
+      ensureMicPermission().then(function(st){
+        MIC_PENDING=false; setMic(false);
+        if(st==='granted'){ REC=true; setMic(true); startWavRecorder(); }
+        else if(st==='denied'||st==='timeout'){ REC=false; toast('麦克风没授权：点设置里的「授权麦克风」或「系统权限」'); }
+        else { REC=true; setMic(true); startWavRecorder(); }
+      });
+      return;
+    }
+    REC=true; setMic(true); startWavRecorder();
   }
   $('aiPowerBtn').onclick=function(){ togglePower(); };
   $('aiEnabled').onchange=function(){ togglePower(this.checked); };
   $('aiMic').onclick=startVoice;
-  refreshUsageUI();
-  window.__aiQA={open:openDrawer,close:closeDrawer,send:sendText,showSet:showSet,showChat:showChat,showDuty:showDuty,runDuty:runDuty,argueProposal:argueProposal,refreshDuty:function(){try{if($('aiDutyView').style.display==='flex')renderDuty(loadDuty());}catch(e){}},getDuty:loadDuty,cfg:function(){return CFG;},usage:function(){return USAGE;},snapshot:snapshot,togglePower:togglePower,isOn:isOn,stopAndTranscribe:stopAndTranscribe,startWavRecorder:startWavRecorder};
+  $('aiMicFix').onclick=function(){
+    if(MIC_PENDING) return;
+    MIC_PENDING=true;
+    ensureMicPermission().then(function(st){
+      MIC_PENDING=false;
+      if(st==='granted') toast('麦克风已授权，点麦克风说话');
+      else if(st==='denied'||st==='timeout') toast('还没授权：点「系统权限」打开麦克风开关');
+    });
+  };
+  $('aiMicSettings').onclick=function(){
+    try{ if(window.BseNative && typeof BseNative.openAppSettings==='function'){ BseNative.openAppSettings(); return; } }catch(e){}
+    toast('到系统设置→应用→北交所研究台→权限里打开麦克风');
+  };
+  window.addEventListener('focus',function(){ try{ refreshMicUI(); }catch(e){} });
+  $('aiVerBadge').onclick=showSet;
+  refreshUsageUI(); refreshVersionUI(); refreshMicUI();
+  window.__aiQA={open:openDrawer,close:closeDrawer,send:sendText,showSet:showSet,showChat:showChat,showDuty:showDuty,runDuty:runDuty,argueProposal:argueProposal,refreshDuty:function(){try{if($('aiDutyView').style.display==='flex')renderDuty(loadDuty());}catch(e){}},getDuty:loadDuty,cfg:function(){return CFG;},usage:function(){return USAGE;},snapshot:snapshot,togglePower:togglePower,isOn:isOn,stopAndTranscribe:stopAndTranscribe,startWavRecorder:startWavRecorder,ensureMicPermission:ensureMicPermission,micState:micStateValue,refreshVersionUI:refreshVersionUI,refreshMicUI:refreshMicUI};
 })();
 </script>
 
