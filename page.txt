@@ -2708,14 +2708,28 @@ function loadConceptLive(){
   if(typeof REC_BASE!=='undefined'&&REC_BASE) urls.push(REC_BASE+'concept_live.js?t='+ts);
   try{ if(typeof BASE!=='undefined'&&BASE){ urls.push((/^https?:/.test(BASE)?BASE:(BASE==='./'?'':'./'))+'concept_live.js?t='+ts); } }catch(e){}
   urls.push(gh);
-  var prev=window.__BSE_CONCEPTS_LIVE__||null;
+  var prev=window.__BSE_CONCEPTS_LIVE__||null, best=null;
+  function rankOf(x){ var r={mock:0,close:1,live:2}; var v=r[(x&&x.source)||'live']; return v==null?2:v; }
+  function better(a,b){ if(!a) return false; if(!b) return true; var ar=rankOf(a), br=rankOf(b); if(ar!==br) return ar>br; return String(a.updated_at||'')>String(b.updated_at||''); }
+  function doneAll(){
+    if(best){ window.__BSE_CONCEPTS_LIVE__=best; adoptConceptLive(best); }
+    else window.__BSE_CONCEPTS_LIVE__=prev;
+    S.conceptLiveLoading=false;
+  }
   function tryNext(i){
-    if(i>=urls.length){ window.__BSE_CONCEPTS_LIVE__=prev; S.conceptLiveLoading=false; return; }
+    if(i>=urls.length){ doneAll(); return; }
     window.__BSE_CONCEPTS_LIVE__=null;
     var done=false, sc=document.createElement('script');
     function clean(){ try{ sc.onload=null; sc.onerror=null; if(sc.parentNode)sc.parentNode.removeChild(sc); }catch(e){} }
     var tm=setTimeout(function(){ if(done)return; done=true; clean(); window.__BSE_CONCEPTS_LIVE__=prev; tryNext(i+1); },4500);
-    sc.onload=function(){ if(done)return; done=true; clearTimeout(tm); var doc=window.__BSE_CONCEPTS_LIVE__; clean(); if(doc){ adoptConceptLive(doc); S.conceptLiveLoading=false; } else { window.__BSE_CONCEPTS_LIVE__=prev; tryNext(i+1); } };
+    sc.onload=function(){ if(done)return; done=true; clearTimeout(tm); var doc=window.__BSE_CONCEPTS_LIVE__; clean();
+      if(doc&&doc.concepts&&doc.concepts.length){
+        if(better(doc,best)) best=doc;
+        /* 已拿到当日盘中实时就停；若只是收盘/静态兜底，继续试后面的源，避免较早的静态源挡住 GitHub 实时 */
+        if(rankOf(doc)>=2){ doneAll(); return; }
+      } else window.__BSE_CONCEPTS_LIVE__=prev;
+      tryNext(i+1);
+    };
     sc.onerror=function(){ if(done)return; done=true; clearTimeout(tm); clean(); window.__BSE_CONCEPTS_LIVE__=prev; tryNext(i+1); };
     sc.src=urls[i]; document.head.appendChild(sc);
   }
