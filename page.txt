@@ -66,7 +66,7 @@ b{font-weight:700}.up{color:#ff5c66}.down{color:#24d493}.flat{color:#9fb1c4}.amb
 .kv5-lim em{font-style:normal;font-size:7px;color:#8fa9c2}
 .kv5-lim b{font-size:19px;font-weight:800;line-height:1}
 .kv5sub{flex:0 0 17px;height:17px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:7px;color:#6f8aa5;padding:0 3px;white-space:nowrap;overflow:hidden}
-.kv5sub b{color:#a9c2da;font-weight:700}
+.kv5sub b{color:#a9c2da;font-weight:700}.kv5sub .kv5-link{cursor:pointer;border-radius:2px;padding:1px 0}.kv5sub .kv5-link:active{filter:brightness(1.35)}
 .kcard{background:linear-gradient(180deg,#0d2034,#0a1828);border:1px solid #1d3b58;border-radius:5px;padding:2px 6px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;min-height:0}
 .kcard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:#2a6b9e;opacity:.85}.kcard.k1:before{background:#22d3a2}
 .klabel,.kmain,.kfoot{flex:0 0 auto}
@@ -2451,7 +2451,7 @@ function renderKPI(){
   h+='<div class="kv5c kv5-limit" role="button" tabindex="0" data-kpi="limit" title="点击看涨跌停明细"><div class="kv5-h"><span class="kv5-lab">涨跌停</span><span class="kv5-tag">'+modeTxt+'</span></div><div class="kv5-lim"><span><em>涨停</em><b class="up">'+s.limitUp+'</b></span><span><em>跌停</em><b class="down">'+s.limitDown+'</b></span></div><div class="kv5-f">涨超10% '+over10up+' · 跌超10% '+over10dn+'</div></div>';
   h+='<div class="kv5c kv5-amt" role="button" tabindex="0" data-kpi="amount" title="点击看成交额明细；上日基准 '+esc(S.prevAmountDate||'—')+'"><div class="kv5-h"><span class="kv5-lab">成交额</span><span class="kv5-tag">全市场</span></div><div class="kv5-m"><b class="kv5-big">'+fx(s.amountYi)+'<span class="kv5-unit">亿</span></b></div><div class="kv5-f">较上日 <b class="'+amtCls+'">'+amtTxt+'</b></div><div class="kv5-f">换手 '+fx(turnover)+'% · 上日'+fx(S.prevAmountYi)+'亿</div></div>';
   h+='</div>';
-  h+='<div class="kv5sub"><span>总市值 <b>'+s.totalCap.toLocaleString('en-US',{maximumFractionDigits:1})+'亿</b> · 流通 <b>'+s.floatCap.toLocaleString('en-US',{maximumFractionDigits:1})+'亿</b></span><span>站上均价 <b>'+s.aboveAvg+'/'+s.n+'</b></span><span>站上20日线 <b>'+s.above20+'/'+s.n+'</b></span><span>情绪 <b>'+s.temp+'° '+s.tempLabel+'</b></span></div>';
+  h+='<div class="kv5sub"><span class="kv5-link" role="button" tabindex="0" data-kpi="cap" title="点击看市值明细">总市值 <b>'+s.totalCap.toLocaleString('en-US',{maximumFractionDigits:1})+'亿</b> · 流通 <b>'+s.floatCap.toLocaleString('en-US',{maximumFractionDigits:1})+'亿</b></span><span class="kv5-link" role="button" tabindex="0" data-kpi="avg" title="点击看均价上下明细">站上均价 <b>'+s.aboveAvg+'/'+s.n+'</b></span><span class="kv5-link" role="button" tabindex="0" data-kpi="width" title="点击看均线结构明细">站上20日线 <b>'+s.above20+'/'+s.n+'</b></span><span class="kv5-link" role="button" tabindex="0" data-kpi="width" title="点击看均线结构与情绪明细">情绪 <b>'+s.temp+'° '+s.tempLabel+'</b></span></div>';
   $('kpirow').innerHTML=h;
 }
 
