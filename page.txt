@@ -1426,6 +1426,7 @@ function resolveYunxiBase(force){
     }
     next();
   });
+  window.__bseResolveYunxiBase=resolveYunxiBase;
   return S.ttsProbing;
 }
 function yunxiAudioGet(text, timeoutMs){
@@ -4921,7 +4922,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       </div>
       <div class="ai-sec">
         <h4>② 语音提问 <em>说话转成文字，再发给大模型</em></h4>
-        <div class="ai-note" style="color:#cfe2f3;font-size:10px;line-height:1.7">✓ <b>直接用上面 DeepSeek 的同一个 Key</b>，不用另填。<br>点麦克风开始说话，说完再点一下结束；会自动转成文字并发送，回答也会念出来。<br>第一次用平板会问麦克风权限，点允许。</div>
+        <div class="ai-note" style="color:#cfe2f3;font-size:10px;line-height:1.7">✓ <b>优先用本机语音识别</b>（电脑端语音桥 8795，SenseVoice + 股票名纠错，不花识别费）；连不上时自动改用上面的 DeepSeek Key 识别。<br>点麦克风开始说话，说完再点一下结束；会自动转成文字并发送，回答也会念出来。<br>第一次用平板会问麦克风权限，点允许。</div>
       </div>
       <div class="ai-sec">
         <h4>③ 语音回答</h4>
@@ -4946,10 +4947,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
   var LSK='bse.ai.cfg.v1';
   var PROV={
-    deepseek:{name:'DeepSeek',base:'https://api.deepseek.com/v1',ph:'deepseek-flash 或 deepseek-v4-pro'},
-    chatgpt:{name:'ChatGPT',base:'https://api.openai.com/v1',ph:'点「拉取型号」选，或手填'},
-    doubao:{name:'豆包',base:'https://ark.cn-beijing.volces.com/api/v3',ph:'填方舟的模型ID / 接入点ID'}
+    deepseek:{name:'DeepSeek',base:'https://api.deepseek.com/v1',ph:'点一下选，也可手填'},
+    chatgpt:{name:'ChatGPT',base:'https://api.openai.com/v1',ph:'点一下选，也可手填'},
+    doubao:{name:'豆包',base:'https://ark.cn-beijing.volces.com/api/v3',ph:'点一下选，也可填接入点ID'}
   };
+  /* v193：内置各厂商当前可选型号；没填 Key 或账号接口不通时也能直接点选，填了 Key 再合并账号返回的型号 */
+  var MODELS={
+    deepseek:['deepseek-flash','deepseek-v4-pro'],
+    chatgpt:['gpt-6.3-astra','gpt-6.2-astra','gpt-6.2-sol','gpt-6.1-terra','gpt-5.2','gpt-5-mini'],
+    doubao:['doubao-seed-2-2-turbo-261215','doubao-seed-2-1-pro-260915','doubao-seed-2-1-lite-260915','doubao-seed-2-0-mini-260428']
+  };
+  var DEFAULTS={deepseek:'deepseek-flash',chatgpt:'gpt-6.3-astra',doubao:'doubao-seed-2-2-turbo-261215'};
   function defCfg(){return {provider:'deepseek',enabled:true,keys:{},models:{},prices:{},speak:true};}
   function loadCfg(){try{var c=JSON.parse(localStorage.getItem(LSK)||'null');if(c&&typeof c==='object'){var d=defCfg();d.provider=c.provider||d.provider;d.enabled=c.enabled!==false;d.keys=c.keys||{};d.models=c.models||{};d.prices=c.prices||{};d.speak=c.speak!==false;return d;}}catch(e){}return defCfg();}
   var CFG=loadCfg(); var DEFAULT_KEYS={}; var HIST=[]; var LAST_USAGE=null; var BUSY=false; var REC=null; var SR=null; var MR=null; var WAVREC=null; var SPK=null; var SPKGEN=0;
@@ -5007,8 +5015,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
   /* ---------- 设置界面 ---------- */
   function curProv(){return PROV[CFG.provider]||PROV.deepseek;}
-  function curKey(){return (CFG.keys||{})[CFG.provider]||'';}
-  function curModel(){return (CFG.models||{})[CFG.provider]||'';}
+  function curKey(){return (CFG.keys||{})[CFG.provider]||(window.__BSE_AI_KEYS||{})[CFG.provider]||'';}
+  function curModel(){return (CFG.models||{})[CFG.provider]||DEFAULTS[CFG.provider]||'';}
   function refreshChip(){
     var p=curProv(), m=curModel(), on=isOn();
     $('aiModelChip').innerHTML='<b>'+esc(p.name)+'</b>'+(m?' · '+esc(m.slice(0,14)):'')+' ▾';
@@ -5048,28 +5056,35 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function autoLoadModels(force){
     var st=$('aiModelStatus'), box=$('aiModels');
     if(!isOn()){ box.classList.remove('on'); box.innerHTML=''; if(st) st.textContent='大模型已关闭：打开后自动加载型号，也可以手填'; return Promise.resolve(); }
+    var prov=CFG.provider, builtin=(MODELS[prov]||[]).slice();
+    if(!builtin.length && DEFAULTS[prov]) builtin=[DEFAULTS[prov]];
+    /* 先把内置型号摆出来：没 Key、账号接口 404/超时都能点 */
+    if(builtin.length){
+      renderModels(builtin,prov,'');
+      if(st) st.textContent='已列出内置可选型号，点一下选'+(curModel()?('（当前：'+curModel()+'）'):'');
+    }
     var key=($('aiKey').value||'').trim()||curKey();
-    if(!key){ box.classList.remove('on'); box.innerHTML=''; if(st) st.textContent='填好 API Key 后会自动列出这个账号能用的型号，也可以手填'; return Promise.resolve(); }
-    var prov=CFG.provider, base=curProv().base.replace(/\/+$/,''), my=++MODEL_REQ;
-    if(st) st.textContent=(force?'正在刷新型号…':'正在自动加载型号…');
+    if(!key){ if(!builtin.length){ box.classList.remove('on'); box.innerHTML=''; if(st) st.textContent='填好 API Key 后会自动列出这个账号能用的型号，也可以手填'; } return Promise.resolve(); }
+    var base=curProv().base.replace(/\/+$/,''), my=++MODEL_REQ;
+    if(st) st.textContent=(force?'正在刷新型号…':'正在加载账号可用型号…');
     var btn=$('aiPullModels'); if(btn&&force){ btn.disabled=true; btn.textContent='加载中…'; }
     return fetch(base+'/models',{headers:{'Authorization':'Bearer '+key}}).then(function(r){
       if(!r.ok) throw new Error('HTTP '+r.status);
       return r.json();
     }).then(function(j){
       if(my!==MODEL_REQ||prov!==CFG.provider) return;
-      var arr=((j&&j.data)||[]).map(function(x){return x.id;}).filter(Boolean);
-      if(!arr.length){ box.classList.remove('on'); box.innerHTML=''; if(st) st.textContent='没拉到型号，可直接手填'; return; }
+      var live=((j&&j.data)||[]).map(function(x){return x.id;}).filter(Boolean);
+      if(!live.length){ if(!builtin.length){ box.classList.remove('on'); box.innerHTML=''; if(st) st.textContent='没拉到型号，可直接手填'; } else if(st) st.textContent='账号没返回型号，已保留内置型号，点一下选'; return; }
+      var seen={}, arr=[];
+      live.concat(builtin).forEach(function(id){ if(id&&!seen[id]){ seen[id]=1; arr.push(id); } });
       arr=arr.slice(0,80);
       renderModels(arr,prov,key);
-      var cur=$('aiModel').value.trim();
-      if(st) st.textContent='已自动列出 '+arr.length+' 个型号，点一下选'+(cur?('（当前：'+cur+'）'):'');
+      if(st) st.textContent='已列出 '+arr.length+' 个型号，点一下选（当前：'+(curModel()||'未选')+'）';
     }).catch(function(e){
       if(my!==MODEL_REQ||prov!==CFG.provider) return;
-      box.classList.remove('on'); box.innerHTML='';
       var msg=String(e&&e.message||e);
-      if(msg.indexOf('401')>=0||msg.indexOf('403')>=0) { if(st) st.textContent='Key 不对或没权限，型号没拉到（也可以手填）'; }
-      else { if(st) st.textContent='型号自动加载失败（'+msg.slice(0,40)+'），点「刷新」重试或手填'; }
+      if(builtin.length){ if(st) st.textContent='已列出内置型号（账号型号没拉到：'+msg.slice(0,28)+'），可直接点选'; }
+      else { box.classList.remove('on'); box.innerHTML=''; if(msg.indexOf('401')>=0||msg.indexOf('403')>=0) { if(st) st.textContent='Key 不对或没权限，型号没拉到（也可以手填）'; } else { if(st) st.textContent='型号自动加载失败（'+msg.slice(0,40)+'），点「刷新」重试或手填'; } }
     }).then(function(){ if(btn){ btn.disabled=false; btn.textContent='刷新'; } });
   }
   function fillSet(){
@@ -5433,7 +5448,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }).catch(fallback);
   }
 
-  /* ---------- 语音提问（录 WAV → DeepSeek 同一个 Key 识别） ---------- */
+  /* ---------- 语音提问（录 WAV → 本机语音桥 8795 识别；连不上再回落 DeepSeek 同一个 Key） ---------- */
   function setMic(on){ var m=$('aiMic'); m.classList.toggle('on',!!on); $('aiHint').textContent=on?'正在听，请说话…（再点一下麦克风结束）':'点麦克风说话即可提问 · 回答会同时念出来 · 内容由 AI 生成，仅供参考'; }
   function cancelWav(){
     if(WAVREC){ var w=WAVREC; WAVREC=null; try{clearTimeout(w.timer);}catch(e){} try{w.proc.onaudioprocess=null;w.src.disconnect();w.proc.disconnect();}catch(e){} try{w.stream.getTracks().forEach(function(t){t.stop();});}catch(e){} try{w.ctx.close();}catch(e){} }
@@ -5454,24 +5469,48 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     USAGE.cost += ms/3600000*0.78; USAGE.asrMs=(USAGE.asrMs||0)+ms;
     saveUsage(); refreshUsageUI();
   }
+  function transcribeLocal(blob){
+    var p=(typeof resolveYunxiBase==='function')?resolveYunxiBase(false):(window.__bseResolveYunxiBase?window.__bseResolveYunxiBase(false):Promise.resolve(localStorage.getItem('bse.tts.base')||null));
+    return Promise.resolve(p).then(function(base){
+      if(!base) throw new Error('没连上本机语音桥');
+      var ctl=window.AbortController?new AbortController():null;
+      var timer=setTimeout(function(){ try{ctl&&ctl.abort();}catch(e){} },15000);
+      return fetch(base+'/asr',{method:'POST',headers:{'Content-Type':'audio/wav'},body:blob,cache:'no-store',signal:ctl?ctl.signal:undefined})
+        .then(function(r){ clearTimeout(timer); if(!r.ok) throw new Error('本机识别 HTTP '+r.status); return r.json(); })
+        .catch(function(e){ clearTimeout(timer); throw e; });
+    });
+  }
   function transcribeWav(blob){
-    var dk=((CFG.keys||{}).deepseek)||((window.__BSE_AI_KEYS||{}).deepseek)||'';
-    if(!dk){ toast('语音提问要用 DeepSeek Key：点齿轮→① 选 DeepSeek 填上 Key'); $('aiIn').value=''; return; }
-    $('aiHint').textContent='正在把语音转成文字（DeepSeek）…';
-    var fd=new FormData(); fd.append('file',blob,'voice.wav');
-    fetch('https://api.deepseek.com/v1/tools/asr',{method:'POST',headers:{'Authorization':'Bearer '+dk},body:fd})
-      .then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error('HTTP '+r.status+' '+t.slice(0,100));}); return r.json(); })
-      .then(function(j){
-        $('aiHint').textContent='点麦克风说话即可提问 · 回答会同时念出来 · 内容由 AI 生成，仅供参考';
-        recordAsrCost(Number(j&&j.duration_ms||0));
-        var t=String((j&&j.text)||'').trim();
-        if(!t){ toast('没听清，再说一次'); return; }
-        $('aiIn').value=t;
-        sendText(t,true);
-      }).catch(function(e){
-        $('aiHint').textContent='点麦克风说话即可提问 · 回答会同时念出来 · 内容由 AI 生成，仅供参考';
-        toast('语音转文字失败：'+String(e.message||e).slice(0,70));
-      });
+    var hint=$('aiHint');
+    function resetHint(){ hint.textContent='点麦克风说话即可提问 · 回答会同时念出来 · 内容由 AI 生成，仅供参考'; }
+    hint.textContent='正在把语音转成文字（本机）…';
+    transcribeLocal(blob).then(function(j){
+      if(!(j&&j.ok)) throw new Error('本机识别不可用');
+      resetHint();
+      var t=String(j.text||'').trim();
+      if(!t){ toast('没听清，再说一次'); return; }
+      $('aiIn').value=t;
+      toast('本机识别 ✓ '+t.slice(0,20));
+      sendText(t,true);
+    }).catch(function(){
+      var dk=((CFG.keys||{}).deepseek)||((window.__BSE_AI_KEYS||{}).deepseek)||'';
+      if(!dk){ resetHint(); toast('本机语音识别连不上，也没配 DeepSeek Key；先开电脑端语音桥'); $('aiIn').value=''; return; }
+      hint.textContent='本机没连上，改用 DeepSeek 识别…';
+      var fd=new FormData(); fd.append('file',blob,'voice.wav');
+      fetch('https://api.deepseek.com/v1/tools/asr',{method:'POST',headers:{'Authorization':'Bearer '+dk},body:fd})
+        .then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error('HTTP '+r.status+' '+t.slice(0,100));}); return r.json(); })
+        .then(function(j){
+          resetHint();
+          recordAsrCost(Number(j&&j.duration_ms||0));
+          var t=String((j&&j.text)||'').trim();
+          if(!t){ toast('没听清，再说一次'); return; }
+          $('aiIn').value=t;
+          sendText(t,true);
+        }).catch(function(e){
+          resetHint();
+          toast('语音转文字失败：'+String(e.message||e).slice(0,70));
+        });
+    });
   }
   function stopAndTranscribe(){
     if(!WAVREC){ REC=false; setMic(false); return; }
