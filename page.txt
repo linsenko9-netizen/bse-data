@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="referrer" content="no-referrer"><title>全景看盘 · 北交所盘中参谋 · 平板版</title><script>window.__BSE_PAGE_VER='v199';</script><style>
+<meta name="referrer" content="no-referrer"><title>全景看盘 · 北交所盘中参谋 · 平板版</title><script>window.__BSE_PAGE_VER='v200';</script><style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#060f1b;color:#dce8f5;font-family:"Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",sans-serif;font-size:8px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{display:flex;flex-direction:column;background:radial-gradient(800px 300px at 15% -8%,rgba(35,95,160,.25),transparent 60%),radial-gradient(600px 300px at 95% 10%,rgba(20,140,120,.12),transparent 60%),#060f1b}
@@ -1972,7 +1972,7 @@ function tickMinute(){
         if(d&&Array.isArray(d.data)&&d.data.length){
           var pts=parseMinuteRows(d.data);
           var todayC=ymd(new Date()).replace(/-/g,'');
-          if(pts.length>5&&String(d.date)===todayC){ S.minute={date:d.date,pts:pts}; S.lastMinuteAt=Date.now(); S.source.minute='tencent'; renderChart(); renderKPI(); gotToday=true; }
+          if(pts.length>=2&&String(d.date)===todayC){ S.minute={date:d.date,pts:pts}; S.lastMinuteAt=Date.now(); S.source.minute='tencent'; renderChart(); renderKPI(); gotToday=true; }
         }
       }catch(e){}
       try{s.remove();}catch(e){}
